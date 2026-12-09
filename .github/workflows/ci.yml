@@ -35,6 +35,13 @@ jobs:
       - name: Run test suite
         run: npm test
 
+      # The benchmark is the only check that runs every command end to end,
+      # including the clean-room profile that models an agent sandbox with no
+      # installs. One round on Linux keeps that path covered.
+      - name: Benchmark (one round, all profiles)
+        if: matrix.os == 'ubuntu-latest'
+        run: npm run bench -- --repeat 1
+
       - name: Audit production dependencies
         if: matrix.os == 'ubuntu-latest'
         run: npm audit --omit=dev
