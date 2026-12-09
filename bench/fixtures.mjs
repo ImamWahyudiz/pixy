@@ -17,7 +17,7 @@ export const FIXTURE_NAMES = [
 
 /** Build every fixture inside `dir`, replacing whatever was there. */
 export async function buildFixtures(dir) {
-  await rm(dir, { recursive: true, force: true });
+  await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 120 });
   await mkdir(dir, { recursive: true });
 
   await writeFile(path.join(dir, 'photo.png'), await buildPhoto());

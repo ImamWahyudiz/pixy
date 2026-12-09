@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixtures } from './fixtures.mjs';
+import { argvToCall, createMcpClient } from './mcp.mjs';
 import { tasks } from './tasks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,7 +57,7 @@ if (selectedTasks.length === 0) {
   console.error(`Unknown task "${taskFilter}". Known: ${tasks.map((t) => t.id).join(', ')}`);
   process.exit(1);
 }
-const KNOWN_PROFILES = ['pixy', 'baseline', 'pixy-clean', 'baseline-clean'];
+const KNOWN_PROFILES = ['pixy', 'baseline', 'mcp', 'pixy-clean', 'baseline-clean'];
 const PROFILE_SETS = {
   both: ['pixy', 'baseline'],
   clean: ['pixy-clean', 'baseline-clean'],
@@ -67,7 +68,9 @@ if (profiles.some((p) => !KNOWN_PROFILES.includes(p))) {
   console.error(`--profile must be ${KNOWN_PROFILES.join(', ')}, both or all`);
   process.exit(1);
 }
-const isPixy = (profile) => profile.startsWith('pixy');
+function isPixy(profile) {
+  return profile === 'mcp' || profile.startsWith('pixy');
+}
 const isClean = (profile) => profile.endsWith('-clean');
 
 function runStep(argv, cwd) {
@@ -152,13 +155,19 @@ async function scriptBytes(steps) {
   return total;
 }
 
-async function execute(task, profile) {
+// Windows can keep a just-written file locked for a moment (AV scanners, sharp
+// workers), so retry instead of failing the run on EBUSY/EPERM.
+const rmrf = (target) => fs.rm(target, { recursive: true, force: true, maxRetries: 10, retryDelay: 120 });
+
+async function execute(task, profile, round = 1) {
   // The clean-room profiles run outside the repo, in a directory with no
   // node_modules, to model an agent sandbox that cannot install anything.
+  // Each round gets its own directory: Windows keeps freshly written image files
+  // locked for a moment, and unlinking them mid-run fails with EBUSY.
   const runDir = isClean(profile)
-    ? path.join(os.tmpdir(), 'pixy-bench-clean', `${task.id}-${isPixy(profile) ? 'pixy' : 'baseline'}`)
-    : path.join(RUNS, `${task.id}-${profile}`);
-  await fs.rm(runDir, { recursive: true, force: true });
+    ? path.join(os.tmpdir(), 'pixy-bench-clean', `${task.id}-${isPixy(profile) ? 'pixy' : 'baseline'}-r${round}`)
+    : path.join(RUNS, `${task.id}-${profile}-r${round}`);
+  await rmrf(runDir);
   await fs.mkdir(runDir, { recursive: true });
   await fs.cp(FIXTURES, runDir, { recursive: true });
   await fs.mkdir(path.join(runDir, 'out'), { recursive: true });
@@ -179,33 +188,39 @@ async function execute(task, profile) {
     steps.push(await runStep(argv, runDir));
   }
 
+  return finalize(task, profile, runDir, steps);
+}
+
+async function finalize(task, profile, runDir, steps) {
+  const toolkit = profile === 'mcp' || isPixy(profile);
+  const spec = task.pixy;
   let verify = { ok: false, detail: 'not verified' };
   try {
-    verify = await task.verify(runDir, { profile, toolkit: isPixy(profile), steps });
+    verify = await task.verify(runDir, { profile, toolkit, steps });
   } catch (error) {
     verify = { ok: false, detail: `verify threw: ${error.message}` };
   }
 
   const wallMs = steps.reduce((sum, step) => sum + step.ms, 0);
   const failedSteps = steps.filter((step) => step.code !== 0).length;
-  const tools = isPixy(profile) ? (spec.tools ?? (spec.tool ? [spec.tool] : [])) : [];
+  const tools = toolkit ? (spec.tools ?? (spec.tool ? [spec.tool] : [])) : [];
   const docsBytes = (await Promise.all(tools.map((tool) => describeBytes(tool)))).reduce((a, b) => a + b, 0);
-  const authoredBytes = isPixy(profile)
+  const authoredBytes = toolkit
     ? spec.steps.reduce((sum, step) => sum + Buffer.byteLength(step.join(' ')), 0)
-    : await scriptBytes(spec.steps);
-  const installBytes = isPixy(profile) ? 0 : await libBytes(task.baseline.libs);
+    : await scriptBytes(task.baseline.steps);
+  const installBytes = toolkit ? 0 : await libBytes(task.baseline.libs);
 
   // Documented turn model (not a measurement): authoring a script costs turns,
-  // installing a non-trivial library costs a turn, and pixy costs one discovery
-  // call per task. Execution commands are added on top for both profiles.
+  // installing a non-trivial library costs a turn, and the toolkit costs one
+  // discovery call per task. Execution commands are added on top.
   let installTurns = 0;
-  if (!isPixy(profile)) {
+  if (!toolkit) {
     for (const lib of task.baseline.libs ?? []) {
       if ((await libBytes([lib])) >= TURN_MODEL.bigLibBytes) installTurns++;
     }
   }
-  const authoringTurns = isPixy(profile) ? 0 : Math.ceil(authoredBytes / TURN_MODEL.bytesPerAuthoringTurn);
-  const discoveryTurns = isPixy(profile) ? 1 : 0;
+  const authoringTurns = toolkit ? 0 : Math.ceil(authoredBytes / TURN_MODEL.bytesPerAuthoringTurn);
+  const discoveryTurns = toolkit ? 1 : 0;
   const modelledTurns = steps.length + authoringTurns + installTurns + discoveryTurns;
 
   return {
@@ -250,19 +265,50 @@ const tick = (ok) => (ok ? 'PASS' : 'FAIL');
 async function main() {
   console.log(`Building fixtures in ${path.relative(ROOT, FIXTURES)} ...`);
   await buildFixtures(FIXTURES);
-  await fs.rm(RUNS, { recursive: true, force: true });
-  await fs.rm(path.join(os.tmpdir(), 'pixy-bench-clean'), { recursive: true, force: true });
+  // Best effort: a previous crashed run may still hold a handle on Windows.
+  await rmrf(RUNS).catch(() => {});
+  await rmrf(path.join(os.tmpdir(), 'pixy-bench-clean')).catch(() => {});
 
   const results = [];
   for (let round = 1; round <= repeat; round++) {
     if (repeat > 1) console.log(`\nRound ${round}/${repeat}`);
     for (const task of selectedTasks) {
       for (const profile of profiles) {
-        const result = await execute(task, profile);
+        if (profile === 'mcp') continue;
+        const result = await execute(task, profile, round);
         results.push({ round, ...result });
         const line = `${tick(result.verify.ok)} ${task.id.padEnd(16)} ${profile.padEnd(8)} ${String(result.wallMs).padStart(6)} ms  ${result.verify.detail}`;
         console.log(line);
       }
+    }
+  }
+
+  // MCP is measured differently on purpose: one `pixy mcp` process serves every
+  // task, so the process startup is paid once instead of once per command.
+  let mcpSetupMs = 0;
+  if (profiles.includes('mcp')) {
+    const client = await createMcpClient({ pixyPath: PIXY, cwd: BENCH });
+    mcpSetupMs = client.setupMs;
+    try {
+      for (const task of selectedTasks) {
+        const runDir = path.join(RUNS, `${task.id}-mcp`);
+        await rmrf(runDir);
+        await fs.mkdir(runDir, { recursive: true });
+        await fs.cp(FIXTURES, runDir, { recursive: true });
+        await fs.mkdir(path.join(runDir, 'out'), { recursive: true });
+        const steps = [];
+        for (const raw of task.pixy.steps) {
+          const { toolId, args } = argvToCall(PIXY, raw, runDir);
+          steps.push(await client.call(toolId, args));
+        }
+        const result = await finalize(task, 'mcp', runDir, steps);
+        results.push({ round: 1, ...result });
+        console.log(
+          `${tick(result.verify.ok)} ${task.id.padEnd(16)} ${'mcp'.padEnd(8)} ${String(result.wallMs).padStart(6)} ms  ${result.verify.detail}`
+        );
+      }
+    } finally {
+      client.close();
     }
   }
 
@@ -274,28 +320,29 @@ async function main() {
     cpus: os.cpus().length,
     pixyVersion: (await runStep([PIXY, '--version'], ROOT)).stdout.trim(),
     coldStart: startup,
+    mcpSetupMs,
   };
 
   const payload = { generatedAt, environment, repeat, fullRun, results };
   const resultFile = fullRun ? 'results.json' : 'results.partial.json';
   await fs.writeFile(path.join(BENCH, resultFile), JSON.stringify(payload, null, 2) + '\n');
 
+  const wallOf = (runs) => median(runs.map((r) => r.wallMs));
   const rows = selectedTasks.map((task) => {
     const pixy = results.filter((r) => r.task === task.id && r.profile === 'pixy');
     const base = results.filter((r) => r.task === task.id && r.profile === 'baseline');
     const cell = (runs) => {
       if (runs.length === 0) return ['-', '-', '-', '-'];
-      const average = Math.round(runs.reduce((s, r) => s + r.wallMs, 0) / runs.length);
       return [
-        runs.map((r) => `${tick(r.verify.ok)} ${r.steps}`).join(' / '),
-        runs.map((r) => r.modelledTurns).join(' / '),
-        `${average} ms`,
-        runs.map((r) => `${r.authoredBytes} B`).join(' / '),
+        `${runs.every((r) => r.verify.ok) ? 'PASS' : 'FAIL'} ${runs[0].steps}`,
+        String(runs[0].modelledTurns),
+        `${wallOf(runs)} ms`,
+        `${runs[0].authoredBytes} B`,
       ];
     };
     const [pixySteps, pixyTurns, pixyWall, pixyAuthored] = cell(pixy);
     const [baseSteps, baseTurns, baseWall, baseAuthored] = cell(base);
-    const baseInstall = base.length ? fmtMb(base.reduce((s, r) => s + r.installBytes, 0) / base.length) : '-';
+    const baseInstall = base.length ? fmtMb(base[0].installBytes) : '-';
     const pixyDocs = pixy.length ? `${fmtKb(pixy[0].docsBytes)} kB` : '-';
     return `| ${task.id} | ${pixySteps} | ${pixyTurns} | ${pixyWall} | ${pixyAuthored} | ${pixyDocs} | ${baseSteps} | ${baseTurns} | ${baseWall} | ${baseAuthored} | ${baseInstall} MB |`;
   });
@@ -317,6 +364,12 @@ async function main() {
     .filter(Boolean);
   const cleanPixy = cleanRuns.filter((r) => isPixy(r.profile));
   const cleanBase = cleanRuns.filter((r) => !isPixy(r.profile));
+  const passedTasks = (runs) =>
+    selectedTasks.filter((task) => {
+      const taskRuns = runs.filter((r) => r.task === task.id);
+      return taskRuns.length > 0 && taskRuns.every((r) => r.verify.ok);
+    }).length;
+  const attemptedTasks = (runs) => selectedTasks.filter((task) => runs.some((r) => r.task === task.id)).length;
   const cleanSection = cleanRows.length
     ? `
 ## Clean room: no install allowed
@@ -328,39 +381,66 @@ Every task re-run outside the repo, in an empty directory with no reachable
 |---|---|---|---|---|
 ${cleanRows.join('\n')}
 
-pixy: **${cleanPixy.filter((r) => r.verify.ok).length}/${cleanPixy.length} pass** with zero installs.
-Baseline scripts: **${cleanBase.filter((r) => r.verify.ok).length}/${cleanBase.length} pass** — only the ones with no dependency survive.
+pixy: **${passedTasks(cleanPixy)}/${attemptedTasks(cleanPixy)} pass** with zero installs.
+Baseline scripts: **${passedTasks(cleanBase)}/${attemptedTasks(cleanBase)} pass** — only the ones with no dependency survive.
 `
     : '';
 
+  // Totals use one median per task, so --repeat does not multiply them.
   const totals = (profile) => {
-    const runs = results.filter((r) => r.profile === profile);
-    if (runs.length === 0) return null;
+    const perTask = selectedTasks.map((task) => results.filter((r) => r.task === task.id && r.profile === profile));
+    const present = perTask.filter((runs) => runs.length > 0);
+    if (present.length === 0) return null;
     return {
-      wallMs: runs.reduce((s, r) => s + r.wallMs, 0),
-      steps: runs.reduce((s, r) => s + r.steps, 0),
-      turns: runs.reduce((s, r) => s + r.modelledTurns, 0),
-      ok: runs.filter((r) => r.verify.ok).length,
-      total: runs.length,
+      wallMs: present.reduce((sum, runs) => sum + wallOf(runs), 0),
+      steps: present.reduce((sum, runs) => sum + runs[0].steps, 0),
+      turns: present.reduce((sum, runs) => sum + runs[0].modelledTurns, 0),
+      ok: present.filter((runs) => runs.every((r) => r.verify.ok)).length,
+      total: present.length,
     };
   };
   const pixyTotals = totals('pixy');
   const baseTotals = totals('baseline');
+  const mcpTotals = totals('mcp');
+  const mcpSection =
+    mcpTotals && pixyTotals && baseTotals
+      ? `
+## Execution layer: one process or many
+
+The same ${pixyTotals.steps} tool calls, executed three ways. Startup is isolated
+here: the MCP server is spawned once for all ${mcpTotals.total} tasks.
+
+| path | processes | calls | wall |
+|---|---|---|---|
+| pixy CLI | ${pixyTotals.steps} | ${pixyTotals.steps} | ${pixyTotals.wallMs} ms |
+| pixy MCP (one server) | 1 | ${mcpTotals.steps} | ${mcpTotals.wallMs} ms |
+| baseline script | ${baseTotals.steps} | ${baseTotals.steps} | ${baseTotals.wallMs} ms |
+
+MCP setup (spawn + initialize): ${mcpSetupMs} ms. Correctness under MCP:
+${mcpTotals.ok}/${mcpTotals.total} pass.
+`
+      : '';
 
   const unionLibs = [...new Set(selectedTasks.flatMap((task) => task.baseline.libs ?? []))];
   const installUnion = await libBytes(unionLibs);
   const sumOf = (runs, pick) => runs.reduce((sum, run) => sum + pick(run), 0);
-  const pixyRuns = results.filter((r) => r.profile === 'pixy');
-  const baseRuns = results.filter((r) => r.profile === 'baseline');
+  // One run per task for the byte counts; wall time comes from the medians.
+  const firstRuns = (profile) =>
+    selectedTasks.map((task) => results.find((r) => r.task === task.id && r.profile === profile)).filter(Boolean);
+  const pixyRuns = firstRuns('pixy');
+  const baseRuns = firstRuns('baseline');
   const summary = [
-    pixyRuns.length
-      ? `- pixy: ${sumOf(pixyRuns, (r) => r.steps)} commands, ${sumOf(pixyRuns, (r) => r.modelledTurns)} modelled turns, ${sumOf(pixyRuns, (r) => r.wallMs)} ms, ${fmtKb(sumOf(pixyRuns, (r) => r.authoredBytes))} kB of command text, ${fmtKb(sumOf(pixyRuns, (r) => r.docsBytes))} kB of docs to read, 0 MB install`
+    pixyTotals
+      ? `- pixy: ${pixyTotals.steps} commands, ${pixyTotals.turns} modelled turns, ${pixyTotals.wallMs} ms, ${fmtKb(sumOf(pixyRuns, (r) => r.authoredBytes))} kB of command text, ${fmtKb(sumOf(pixyRuns, (r) => r.docsBytes))} kB of docs to read, 0 MB install`
       : null,
-    baseRuns.length
-      ? `- baseline: ${sumOf(baseRuns, (r) => r.steps)} commands, ${sumOf(baseRuns, (r) => r.modelledTurns)} modelled turns, ${sumOf(baseRuns, (r) => r.wallMs)} ms, ${fmtKb(sumOf(baseRuns, (r) => r.authoredBytes))} kB of script to author, ${fmtMb(installUnion)} MB of libraries to install`
+    baseTotals
+      ? `- baseline: ${baseTotals.steps} commands, ${baseTotals.turns} modelled turns, ${baseTotals.wallMs} ms, ${fmtKb(sumOf(baseRuns, (r) => r.authoredBytes))} kB of script to author, ${fmtMb(installUnion)} MB of libraries to install`
+      : null,
+    mcpTotals
+      ? `- pixy over MCP: 1 process, ${mcpTotals.steps} tool calls, ${mcpTotals.wallMs} ms (+${mcpSetupMs} ms setup), ${mcpTotals.ok}/${mcpTotals.total} pass`
       : null,
     cleanBase.length
-      ? `- clean room (no install): pixy ${cleanPixy.filter((r) => r.verify.ok).length}/${cleanPixy.length} pass, baseline scripts ${cleanBase.filter((r) => r.verify.ok).length}/${cleanBase.length} pass`
+      ? `- clean room (no install): pixy ${passedTasks(cleanPixy)}/${attemptedTasks(cleanPixy)} pass, baseline scripts ${passedTasks(cleanBase)}/${attemptedTasks(cleanBase)} pass`
       : null,
   ]
     .filter(Boolean)
@@ -371,10 +451,12 @@ Baseline scripts: **${cleanBase.filter((r) => r.verify.ok).length}/${cleanBase.l
 Generated: ${generatedAt}
 Node ${environment.node} · ${environment.platform} · pixy ${environment.pixyVersion} · ${environment.cpus} CPUs
 Cold start (median of 5): pixy \`--version\` ${startup.pixyMs} ms, bare \`node -e ''\` ${startup.nodeMs} ms
+Runs per task: ${repeat}. Wall time is the median of those runs; correctness must
+hold on every run.
 
-Each task runs up to four times in a clean copy of the same fixtures: through pixy,
-through the throwaway script an agent has to author instead, and both again in a
-clean room with no \`node_modules\` reachable.
+Each task runs in a clean copy of the same fixtures: through the pixy CLI, through
+the throwaway script an agent has to author instead, through one shared MCP server,
+and CLI vs script again in a clean room with no \`node_modules\` reachable.
 "steps" = commands executed (a proxy for tool calls/turns), "turns" = documented
 model: steps + one discovery call per pixy task, or steps + authoring + install
 turns for the baseline. "wall" = wall-clock of the commands including process
@@ -386,14 +468,16 @@ startup, "code" = bytes the agent must produce, "install" = approximate
 ${rows.join('\n')}
 ${pixyTotals && baseTotals ? `| **total** | **${pixyTotals.steps} (${pixyTotals.ok}/${pixyTotals.total} pass)** | **${pixyTotals.turns}** | **${pixyTotals.wallMs} ms** | | | **${baseTotals.steps} (${baseTotals.ok}/${baseTotals.total} pass)** | **${baseTotals.turns}** | **${baseTotals.wallMs} ms** | | |` : ''}
 ${cleanSection}
+${mcpSection}
 ## Summary
 
 ${summary}
 
-Wall time is the one metric where the toolkit does not win: every pixy command pays
-~${startup.pixyMs} ms of Node process startup before doing work, and some commands do
-extra work on purpose (quality mapping, schema-aware conversion, entropy scanning).
-The win is in what the agent does not have to do: author code, install libraries,
+Process startup is what decides the CLI numbers: every pixy command pays ~${startup.pixyMs} ms
+before doing work, and some commands do extra work on purpose (quality mapping,
+schema-aware conversion, entropy scanning). That is why the CLI loses on wall time
+and the MCP server wins: one process, ${mcpTotals ? mcpTotals.steps : 0} calls. The real
+win is still what the agent does not have to do: author code, install libraries,
 and debug them.
 
 ## What this does and does not measure

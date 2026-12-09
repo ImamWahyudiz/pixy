@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T17:19:38.943Z",
+  "generatedAt": "2026-12-09T17:54:53.449Z",
   "environment": {
     "node": "v25.0.0",
     "platform": "win32 x64",
@@ -7,10 +7,11 @@
     "pixyVersion": "2.0.0",
     "coldStart": {
       "pixyMs": 157,
-      "nodeMs": 84
-    }
+      "nodeMs": 88
+    },
+    "mcpSetupMs": 152
   },
-  "repeat": 1,
+  "repeat": 3,
   "fullRun": true,
   "results": [
     {
@@ -19,19 +20,19 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 1343,
+      "wallMs": 964,
       "failedSteps": 0,
       "exitCodes": [
         0
       ],
       "verify": {
         "ok": true,
-        "detail": "webp 261.9 kB vs 7212.9 kB PNG"
+        "detail": "webp 173.8 kB vs 7212.9 kB PNG"
       },
       "docsBytes": 2411,
       "authoredBytes": 54,
       "installBytes": 0,
-      "stdout": "Compressed 1 file(s):\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-compress-pixy\\out\\photo.webp (7386034 -> 268236 bytes, 96.4% saved)\n",
+      "stdout": "Compressed 1 file(s):\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-compress-pixy-r1\\out\\photo.webp (7386034 -> 177960 bytes, 97.6% saved)\n",
       "stderr": ""
     },
     {
@@ -40,7 +41,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 630,
+      "wallMs": 620,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -61,19 +62,19 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 1347,
+      "wallMs": 962,
       "failedSteps": 0,
       "exitCodes": [
         0
       ],
       "verify": {
         "ok": true,
-        "detail": "webp 261.9 kB vs 7212.9 kB PNG"
+        "detail": "webp 173.8 kB vs 7212.9 kB PNG"
       },
       "docsBytes": 2411,
       "authoredBytes": 54,
       "installBytes": 0,
-      "stdout": "Compressed 1 file(s):\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-pixy\\out\\photo.webp (7386034 -> 268236 bytes, 96.4% saved)\n",
+      "stdout": "Compressed 1 file(s):\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-pixy-r1\\out\\photo.webp (7386034 -> 177960 bytes, 97.6% saved)\n",
       "stderr": ""
     },
     {
@@ -82,20 +83,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 105,
+      "wallMs": 99,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: ENOENT: no such file or directory, stat 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-baseline\\out\\photo.webp'"
+        "detail": "verify threw: ENOENT: no such file or directory, stat 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-baseline-r1\\out\\photo.webp'"
       },
       "docsBytes": 0,
       "authoredBytes": 421,
       "installBytes": 29895015,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-baseline\\compress-image.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-baseline-r1\\compress-image.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -103,7 +104,7 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 402,
+      "wallMs": 400,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -115,7 +116,7 @@
       "docsBytes": 5751,
       "authoredBytes": 63,
       "installBytes": 0,
-      "stdout": "Saved transformed image: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-resize-pixy\\out\\photo-512.png (512x341, 378223 bytes)\n",
+      "stdout": "Saved transformed image: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-resize-pixy-r1\\out\\photo-512.png (512x341, 378223 bytes)\n",
       "stderr": ""
     },
     {
@@ -124,7 +125,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 334,
+      "wallMs": 338,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -145,7 +146,7 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 392,
+      "wallMs": 389,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -157,7 +158,7 @@
       "docsBytes": 5751,
       "authoredBytes": 63,
       "installBytes": 0,
-      "stdout": "Saved transformed image: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-pixy\\out\\photo-512.png (512x341, 378223 bytes)\n",
+      "stdout": "Saved transformed image: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-pixy-r1\\out\\photo-512.png (512x341, 378223 bytes)\n",
       "stderr": ""
     },
     {
@@ -166,20 +167,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 105,
+      "wallMs": 99,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: Input file is missing: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-baseline\\out\\photo-512.png"
+        "detail": "verify threw: Input file is missing: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-baseline-r1\\out\\photo-512.png"
       },
       "docsBytes": 0,
       "authoredBytes": 416,
       "installBytes": 29895015,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-baseline\\resize-image.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-baseline-r1\\resize-image.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -187,7 +188,7 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 1018,
+      "wallMs": 1023,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -199,7 +200,7 @@
       "docsBytes": 1781,
       "authoredBytes": 41,
       "installBytes": 0,
-      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-optimize-pixy\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\n",
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-optimize-pixy-r1\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\n",
       "stderr": ""
     },
     {
@@ -208,7 +209,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 950,
+      "wallMs": 984,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -229,7 +230,7 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 1031,
+      "wallMs": 1009,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -241,7 +242,7 @@
       "docsBytes": 1781,
       "authoredBytes": 41,
       "installBytes": 0,
-      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-pixy\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\n",
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-pixy-r1\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\n",
       "stderr": ""
     },
     {
@@ -250,20 +251,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 99,
+      "wallMs": 105,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: ENOENT: no such file or directory, stat 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-baseline\\out\\logo.min.svg'"
+        "detail": "verify threw: ENOENT: no such file or directory, stat 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-baseline-r1\\out\\logo.min.svg'"
       },
       "docsBytes": 0,
       "authoredBytes": 597,
       "installBytes": 1671605,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'svgo' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-baseline\\optimize-svg.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'svgo' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-baseline-r1\\optimize-svg.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -271,7 +272,7 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 363,
+      "wallMs": 359,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -283,7 +284,7 @@
       "docsBytes": 2934,
       "authoredBytes": 54,
       "installBytes": 0,
-      "stdout": "Rendered SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-render-pixy\\out\\logo.png (256x256, 2981 bytes)\n",
+      "stdout": "Rendered SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-render-pixy-r1\\out\\logo.png (256x256, 2981 bytes)\n",
       "stderr": ""
     },
     {
@@ -292,7 +293,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 310,
+      "wallMs": 327,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -313,7 +314,7 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 352,
+      "wallMs": 359,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -325,7 +326,7 @@
       "docsBytes": 2934,
       "authoredBytes": 54,
       "installBytes": 0,
-      "stdout": "Rendered SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-pixy\\out\\logo.png (256x256, 2981 bytes)\n",
+      "stdout": "Rendered SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-pixy-r1\\out\\logo.png (256x256, 2981 bytes)\n",
       "stderr": ""
     },
     {
@@ -334,20 +335,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 103,
+      "wallMs": 104,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: Input file is missing: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-baseline\\out\\logo.png"
+        "detail": "verify threw: Input file is missing: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-baseline-r1\\out\\logo.png"
       },
       "docsBytes": 0,
       "authoredBytes": 430,
       "installBytes": 29895015,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-baseline\\render-svg.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-baseline-r1\\render-svg.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -355,7 +356,7 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 784,
+      "wallMs": 616,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -367,7 +368,7 @@
       "docsBytes": 4372,
       "authoredBytes": 48,
       "installBytes": 0,
-      "stdout": "Rendered mermaid SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\diagram-render-pixy\\out\\chart.svg\n",
+      "stdout": "Rendered mermaid SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\diagram-render-pixy-r1\\out\\chart.svg\n",
       "stderr": ""
     },
     {
@@ -376,7 +377,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 515,
+      "wallMs": 533,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -397,7 +398,7 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 774,
+      "wallMs": 627,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -409,7 +410,7 @@
       "docsBytes": 4372,
       "authoredBytes": 48,
       "installBytes": 0,
-      "stdout": "Rendered mermaid SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-pixy\\out\\chart.svg\n",
+      "stdout": "Rendered mermaid SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-pixy-r1\\out\\chart.svg\n",
       "stderr": ""
     },
     {
@@ -418,20 +419,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 96,
+      "wallMs": 104,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-baseline\\out\\chart.svg'"
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-baseline-r1\\out\\chart.svg'"
       },
       "docsBytes": 0,
       "authoredBytes": 538,
       "installBytes": 2490930,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'beautiful-mermaid' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-baseline\\render-diagram.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'beautiful-mermaid' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-baseline-r1\\render-diagram.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -439,7 +440,7 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 446,
+      "wallMs": 280,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -451,7 +452,7 @@
       "docsBytes": 2119,
       "authoredBytes": 44,
       "installBytes": 0,
-      "stdout": "--- Page 1 ---\nQuarterly Revenue Report 2026\nTotal revenue: 1,234,567 USD\nPrepared for the board review.\n\nSaved text: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\pdf-extract-pixy\\out\\report.txt\n",
+      "stdout": "--- Page 1 ---\nQuarterly Revenue Report 2026\nTotal revenue: 1,234,567 USD\nPrepared for the board review.\n\nSaved text: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\pdf-extract-pixy-r1\\out\\report.txt\n",
       "stderr": ""
     },
     {
@@ -460,7 +461,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 201,
+      "wallMs": 214,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -481,7 +482,7 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 474,
+      "wallMs": 265,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -493,7 +494,7 @@
       "docsBytes": 2119,
       "authoredBytes": 44,
       "installBytes": 0,
-      "stdout": "--- Page 1 ---\nQuarterly Revenue Report 2026\nTotal revenue: 1,234,567 USD\nPrepared for the board review.\n\nSaved text: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-pixy\\out\\report.txt\n",
+      "stdout": "--- Page 1 ---\nQuarterly Revenue Report 2026\nTotal revenue: 1,234,567 USD\nPrepared for the board review.\n\nSaved text: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-pixy-r1\\out\\report.txt\n",
       "stderr": ""
     },
     {
@@ -502,20 +503,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 94,
+      "wallMs": 103,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-baseline\\out\\report.txt'"
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-baseline-r1\\out\\report.txt'"
       },
       "docsBytes": 0,
       "authoredBytes": 578,
       "installBytes": 2537451,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'unpdf' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-baseline\\extract-pdf.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'unpdf' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-baseline-r1\\extract-pdf.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -523,7 +524,7 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 237,
+      "wallMs": 244,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -535,7 +536,7 @@
       "docsBytes": 1939,
       "authoredBytes": 57,
       "installBytes": 0,
-      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\docx-extract-pixy\\out\\notes.md\n",
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\docx-extract-pixy-r1\\out\\notes.md\n",
       "stderr": ""
     },
     {
@@ -544,7 +545,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 121,
+      "wallMs": 124,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -565,7 +566,7 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 241,
+      "wallMs": 245,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -577,7 +578,7 @@
       "docsBytes": 1939,
       "authoredBytes": 57,
       "installBytes": 0,
-      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-pixy\\out\\notes.md\n",
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-pixy-r1\\out\\notes.md\n",
       "stderr": ""
     },
     {
@@ -586,20 +587,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 97,
+      "wallMs": 105,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-baseline\\out\\notes.md'"
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-baseline-r1\\out\\notes.md'"
       },
       "docsBytes": 0,
       "authoredBytes": 973,
       "installBytes": 836063,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'fflate' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-baseline\\extract-docx.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'fflate' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-baseline-r1\\extract-docx.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -607,7 +608,7 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 387,
+      "wallMs": 393,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -619,7 +620,7 @@
       "docsBytes": 2777,
       "authoredBytes": 53,
       "installBytes": 0,
-      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\yaml-to-json-pixy\\out\\config.json\n",
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\yaml-to-json-pixy-r1\\out\\config.json\n",
       "stderr": ""
     },
     {
@@ -628,7 +629,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 267,
+      "wallMs": 263,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -649,7 +650,7 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 371,
+      "wallMs": 382,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -661,7 +662,7 @@
       "docsBytes": 2777,
       "authoredBytes": 53,
       "installBytes": 0,
-      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-pixy\\out\\config.json\n",
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-pixy-r1\\out\\config.json\n",
       "stderr": ""
     },
     {
@@ -670,20 +671,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 105,
+      "wallMs": 96,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-baseline\\out\\config.json'"
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-baseline-r1\\out\\config.json'"
       },
       "docsBytes": 0,
       "authoredBytes": 485,
       "installBytes": 686297,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'yaml' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-baseline\\convert-yaml.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'yaml' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-baseline-r1\\convert-yaml.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -691,7 +692,7 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 374,
+      "wallMs": 175,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -712,7 +713,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 104,
+      "wallMs": 103,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -733,7 +734,7 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 364,
+      "wallMs": 175,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -754,7 +755,7 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 105,
+      "wallMs": 112,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -775,7 +776,7 @@
       "profile": "pixy",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 171,
+      "wallMs": 181,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -787,7 +788,7 @@
       "docsBytes": 1773,
       "authoredBytes": 42,
       "installBytes": 0,
-      "stdout": "Redacted 4 secret(s) -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\env-redact-pixy\\out\\app.redacted.log\n",
+      "stdout": "Redacted 4 secret(s) -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\env-redact-pixy-r1\\out\\app.redacted.log\n",
       "stderr": ""
     },
     {
@@ -796,7 +797,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 105,
+      "wallMs": 103,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -817,7 +818,7 @@
       "profile": "pixy-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 173,
+      "wallMs": 174,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -829,7 +830,7 @@
       "docsBytes": 1773,
       "authoredBytes": 42,
       "installBytes": 0,
-      "stdout": "Redacted 4 secret(s) -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\env-redact-pixy\\out\\app.redacted.log\n",
+      "stdout": "Redacted 4 secret(s) -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\env-redact-pixy-r1\\out\\app.redacted.log\n",
       "stderr": ""
     },
     {
@@ -838,7 +839,7 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 2,
-      "wallMs": 103,
+      "wallMs": 104,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -859,7 +860,7 @@
       "profile": "pixy",
       "steps": 3,
       "modelledTurns": 4,
-      "wallMs": 1721,
+      "wallMs": 1746,
       "failedSteps": 0,
       "exitCodes": [
         0,
@@ -873,7 +874,7 @@
       "docsBytes": 6084,
       "authoredBytes": 165,
       "installBytes": 0,
-      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\nGenerated favicon bundle in C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\favicons:\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\favicons\\favicon.ico\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\favicons\\favicon-16x16.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\favicons\\favicon-32x32.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\favicons\\apple-touch-icon.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\favicons\\icon-192.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\favicons\\icon-512.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\favicons\\site.webmanifest\n\nHTML <head> tags:\n<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\nCreated zip archive: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy\\out\\bundle.zip (7 files, 11460 bytes)\n",
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\nGenerated favicon bundle in C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\favicons:\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\favicons\\favicon.ico\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\favicons\\favicon-16x16.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\favicons\\favicon-32x32.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\favicons\\apple-touch-icon.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\favicons\\icon-192.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\favicons\\icon-512.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\favicons\\site.webmanifest\n\nHTML <head> tags:\n<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\nCreated zip archive: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r1\\out\\bundle.zip (7 files, 11460 bytes)\n",
       "stderr": ""
     },
     {
@@ -882,7 +883,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 5,
-      "wallMs": 1165,
+      "wallMs": 1163,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -903,7 +904,7 @@
       "profile": "pixy-clean",
       "steps": 3,
       "modelledTurns": 4,
-      "wallMs": 1685,
+      "wallMs": 1721,
       "failedSteps": 0,
       "exitCodes": [
         0,
@@ -917,7 +918,7 @@
       "docsBytes": 6084,
       "authoredBytes": 165,
       "installBytes": 0,
-      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\nGenerated favicon bundle in C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\favicons:\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\favicons\\favicon.ico\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\favicons\\favicon-16x16.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\favicons\\favicon-32x32.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\favicons\\apple-touch-icon.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\favicons\\icon-192.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\favicons\\icon-512.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\favicons\\site.webmanifest\n\nHTML <head> tags:\n<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\nCreated zip archive: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy\\out\\bundle.zip (7 files, 11460 bytes)\n",
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\nGenerated favicon bundle in C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\favicons:\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\favicons\\favicon.ico\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\favicons\\favicon-16x16.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\favicons\\favicon-32x32.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\favicons\\apple-touch-icon.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\favicons\\icon-192.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\favicons\\icon-512.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\favicons\\site.webmanifest\n\nHTML <head> tags:\n<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\nCreated zip archive: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r1\\out\\bundle.zip (7 files, 11460 bytes)\n",
       "stderr": ""
     },
     {
@@ -926,20 +927,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 5,
-      "wallMs": 99,
+      "wallMs": 106,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: ENOENT: no such file or directory, scandir 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-baseline\\out\\favicons'"
+        "detail": "verify threw: ENOENT: no such file or directory, scandir 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-baseline-r1\\out\\favicons'"
       },
       "docsBytes": 0,
       "authoredBytes": 1795,
       "installBytes": 32402683,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-baseline\\favicon-bundle.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-baseline-r1\\favicon-bundle.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -947,7 +948,7 @@
       "profile": "pixy",
       "steps": 4,
       "modelledTurns": 5,
-      "wallMs": 1453,
+      "wallMs": 1290,
       "failedSteps": 0,
       "exitCodes": [
         0,
@@ -957,12 +958,12 @@
       ],
       "verify": {
         "ok": true,
-        "detail": "port=9090 patch=429B names=26B"
+        "detail": "port=9090 patch=435B names=26B"
       },
       "docsBytes": 8965,
       "authoredBytes": 225,
       "installBytes": 0,
-      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\data-migrate-pixy\\out\\config.json\nUpdated service.port in C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\data-migrate-pixy\\out\\config.next.json\n{\n  \"ok\": true,\n  \"tool\": \"data.diff\",\n  \"data\": {\n    \"fileA\": \"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-pixy\\\\out\\\\config.json\",\n    \"fileB\": \"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-pixy\\\\out\\\\config.next.json\",\n    \"identical\": false,\n    \"changeCount\": 1,\n    \"ops\": [\n      {\n        \"op\": \"replace\",\n        \"path\": \"/service/port\",\n        \"value\": 9090,\n        \"oldValue\": 8080\n      }\n    ]\n  },\n  \"warnings\": [],\n  \"meta\": {\n    \"durationMs\": 195\n  }\n}\n[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\data-migrate-pixy-r1\\out\\config.json\nUpdated service.port in C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\data-migrate-pixy-r1\\out\\config.next.json\n{\n  \"ok\": true,\n  \"tool\": \"data.diff\",\n  \"data\": {\n    \"fileA\": \"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-pixy-r1\\\\out\\\\config.json\",\n    \"fileB\": \"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-pixy-r1\\\\out\\\\config.next.json\",\n    \"identical\": false,\n    \"changeCount\": 1,\n    \"ops\": [\n      {\n        \"op\": \"replace\",\n        \"path\": \"/service/port\",\n        \"value\": 9090,\n        \"oldValue\": 8080\n      }\n    ]\n  },\n  \"warnings\": [],\n  \"meta\": {\n    \"durationMs\": 207\n  }\n}\n[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
       "stderr": ""
     },
     {
@@ -971,7 +972,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 262,
+      "wallMs": 286,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -992,7 +993,7 @@
       "profile": "pixy-clean",
       "steps": 4,
       "modelledTurns": 5,
-      "wallMs": 1444,
+      "wallMs": 1320,
       "failedSteps": 0,
       "exitCodes": [
         0,
@@ -1002,12 +1003,12 @@
       ],
       "verify": {
         "ok": true,
-        "detail": "port=9090 patch=403B names=26B"
+        "detail": "port=9090 patch=409B names=26B"
       },
       "docsBytes": 8965,
       "authoredBytes": 225,
       "installBytes": 0,
-      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-pixy\\out\\config.json\nUpdated service.port in C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-pixy\\out\\config.next.json\n{\n  \"ok\": true,\n  \"tool\": \"data.diff\",\n  \"data\": {\n    \"fileA\": \"C:\\\\Users\\\\Wahyu\\\\AppData\\\\Local\\\\Temp\\\\pixy-bench-clean\\\\data-migrate-pixy\\\\out\\\\config.json\",\n    \"fileB\": \"C:\\\\Users\\\\Wahyu\\\\AppData\\\\Local\\\\Temp\\\\pixy-bench-clean\\\\data-migrate-pixy\\\\out\\\\config.next.json\",\n    \"identical\": false,\n    \"changeCount\": 1,\n    \"ops\": [\n      {\n        \"op\": \"replace\",\n        \"path\": \"/service/port\",\n        \"value\": 9090,\n        \"oldValue\": 8080\n      }\n    ]\n  },\n  \"warnings\": [],\n  \"meta\": {\n    \"durationMs\": 194\n  }\n}\n[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-pixy-r1\\out\\config.json\nUpdated service.port in C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-pixy-r1\\out\\config.next.json\n{\n  \"ok\": true,\n  \"tool\": \"data.diff\",\n  \"data\": {\n    \"fileA\": \"C:\\\\Users\\\\Wahyu\\\\AppData\\\\Local\\\\Temp\\\\pixy-bench-clean\\\\data-migrate-pixy-r1\\\\out\\\\config.json\",\n    \"fileB\": \"C:\\\\Users\\\\Wahyu\\\\AppData\\\\Local\\\\Temp\\\\pixy-bench-clean\\\\data-migrate-pixy-r1\\\\out\\\\config.next.json\",\n    \"identical\": false,\n    \"changeCount\": 1,\n    \"ops\": [\n      {\n        \"op\": \"replace\",\n        \"path\": \"/service/port\",\n        \"value\": 9090,\n        \"oldValue\": 8080\n      }\n    ]\n  },\n  \"warnings\": [],\n  \"meta\": {\n    \"durationMs\": 207\n  }\n}\n[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
       "stderr": ""
     },
     {
@@ -1016,20 +1017,20 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 3,
-      "wallMs": 94,
+      "wallMs": 100,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-baseline\\out\\config.next.json'"
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-baseline-r1\\out\\config.next.json'"
       },
       "docsBytes": 0,
       "authoredBytes": 1940,
       "installBytes": 686297,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'yaml' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-baseline\\data-migrate.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'yaml' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-baseline-r1\\data-migrate.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
     },
     {
       "round": 1,
@@ -1037,7 +1038,7 @@
       "profile": "pixy",
       "steps": 4,
       "modelledTurns": 5,
-      "wallMs": 1611,
+      "wallMs": 1649,
       "failedSteps": 0,
       "exitCodes": [
         0,
@@ -1052,7 +1053,7 @@
       "docsBytes": 11446,
       "authoredBytes": 224,
       "installBytes": 0,
-      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy\\out\\bundle\\notes.md\nRendered mermaid PNG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy\\out\\bundle\\chart.png (1602x493, 23093 bytes)\nRendered SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy\\out\\bundle\\logo.png (256x256, 2981 bytes)\nCreated zip archive: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy\\out\\review.zip (3 files, 20358 bytes)\n",
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r1\\out\\bundle\\notes.md\nRendered mermaid PNG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r1\\out\\bundle\\chart.png (1602x493, 23093 bytes)\nRendered SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r1\\out\\bundle\\logo.png (256x256, 2981 bytes)\nCreated zip archive: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r1\\out\\review.zip (3 files, 20358 bytes)\n",
       "stderr": ""
     },
     {
@@ -1061,7 +1062,7 @@
       "profile": "baseline",
       "steps": 1,
       "modelledTurns": 5,
-      "wallMs": 769,
+      "wallMs": 794,
       "failedSteps": 0,
       "exitCodes": [
         0
@@ -1082,7 +1083,7 @@
       "profile": "pixy-clean",
       "steps": 4,
       "modelledTurns": 5,
-      "wallMs": 1638,
+      "wallMs": 1673,
       "failedSteps": 0,
       "exitCodes": [
         0,
@@ -1097,7 +1098,7 @@
       "docsBytes": 11446,
       "authoredBytes": 224,
       "installBytes": 0,
-      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy\\out\\bundle\\notes.md\nRendered mermaid PNG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy\\out\\bundle\\chart.png (1602x493, 23093 bytes)\nRendered SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy\\out\\bundle\\logo.png (256x256, 2981 bytes)\nCreated zip archive: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy\\out\\review.zip (3 files, 20358 bytes)\n",
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r1\\out\\bundle\\notes.md\nRendered mermaid PNG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r1\\out\\bundle\\chart.png (1602x493, 23093 bytes)\nRendered SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r1\\out\\bundle\\logo.png (256x256, 2981 bytes)\nCreated zip archive: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r1\\out\\review.zip (3 files, 20358 bytes)\n",
       "stderr": ""
     },
     {
@@ -1106,20 +1107,2517 @@
       "profile": "baseline-clean",
       "steps": 1,
       "modelledTurns": 5,
-      "wallMs": 95,
+      "wallMs": 106,
       "failedSteps": 1,
       "exitCodes": [
         1
       ],
       "verify": {
         "ok": false,
-        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-baseline\\out\\review.zip'"
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-baseline-r1\\out\\review.zip'"
       },
       "docsBytes": 0,
       "authoredBytes": 1685,
       "installBytes": 33222008,
       "stdout": "",
-      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-baseline\\review-pack.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-baseline-r1\\review-pack.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "image-compress",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 951,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "webp 173.8 kB vs 7212.9 kB PNG"
+      },
+      "docsBytes": 2411,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Compressed 1 file(s):\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-compress-pixy-r2\\out\\photo.webp (7386034 -> 177960 bytes, 97.6% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "image-compress",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 620,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "webp 208.9 kB vs 7212.9 kB PNG"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 421,
+      "installBytes": 29895015,
+      "stdout": "wrote out/photo.webp\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "image-compress",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 945,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "webp 173.8 kB vs 7212.9 kB PNG"
+      },
+      "docsBytes": 2411,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Compressed 1 file(s):\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-pixy-r2\\out\\photo.webp (7386034 -> 177960 bytes, 97.6% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "image-compress",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 101,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, stat 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-baseline-r2\\out\\photo.webp'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 421,
+      "installBytes": 29895015,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-baseline-r2\\compress-image.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "image-resize",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 405,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 512x341"
+      },
+      "docsBytes": 5751,
+      "authoredBytes": 63,
+      "installBytes": 0,
+      "stdout": "Saved transformed image: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-resize-pixy-r2\\out\\photo-512.png (512x341, 378223 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "image-resize",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 332,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 512x341"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 416,
+      "installBytes": 29895015,
+      "stdout": "wrote out/photo-512.png\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "image-resize",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 401,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 512x341"
+      },
+      "docsBytes": 5751,
+      "authoredBytes": 63,
+      "installBytes": 0,
+      "stdout": "Saved transformed image: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-pixy-r2\\out\\photo-512.png (512x341, 378223 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "image-resize",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 100,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: Input file is missing: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-baseline-r2\\out\\photo-512.png"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 416,
+      "installBytes": 29895015,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-baseline-r2\\resize-image.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "svg-optimize",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 1013,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "0.3 kB vs 0.9 kB"
+      },
+      "docsBytes": 1781,
+      "authoredBytes": 41,
+      "installBytes": 0,
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-optimize-pixy-r2\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "svg-optimize",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 940,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "0.3 kB vs 0.9 kB"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 597,
+      "installBytes": 1671605,
+      "stdout": "wrote out/logo.min.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "svg-optimize",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 1012,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "0.3 kB vs 0.9 kB"
+      },
+      "docsBytes": 1781,
+      "authoredBytes": 41,
+      "installBytes": 0,
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-pixy-r2\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "svg-optimize",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 103,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, stat 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-baseline-r2\\out\\logo.min.svg'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 597,
+      "installBytes": 1671605,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'svgo' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-baseline-r2\\optimize-svg.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "svg-render",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 353,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 256x256"
+      },
+      "docsBytes": 2934,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Rendered SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-render-pixy-r2\\out\\logo.png (256x256, 2981 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "svg-render",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 320,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 256x256"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 430,
+      "installBytes": 29895015,
+      "stdout": "wrote out/logo.png\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "svg-render",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 355,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 256x256"
+      },
+      "docsBytes": 2934,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Rendered SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-pixy-r2\\out\\logo.png (256x256, 2981 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "svg-render",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 103,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: Input file is missing: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-baseline-r2\\out\\logo.png"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 430,
+      "installBytes": 29895015,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-baseline-r2\\render-svg.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "diagram-render",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 620,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "6.4 kB svg"
+      },
+      "docsBytes": 4372,
+      "authoredBytes": 48,
+      "installBytes": 0,
+      "stdout": "Rendered mermaid SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\diagram-render-pixy-r2\\out\\chart.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "diagram-render",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 527,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "6.4 kB svg"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 538,
+      "installBytes": 2490930,
+      "stdout": "wrote out/chart.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "diagram-render",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 629,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "6.4 kB svg"
+      },
+      "docsBytes": 4372,
+      "authoredBytes": 48,
+      "installBytes": 0,
+      "stdout": "Rendered mermaid SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-pixy-r2\\out\\chart.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "diagram-render",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 105,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-baseline-r2\\out\\chart.svg'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 538,
+      "installBytes": 2490930,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'beautiful-mermaid' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-baseline-r2\\render-diagram.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "pdf-extract",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 273,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "105 chars"
+      },
+      "docsBytes": 2119,
+      "authoredBytes": 44,
+      "installBytes": 0,
+      "stdout": "--- Page 1 ---\nQuarterly Revenue Report 2026\nTotal revenue: 1,234,567 USD\nPrepared for the board review.\n\nSaved text: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\pdf-extract-pixy-r2\\out\\report.txt\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "pdf-extract",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 212,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "89 chars"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 578,
+      "installBytes": 2537451,
+      "stdout": "wrote out/report.txt\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "pdf-extract",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 277,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "105 chars"
+      },
+      "docsBytes": 2119,
+      "authoredBytes": 44,
+      "installBytes": 0,
+      "stdout": "--- Page 1 ---\nQuarterly Revenue Report 2026\nTotal revenue: 1,234,567 USD\nPrepared for the board review.\n\nSaved text: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-pixy-r2\\out\\report.txt\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "pdf-extract",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 103,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-baseline-r2\\out\\report.txt'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 578,
+      "installBytes": 2537451,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'unpdf' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-baseline-r2\\extract-pdf.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "docx-extract",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 257,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "205 chars"
+      },
+      "docsBytes": 1939,
+      "authoredBytes": 57,
+      "installBytes": 0,
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\docx-extract-pixy-r2\\out\\notes.md\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "docx-extract",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 113,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "208 chars"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 973,
+      "installBytes": 836063,
+      "stdout": "wrote out/notes.md\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "docx-extract",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 253,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "205 chars"
+      },
+      "docsBytes": 1939,
+      "authoredBytes": 57,
+      "installBytes": 0,
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-pixy-r2\\out\\notes.md\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "docx-extract",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 100,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-baseline-r2\\out\\notes.md'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 973,
+      "installBytes": 836063,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'fflate' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-baseline-r2\\extract-docx.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "yaml-to-json",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 374,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=8080 ocr=false"
+      },
+      "docsBytes": 2777,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\yaml-to-json-pixy-r2\\out\\config.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "yaml-to-json",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 260,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=8080 ocr=false"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 485,
+      "installBytes": 686297,
+      "stdout": "wrote out/config.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "yaml-to-json",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 359,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=8080 ocr=false"
+      },
+      "docsBytes": 2777,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-pixy-r2\\out\\config.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "yaml-to-json",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 107,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-baseline-r2\\out\\config.json'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 485,
+      "installBytes": 686297,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'yaml' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-baseline-r2\\convert-yaml.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "json-query",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 188,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 1971,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "json-query",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 105,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 628,
+      "installBytes": 0,
+      "stdout": "wrote out/active-names.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "json-query",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 179,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 1971,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "json-query",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 106,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 628,
+      "installBytes": 0,
+      "stdout": "wrote out/active-names.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "env-redact",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 172,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 1773,
+      "authoredBytes": 42,
+      "installBytes": 0,
+      "stdout": "Redacted 4 secret(s) -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\env-redact-pixy-r2\\out\\app.redacted.log\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "env-redact",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 108,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 804,
+      "installBytes": 0,
+      "stdout": "wrote out/app.redacted.log\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "env-redact",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 170,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 1773,
+      "authoredBytes": 42,
+      "installBytes": 0,
+      "stdout": "Redacted 4 secret(s) -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\env-redact-pixy-r2\\out\\app.redacted.log\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "env-redact",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 101,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 804,
+      "installBytes": 0,
+      "stdout": "wrote out/app.redacted.log\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "favicon-bundle",
+      "profile": "pixy",
+      "steps": 3,
+      "modelledTurns": 4,
+      "wallMs": 1691,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "pngs=5 manifest=true zip=7 entries"
+      },
+      "docsBytes": 6084,
+      "authoredBytes": 165,
+      "installBytes": 0,
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\nGenerated favicon bundle in C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\favicons:\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\favicons\\favicon.ico\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\favicons\\favicon-16x16.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\favicons\\favicon-32x32.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\favicons\\apple-touch-icon.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\favicons\\icon-192.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\favicons\\icon-512.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\favicons\\site.webmanifest\n\nHTML <head> tags:\n<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\nCreated zip archive: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r2\\out\\bundle.zip (7 files, 11460 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "favicon-bundle",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 5,
+      "wallMs": 1168,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "pngs=5 manifest=true zip=6 entries"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1795,
+      "installBytes": 32402683,
+      "stdout": "wrote out/bundle.zip\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "favicon-bundle",
+      "profile": "pixy-clean",
+      "steps": 3,
+      "modelledTurns": 4,
+      "wallMs": 1771,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "pngs=5 manifest=true zip=7 entries"
+      },
+      "docsBytes": 6084,
+      "authoredBytes": 165,
+      "installBytes": 0,
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\nGenerated favicon bundle in C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\favicons:\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\favicons\\favicon.ico\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\favicons\\favicon-16x16.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\favicons\\favicon-32x32.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\favicons\\apple-touch-icon.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\favicons\\icon-192.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\favicons\\icon-512.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\favicons\\site.webmanifest\n\nHTML <head> tags:\n<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\nCreated zip archive: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r2\\out\\bundle.zip (7 files, 11460 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "favicon-bundle",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 5,
+      "wallMs": 108,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, scandir 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-baseline-r2\\out\\favicons'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1795,
+      "installBytes": 32402683,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-baseline-r2\\favicon-bundle.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "data-migrate",
+      "profile": "pixy",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 1312,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=9090 patch=435B names=26B"
+      },
+      "docsBytes": 8965,
+      "authoredBytes": 225,
+      "installBytes": 0,
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\data-migrate-pixy-r2\\out\\config.json\nUpdated service.port in C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\data-migrate-pixy-r2\\out\\config.next.json\n{\n  \"ok\": true,\n  \"tool\": \"data.diff\",\n  \"data\": {\n    \"fileA\": \"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-pixy-r2\\\\out\\\\config.json\",\n    \"fileB\": \"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-pixy-r2\\\\out\\\\config.next.json\",\n    \"identical\": false,\n    \"changeCount\": 1,\n    \"ops\": [\n      {\n        \"op\": \"replace\",\n        \"path\": \"/service/port\",\n        \"value\": 9090,\n        \"oldValue\": 8080\n      }\n    ]\n  },\n  \"warnings\": [],\n  \"meta\": {\n    \"durationMs\": 206\n  }\n}\n[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "data-migrate",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 268,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=9090 patch=54B names=26B"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1940,
+      "installBytes": 686297,
+      "stdout": "wrote out\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "data-migrate",
+      "profile": "pixy-clean",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 1285,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=9090 patch=409B names=26B"
+      },
+      "docsBytes": 8965,
+      "authoredBytes": 225,
+      "installBytes": 0,
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-pixy-r2\\out\\config.json\nUpdated service.port in C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-pixy-r2\\out\\config.next.json\n{\n  \"ok\": true,\n  \"tool\": \"data.diff\",\n  \"data\": {\n    \"fileA\": \"C:\\\\Users\\\\Wahyu\\\\AppData\\\\Local\\\\Temp\\\\pixy-bench-clean\\\\data-migrate-pixy-r2\\\\out\\\\config.json\",\n    \"fileB\": \"C:\\\\Users\\\\Wahyu\\\\AppData\\\\Local\\\\Temp\\\\pixy-bench-clean\\\\data-migrate-pixy-r2\\\\out\\\\config.next.json\",\n    \"identical\": false,\n    \"changeCount\": 1,\n    \"ops\": [\n      {\n        \"op\": \"replace\",\n        \"path\": \"/service/port\",\n        \"value\": 9090,\n        \"oldValue\": 8080\n      }\n    ]\n  },\n  \"warnings\": [],\n  \"meta\": {\n    \"durationMs\": 197\n  }\n}\n[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "data-migrate",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 102,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-baseline-r2\\out\\config.next.json'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1940,
+      "installBytes": 686297,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'yaml' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-baseline-r2\\data-migrate.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 2,
+      "task": "review-pack",
+      "profile": "pixy",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 1665,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "zip=3 entries, logo=256px"
+      },
+      "docsBytes": 11446,
+      "authoredBytes": 224,
+      "installBytes": 0,
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r2\\out\\bundle\\notes.md\nRendered mermaid PNG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r2\\out\\bundle\\chart.png (1602x493, 23093 bytes)\nRendered SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r2\\out\\bundle\\logo.png (256x256, 2981 bytes)\nCreated zip archive: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r2\\out\\review.zip (3 files, 20358 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "review-pack",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 5,
+      "wallMs": 785,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "zip=3 entries, logo=256px"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1685,
+      "installBytes": 33222008,
+      "stdout": "wrote out/review.zip\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "review-pack",
+      "profile": "pixy-clean",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 1627,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "zip=3 entries, logo=256px"
+      },
+      "docsBytes": 11446,
+      "authoredBytes": 224,
+      "installBytes": 0,
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r2\\out\\bundle\\notes.md\nRendered mermaid PNG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r2\\out\\bundle\\chart.png (1602x493, 23093 bytes)\nRendered SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r2\\out\\bundle\\logo.png (256x256, 2981 bytes)\nCreated zip archive: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r2\\out\\review.zip (3 files, 20358 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "task": "review-pack",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 5,
+      "wallMs": 102,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-baseline-r2\\out\\review.zip'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1685,
+      "installBytes": 33222008,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-baseline-r2\\review-pack.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "image-compress",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 943,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "webp 173.8 kB vs 7212.9 kB PNG"
+      },
+      "docsBytes": 2411,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Compressed 1 file(s):\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-compress-pixy-r3\\out\\photo.webp (7386034 -> 177960 bytes, 97.6% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "image-compress",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 613,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "webp 208.9 kB vs 7212.9 kB PNG"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 421,
+      "installBytes": 29895015,
+      "stdout": "wrote out/photo.webp\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "image-compress",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 959,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "webp 173.8 kB vs 7212.9 kB PNG"
+      },
+      "docsBytes": 2411,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Compressed 1 file(s):\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-pixy-r3\\out\\photo.webp (7386034 -> 177960 bytes, 97.6% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "image-compress",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 96,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, stat 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-baseline-r3\\out\\photo.webp'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 421,
+      "installBytes": 29895015,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-compress-baseline-r3\\compress-image.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "image-resize",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 391,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 512x341"
+      },
+      "docsBytes": 5751,
+      "authoredBytes": 63,
+      "installBytes": 0,
+      "stdout": "Saved transformed image: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-resize-pixy-r3\\out\\photo-512.png (512x341, 378223 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "image-resize",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 347,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 512x341"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 416,
+      "installBytes": 29895015,
+      "stdout": "wrote out/photo-512.png\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "image-resize",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 399,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 512x341"
+      },
+      "docsBytes": 5751,
+      "authoredBytes": 63,
+      "installBytes": 0,
+      "stdout": "Saved transformed image: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-pixy-r3\\out\\photo-512.png (512x341, 378223 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "image-resize",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 98,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: Input file is missing: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-baseline-r3\\out\\photo-512.png"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 416,
+      "installBytes": 29895015,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\image-resize-baseline-r3\\resize-image.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "svg-optimize",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 1005,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "0.3 kB vs 0.9 kB"
+      },
+      "docsBytes": 1781,
+      "authoredBytes": 41,
+      "installBytes": 0,
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-optimize-pixy-r3\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "svg-optimize",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 954,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "0.3 kB vs 0.9 kB"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 597,
+      "installBytes": 1671605,
+      "stdout": "wrote out/logo.min.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "svg-optimize",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 1011,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "0.3 kB vs 0.9 kB"
+      },
+      "docsBytes": 1781,
+      "authoredBytes": 41,
+      "installBytes": 0,
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-pixy-r3\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "svg-optimize",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 97,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, stat 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-baseline-r3\\out\\logo.min.svg'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 597,
+      "installBytes": 1671605,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'svgo' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-optimize-baseline-r3\\optimize-svg.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "svg-render",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 372,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 256x256"
+      },
+      "docsBytes": 2934,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Rendered SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-render-pixy-r3\\out\\logo.png (256x256, 2981 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "svg-render",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 308,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 256x256"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 430,
+      "installBytes": 29895015,
+      "stdout": "wrote out/logo.png\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "svg-render",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 357,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 256x256"
+      },
+      "docsBytes": 2934,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Rendered SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-pixy-r3\\out\\logo.png (256x256, 2981 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "svg-render",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 106,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: Input file is missing: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-baseline-r3\\out\\logo.png"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 430,
+      "installBytes": 29895015,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\svg-render-baseline-r3\\render-svg.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "diagram-render",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 628,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "6.4 kB svg"
+      },
+      "docsBytes": 4372,
+      "authoredBytes": 48,
+      "installBytes": 0,
+      "stdout": "Rendered mermaid SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\diagram-render-pixy-r3\\out\\chart.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "diagram-render",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 536,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "6.4 kB svg"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 538,
+      "installBytes": 2490930,
+      "stdout": "wrote out/chart.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "diagram-render",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 634,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "6.4 kB svg"
+      },
+      "docsBytes": 4372,
+      "authoredBytes": 48,
+      "installBytes": 0,
+      "stdout": "Rendered mermaid SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-pixy-r3\\out\\chart.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "diagram-render",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 109,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-baseline-r3\\out\\chart.svg'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 538,
+      "installBytes": 2490930,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'beautiful-mermaid' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\diagram-render-baseline-r3\\render-diagram.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "pdf-extract",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 276,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "105 chars"
+      },
+      "docsBytes": 2119,
+      "authoredBytes": 44,
+      "installBytes": 0,
+      "stdout": "--- Page 1 ---\nQuarterly Revenue Report 2026\nTotal revenue: 1,234,567 USD\nPrepared for the board review.\n\nSaved text: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\pdf-extract-pixy-r3\\out\\report.txt\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "pdf-extract",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 205,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "89 chars"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 578,
+      "installBytes": 2537451,
+      "stdout": "wrote out/report.txt\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "pdf-extract",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 271,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "105 chars"
+      },
+      "docsBytes": 2119,
+      "authoredBytes": 44,
+      "installBytes": 0,
+      "stdout": "--- Page 1 ---\nQuarterly Revenue Report 2026\nTotal revenue: 1,234,567 USD\nPrepared for the board review.\n\nSaved text: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-pixy-r3\\out\\report.txt\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "pdf-extract",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 114,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-baseline-r3\\out\\report.txt'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 578,
+      "installBytes": 2537451,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'unpdf' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\pdf-extract-baseline-r3\\extract-pdf.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "docx-extract",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 251,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "205 chars"
+      },
+      "docsBytes": 1939,
+      "authoredBytes": 57,
+      "installBytes": 0,
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\docx-extract-pixy-r3\\out\\notes.md\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "docx-extract",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 120,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "208 chars"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 973,
+      "installBytes": 836063,
+      "stdout": "wrote out/notes.md\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "docx-extract",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 245,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "205 chars"
+      },
+      "docsBytes": 1939,
+      "authoredBytes": 57,
+      "installBytes": 0,
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-pixy-r3\\out\\notes.md\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "docx-extract",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 97,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-baseline-r3\\out\\notes.md'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 973,
+      "installBytes": 836063,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'fflate' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\docx-extract-baseline-r3\\extract-docx.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "yaml-to-json",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 372,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=8080 ocr=false"
+      },
+      "docsBytes": 2777,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\yaml-to-json-pixy-r3\\out\\config.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "yaml-to-json",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 287,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=8080 ocr=false"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 485,
+      "installBytes": 686297,
+      "stdout": "wrote out/config.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "yaml-to-json",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 365,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=8080 ocr=false"
+      },
+      "docsBytes": 2777,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-pixy-r3\\out\\config.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "yaml-to-json",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 101,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-baseline-r3\\out\\config.json'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 485,
+      "installBytes": 686297,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'yaml' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\yaml-to-json-baseline-r3\\convert-yaml.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "json-query",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 177,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 1971,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "json-query",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 104,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 628,
+      "installBytes": 0,
+      "stdout": "wrote out/active-names.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "json-query",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 173,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 1971,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "json-query",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 114,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 628,
+      "installBytes": 0,
+      "stdout": "wrote out/active-names.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "env-redact",
+      "profile": "pixy",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 177,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 1773,
+      "authoredBytes": 42,
+      "installBytes": 0,
+      "stdout": "Redacted 4 secret(s) -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\env-redact-pixy-r3\\out\\app.redacted.log\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "env-redact",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 104,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 804,
+      "installBytes": 0,
+      "stdout": "wrote out/app.redacted.log\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "env-redact",
+      "profile": "pixy-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 174,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 1773,
+      "authoredBytes": 42,
+      "installBytes": 0,
+      "stdout": "Redacted 4 secret(s) -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\env-redact-pixy-r3\\out\\app.redacted.log\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "env-redact",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 109,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 804,
+      "installBytes": 0,
+      "stdout": "wrote out/app.redacted.log\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "favicon-bundle",
+      "profile": "pixy",
+      "steps": 3,
+      "modelledTurns": 4,
+      "wallMs": 1733,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "pngs=5 manifest=true zip=7 entries"
+      },
+      "docsBytes": 6084,
+      "authoredBytes": 165,
+      "installBytes": 0,
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\nGenerated favicon bundle in C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\favicons:\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\favicons\\favicon.ico\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\favicons\\favicon-16x16.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\favicons\\favicon-32x32.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\favicons\\apple-touch-icon.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\favicons\\icon-192.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\favicons\\icon-512.png\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\favicons\\site.webmanifest\n\nHTML <head> tags:\n<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\nCreated zip archive: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\favicon-bundle-pixy-r3\\out\\bundle.zip (7 files, 11460 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "favicon-bundle",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 5,
+      "wallMs": 1175,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "pngs=5 manifest=true zip=6 entries"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1795,
+      "installBytes": 32402683,
+      "stdout": "wrote out/bundle.zip\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "favicon-bundle",
+      "profile": "pixy-clean",
+      "steps": 3,
+      "modelledTurns": 4,
+      "wallMs": 1717,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "pngs=5 manifest=true zip=7 entries"
+      },
+      "docsBytes": 6084,
+      "authoredBytes": 165,
+      "installBytes": 0,
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\nGenerated favicon bundle in C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\favicons:\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\favicons\\favicon.ico\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\favicons\\favicon-16x16.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\favicons\\favicon-32x32.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\favicons\\apple-touch-icon.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\favicons\\icon-192.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\favicons\\icon-512.png\n - C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\favicons\\site.webmanifest\n\nHTML <head> tags:\n<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\nCreated zip archive: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-pixy-r3\\out\\bundle.zip (7 files, 11460 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "favicon-bundle",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 5,
+      "wallMs": 110,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, scandir 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-baseline-r3\\out\\favicons'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1795,
+      "installBytes": 32402683,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\favicon-bundle-baseline-r3\\favicon-bundle.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "data-migrate",
+      "profile": "pixy",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 1290,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=9090 patch=435B names=26B"
+      },
+      "docsBytes": 8965,
+      "authoredBytes": 225,
+      "installBytes": 0,
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\data-migrate-pixy-r3\\out\\config.json\nUpdated service.port in C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\data-migrate-pixy-r3\\out\\config.next.json\n{\n  \"ok\": true,\n  \"tool\": \"data.diff\",\n  \"data\": {\n    \"fileA\": \"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-pixy-r3\\\\out\\\\config.json\",\n    \"fileB\": \"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-pixy-r3\\\\out\\\\config.next.json\",\n    \"identical\": false,\n    \"changeCount\": 1,\n    \"ops\": [\n      {\n        \"op\": \"replace\",\n        \"path\": \"/service/port\",\n        \"value\": 9090,\n        \"oldValue\": 8080\n      }\n    ]\n  },\n  \"warnings\": [],\n  \"meta\": {\n    \"durationMs\": 198\n  }\n}\n[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "data-migrate",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 276,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=9090 patch=54B names=26B"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1940,
+      "installBytes": 686297,
+      "stdout": "wrote out\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "data-migrate",
+      "profile": "pixy-clean",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 1289,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=9090 patch=409B names=26B"
+      },
+      "docsBytes": 8965,
+      "authoredBytes": 225,
+      "installBytes": 0,
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-pixy-r3\\out\\config.json\nUpdated service.port in C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-pixy-r3\\out\\config.next.json\n{\n  \"ok\": true,\n  \"tool\": \"data.diff\",\n  \"data\": {\n    \"fileA\": \"C:\\\\Users\\\\Wahyu\\\\AppData\\\\Local\\\\Temp\\\\pixy-bench-clean\\\\data-migrate-pixy-r3\\\\out\\\\config.json\",\n    \"fileB\": \"C:\\\\Users\\\\Wahyu\\\\AppData\\\\Local\\\\Temp\\\\pixy-bench-clean\\\\data-migrate-pixy-r3\\\\out\\\\config.next.json\",\n    \"identical\": false,\n    \"changeCount\": 1,\n    \"ops\": [\n      {\n        \"op\": \"replace\",\n        \"path\": \"/service/port\",\n        \"value\": 9090,\n        \"oldValue\": 8080\n      }\n    ]\n  },\n  \"warnings\": [],\n  \"meta\": {\n    \"durationMs\": 206\n  }\n}\n[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "data-migrate",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 3,
+      "wallMs": 107,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-baseline-r3\\out\\config.next.json'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1940,
+      "installBytes": 686297,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'yaml' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\data-migrate-baseline-r3\\data-migrate.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 3,
+      "task": "review-pack",
+      "profile": "pixy",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 1632,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "zip=3 entries, logo=256px"
+      },
+      "docsBytes": 11446,
+      "authoredBytes": 224,
+      "installBytes": 0,
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r3\\out\\bundle\\notes.md\nRendered mermaid PNG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r3\\out\\bundle\\chart.png (1602x493, 23093 bytes)\nRendered SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r3\\out\\bundle\\logo.png (256x256, 2981 bytes)\nCreated zip archive: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\review-pack-pixy-r3\\out\\review.zip (3 files, 20358 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "review-pack",
+      "profile": "baseline",
+      "steps": 1,
+      "modelledTurns": 5,
+      "wallMs": 770,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "zip=3 entries, logo=256px"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1685,
+      "installBytes": 33222008,
+      "stdout": "wrote out/review.zip\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "review-pack",
+      "profile": "pixy-clean",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 1644,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "zip=3 entries, logo=256px"
+      },
+      "docsBytes": 11446,
+      "authoredBytes": 224,
+      "installBytes": 0,
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r3\\out\\bundle\\notes.md\nRendered mermaid PNG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r3\\out\\bundle\\chart.png (1602x493, 23093 bytes)\nRendered SVG: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r3\\out\\bundle\\logo.png (256x256, 2981 bytes)\nCreated zip archive: C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-pixy-r3\\out\\review.zip (3 files, 20358 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "task": "review-pack",
+      "profile": "baseline-clean",
+      "steps": 1,
+      "modelledTurns": 5,
+      "wallMs": 104,
+      "failedSteps": 1,
+      "exitCodes": [
+        1
+      ],
+      "verify": {
+        "ok": false,
+        "detail": "verify threw: ENOENT: no such file or directory, open 'C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-baseline-r3\\out\\review.zip'"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 1685,
+      "installBytes": 33222008,
+      "stdout": "",
+      "stderr": "node:internal/modules/package_json_reader:316\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from C:\\Users\\Wahyu\\AppData\\Local\\Temp\\pixy-bench-clean\\review-pack-baseline-r3\\review-pack.mjs\r\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:316:9)\r\n    at packageResolve (node:internal/modules/esm/resolve:768:81)\r\n    at moduleResolve (node:internal/modules/esm/resolve:858:18)\r\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\r\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:757:20)\r\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:734:38)\r\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:317:38)\r\n    at #link (node:internal/modules/esm/module_job:208:49) {\r\n  code: 'ERR_MODULE_NOT_FOUND'\r\n}\r\n\r\nNode.js v25.0.0\r\n"
+    },
+    {
+      "round": 1,
+      "task": "image-compress",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 790,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "webp 173.8 kB vs 7212.9 kB PNG"
+      },
+      "docsBytes": 2411,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"img.compress\",\"data\":{\"files\":[{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\image-compress-mcp\\\\photo.png\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\image-compress-mcp\\\\out\\\\photo.webp\",\"inputBytes\":7386034,\"outputBytes\":177960,\"savedBytes\":7208074,\"savedPercent\":97.6}],\"failed\":[],\"totalInputBytes\":7386034,\"totalOutputBytes\":177960,\"totalSavedBytes\":7208074},\"warnings\":[],\"meta\":{\"durationMs\":787}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "image-resize",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 62,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 512x341"
+      },
+      "docsBytes": 5751,
+      "authoredBytes": 63,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"img.transform\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\image-resize-mcp\\\\photo.png\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\image-resize-mcp\\\\out\\\\photo-512.png\",\"width\":512,\"height\":341,\"format\":\"png\",\"sizeBytes\":378223},\"warnings\":[],\"meta\":{\"durationMs\":54}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "svg-optimize",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 839,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "0.3 kB vs 0.9 kB"
+      },
+      "docsBytes": 1781,
+      "authoredBytes": 41,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"svg.optimize\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\svg-optimize-mcp\\\\logo.svg\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\svg-optimize-mcp\\\\out\\\\logo.min.svg\",\"inputBytes\":922,\"outputBytes\":256,\"savedBytes\":666,\"savedPercent\":72.2},\"warnings\":[],\"meta\":{\"durationMs\":838}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "svg-render",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 17,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 256x256"
+      },
+      "docsBytes": 2934,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"svg.render\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\svg-render-mcp\\\\logo.svg\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\svg-render-mcp\\\\out\\\\logo.png\",\"format\":\"png\",\"width\":256,\"height\":256,\"sizeBytes\":2981,\"flattened\":true},\"warnings\":[],\"meta\":{\"durationMs\":15}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "diagram-render",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 390,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "6.4 kB svg"
+      },
+      "docsBytes": 4372,
+      "authoredBytes": 48,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"diagram.render\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\diagram-render-mcp\\\\chart.mmd\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\diagram-render-mcp\\\\out\\\\chart.svg\",\"type\":\"mermaid\",\"diagramType\":\"flowchart\",\"format\":\"svg\",\"bytes\":6514},\"warnings\":[],\"meta\":{\"durationMs\":390}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "pdf-extract",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 107,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "105 chars"
+      },
+      "docsBytes": 2119,
+      "authoredBytes": 44,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"doc.pdf-extract\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\pdf-extract-mcp\\\\report.pdf\",\"numPages\":1,\"pages\":[{\"page\":1,\"text\":\"Quarterly Revenue Report 2026\\nTotal revenue: 1,234,567 USD\\nPrepared for the board review.\"}],\"textOutput\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\pdf-extract-mcp\\\\out\\\\report.txt\",\"images\":[]},\"warnings\":[],\"meta\":{\"durationMs\":106}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "docx-extract",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 37,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "205 chars"
+      },
+      "docsBytes": 1939,
+      "authoredBytes": 57,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"doc.office-extract\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\docx-extract-mcp\\\\notes.docx\",\"kind\":\"docx\",\"paragraphs\":7,\"tables\":1,\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\docx-extract-mcp\\\\out\\\\notes.md\"},\"warnings\":[],\"meta\":{\"durationMs\":37}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "yaml-to-json",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 211,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=8080 ocr=false"
+      },
+      "docsBytes": 2777,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"data.convert\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\yaml-to-json-mcp\\\\config.yaml\",\"from\":\"yaml\",\"to\":\"json\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\yaml-to-json-mcp\\\\out\\\\config.json\"},\"warnings\":[],\"meta\":{\"durationMs\":210}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "json-query",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 14,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "{\"ok\":true,\"tool\":\"data.query\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Pro"
+      },
+      "docsBytes": 1971,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"data.query\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\json-query-mcp\\\\users.json\",\"expression\":\"$.users[?@.active == true].name\",\"count\":3,\"result\":[\"Ada\",\"Linus\",\"Margaret\"]},\"warnings\":[],\"meta\":{\"durationMs\":14}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "env-redact",
+      "profile": "mcp",
+      "steps": 1,
+      "modelledTurns": 2,
+      "wallMs": 7,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 1773,
+      "authoredBytes": 42,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"env.redact\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\env-redact-mcp\\\\app.log\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\env-redact-mcp\\\\out\\\\app.redacted.log\",\"findingsCount\":4,\"findings\":[{\"rule\":\"database-url-password\",\"line\":4},{\"rule\":\"aws-access-key\",\"line\":2},{\"rule\":\"openai-key\",\"line\":3},{\"rule\":\"jwt\",\"line\":5}]},\"warnings\":[],\"meta\":{\"durationMs\":6}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "favicon-bundle",
+      "profile": "mcp",
+      "steps": 3,
+      "modelledTurns": 4,
+      "wallMs": 189,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "pngs=5 manifest=true zip=7 entries"
+      },
+      "docsBytes": 6084,
+      "authoredBytes": 165,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"svg.optimize\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\logo.svg\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\out\\\\logo.min.svg\",\"inputBytes\":922,\"outputBytes\":256,\"savedBytes\":666,\"savedPercent\":72.2},\"warnings\":[],\"meta\":{\"durationMs\":12}}{\"ok\":true,\"tool\":\"img.favicon\",\"data\":{\"outputDir\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\out\\\\favicons\",\"files\":{\"favicon.ico\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\out\\\\favicons\\\\favicon.ico\",\"favicon-16x16.png\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\out\\\\favicons\\\\favicon-16x16.png\",\"favicon-32x32.png\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\out\\\\favicons\\\\favicon-32x32.png\",\"apple-touch-icon.png\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\out\\\\favicons\\\\apple-touch-icon.png\",\"icon-192.png\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\out\\\\favicons\\\\icon-192.png\",\"icon-512.png\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\out\\\\favicons\\\\icon-512.png\",\"site.webmanifest\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\favicon-bundle-mcp\\\\out\\\\favicons\\\\site.webmanifest\"},\"htmlTags\":[\"<link rel=\\\"icon\\\" href=\\\"/favicon.ico\\\" sizes=\\\"any\\\">\",\"<link rel=\\\"icon\\\" type=\\\"image/png\\\" sizes=\\\"32x32\\\" href=\\\"/favicon-32x32.png\\\">\",\"<link rel=\\\"icon\\\" type=\\\"image/png\\\" sizes=\\\"16x16\\\" href=\\\"/favicon-16x16.png\\\">\",\"<link rel=\\\"apple-touch-icon\\\" sizes=\\\"180x180\\\" href=\\\"/apple-touch-icon.png\\\">\",\"<link rel=\\\"manifest\\\" href=\\\"/site.webmanifest\\\">\"]},\"warnings\":[],\"meta\":{\"durationMs\":150}}{\"ok\":true,\"tool\":\"net.archive\",\"dat",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "data-migrate",
+      "profile": "mcp",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 31,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=9090 patch=425B names=281B"
+      },
+      "docsBytes": 8965,
+      "authoredBytes": 225,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"data.convert\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-mcp\\\\config.yaml\",\"from\":\"yaml\",\"to\":\"json\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-mcp\\\\out\\\\config.json\"},\"warnings\":[],\"meta\":{\"durationMs\":5}}{\"ok\":true,\"tool\":\"data.set\",\"data\":{\"path\":\"service.port\",\"value\":9090,\"format\":\"json\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-mcp\\\\out\\\\config.next.json\"},\"warnings\":[],\"meta\":{\"durationMs\":18}}{\"ok\":true,\"tool\":\"data.diff\",\"data\":{\"fileA\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-mcp\\\\out\\\\config.json\",\"fileB\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-mcp\\\\out\\\\config.next.json\",\"identical\":false,\"changeCount\":1,\"ops\":[{\"op\":\"replace\",\"path\":\"/service/port\",\"value\":9090,\"oldValue\":8080}]},\"warnings\":[],\"meta\":{\"durationMs\":4}}{\"ok\":true,\"tool\":\"data.query\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\data-migrate-mcp\\\\users.json\",\"expression\":\"$.users[?@.active == true].name\",\"count\":3,\"result\":[\"Ada\",\"Linus\",\"Margaret\"]},\"warnings\":[],\"meta\":{\"durationMs\":1}}",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "review-pack",
+      "profile": "mcp",
+      "steps": 4,
+      "modelledTurns": 5,
+      "wallMs": 102,
+      "failedSteps": 0,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "zip=3 entries, logo=256px"
+      },
+      "docsBytes": 11446,
+      "authoredBytes": 224,
+      "installBytes": 0,
+      "stdout": "{\"ok\":true,\"tool\":\"doc.office-extract\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\review-pack-mcp\\\\notes.docx\",\"kind\":\"docx\",\"paragraphs\":7,\"tables\":1,\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\review-pack-mcp\\\\out\\\\bundle\\\\notes.md\"},\"warnings\":[],\"meta\":{\"durationMs\":5}}{\"ok\":true,\"tool\":\"diagram.render\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\review-pack-mcp\\\\chart.mmd\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\review-pack-mcp\\\\out\\\\bundle\\\\chart.png\",\"type\":\"mermaid\",\"diagramType\":\"flowchart\",\"format\":\"png\",\"width\":1602,\"height\":493,\"sizeBytes\":23093},\"warnings\":[],\"meta\":{\"durationMs\":76}}{\"ok\":true,\"tool\":\"svg.render\",\"data\":{\"input\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\review-pack-mcp\\\\logo.svg\",\"output\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\review-pack-mcp\\\\out\\\\bundle\\\\logo.png\",\"format\":\"png\",\"width\":256,\"height\":256,\"sizeBytes\":2981,\"flattened\":true},\"warnings\":[],\"meta\":{\"durationMs\":8}}{\"ok\":true,\"tool\":\"net.archive\",\"data\":{\"action\":\"create\",\"archive\":\"C:\\\\Users\\\\Wahyu\\\\Documents\\\\Project\\\\Tools\\\\pixy\\\\bench\\\\.work\\\\runs\\\\review-pack-mcp\\\\out\\\\review.zip\",\"kind\":\"zip\",\"entryCount\":3,\"sizeBytes\":20358},\"warnings\":[],\"meta\":{\"durationMs\":9}}",
+      "stderr": ""
     }
   ]
 }
