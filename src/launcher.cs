@@ -13,7 +13,7 @@ class PixyLauncher {
 
         if (!File.Exists(scriptPath)) {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("Error: dist/index.js tidak ditemukan di: " + appDir);
+            Console.WriteLine("Error: dist/index.js not found in: " + appDir);
             Console.ResetColor();
             return 1;
         }
@@ -37,8 +37,8 @@ class PixyLauncher {
             }
         } catch (Exception ex) {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("Error menjalankan Node.js: " + ex.Message);
-            Console.WriteLine("Pastikan Node.js sudah terpasang di sistem Anda (https://nodejs.org).");
+            Console.WriteLine("Error running Node.js: " + ex.Message);
+            Console.WriteLine("Make sure Node.js is installed and available on PATH (https://nodejs.org).");
             Console.ResetColor();
             return 1;
         }

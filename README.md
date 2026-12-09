@@ -1,103 +1,140 @@
-# 🪄 Pixy - Modern Image Compression & Enhancement Tool
+# Pixy (`pixy-cli`)
 
-> **Kenapa bikin tool ini?**  
-> Jujur, ribet banget setiap kali mau kompres aset gambar atau animasi GIF di website-website gratisan online: sering ada limit jumlah file sekali upload, ukuran file dibatasi, banyak iklan, lemot kalau filenya bejibun, dan harus upload aset kita ke server orang lain.  
-> 
-> Makanya tool ini dibuat awalnya buat kebutuhan diri sendiri—biar serba lokal di laptop/PC, super cepat, tanpa batasan apa pun, dan praktis tinggal ketik `pixy` atau drag-and-drop. Tapi kalau ada yang ngerasa kebantu dan mau pakai juga, **silakan bebas dipakai!** 🎉
+**Agent-native, offline-first local developer, image, SVG, diagram, document, data, and utility CLI toolkit.**
 
-CLI dan Interactive Terminal Tool untuk kompresi dan peningkatan kualitas gambar (WebP, GIF animasi, JPG, PNG) dengan mode Non-AI (Lanczos3 + Smart Sharpen) dan AI Super-Resolution (Real-ESRGAN Vulkan).
+Pixy gives both AI coding agents and human developers a single fast, zero-bloat local CLI (plus a progressive MCP server and an interactive TTY wizard) for tasks that normally require ad-hoc packages, third-party websites, or brittle one-liners.
 
 ---
 
-## 🚀 Cara Instalasi & Menjalankan
+## Installation
 
-### 1. Langsung Install via NPM (Resmi & Publik)
-Siapa saja dapat langsung menginstall Pixy secara global dengan satu perintah:
+### Global CLI (npm)
 ```bash
 npm install -g pixy-cli
 ```
-Setelah itu, perintah **`pixy`** langsung aktif dan bisa dipanggil di terminal mana saja!
-
-Atau jika tidak ingin menginstall secara permanen, cukup jalankan sekali pakai via `npx`:
+Or run on demand with `npx`:
 ```bash
-npx pixy-cli
+npx pixy-cli catalog
 ```
 
-### 2. Menggunakan File Binary Executable (`pixy.exe`)
-Di dalam folder proyek sudah tersedia **`pixy.exe`** (bisa dibuat ulang kapan saja dengan `npm run build:exe`):
-- **Double-click `pixy.exe`** langsung untuk membuka menu interaktif wizard (menu panah keyboard).
-- Atau jalankan dari command line: `.\pixy.exe <path-gambar> [opsi]`.
+### Windows Executable (`pixy.exe`)
+`pixy.exe` is included at the repository root (compiled via `npm run build:exe`):
+- **Double-click `pixy.exe`** to open the interactive TTY wizard.
+- **Run from terminal**: `.\pixy.exe img compress photo.png -q 80`.
 
-### 3. Install dari Source Lokal
+### From Local Source
 ```bash
+npm run build
 npm run install:global
 ```
 
 ---
 
-## 📖 Cara Penggunaan
+## Register with AI Agents (MCP & CLI)
 
-### 1. Mode Interaktif (Wizard Keyboard)
-Cukup jalankan:
-```bash
-pixy
+### 1. As a Progressive MCP Server (Antigravity, Claude Code, Cursor, Codex)
+Add Pixy to your MCP client config (exposes only 3 low-context meta-tools by default: `pixy_catalog`, `pixy_describe`, `pixy_run`):
+```json
+{
+  "mcpServers": {
+    "pixy": {
+      "command": "pixy",
+      "args": ["mcp"]
+    }
+  }
+}
 ```
-Menu interaktif akan muncul, memungkinkan Anda memilih aksi (Kompresi, Enhance, AI), drag & drop file/folder dari File Explorer, dan memilih preset kualitas dengan tombol panah.
-
-### 2. Mode Kompresi Gambar & Animasi GIF
-```bash
-# Kompres gambar statis menjadi WebP (kualitas 80):
-pixy gambar.jpg -q 80
-
-# Kompres sambil mempertahankan format asli JPG, PNG, atau WebP:
-pixy gambar.png -q 80 --format original
-
-# Kompres animasi GIF (framerate & delay utuh, ukuran hemat hingga 60%+):
-pixy animasi.gif -q 80
-
-# Kompres seluruh isi folder:
-pixy path/ke/folder -q 75
+To expose specific domain tools directly as native MCP tools:
+```json
+{
+  "mcpServers": {
+    "pixy": {
+      "command": "pixy",
+      "args": ["mcp", "--expose", "img,diagram,doc,data"]
+    }
+  }
+}
 ```
-*Secara default output tersimpan di: `<folder-sumber>/compress/`. Gunakan `--output <folder>` untuk memilih folder akar lain.*
 
-### 3. Mode Peningkatan Kualitas Non-AI (Lanczos3 + Sharpening)
-*Khusus gambar statis (JPG, PNG, WebP) untuk mempertahankan ketajaman garis dan teks tanpa efek lilin/meleleh:*
+### 2. For CLI-Based Agents
+Generate a compact reference snippet and paste it into your project or global `AGENTS.md` / `CLAUDE.md`:
 ```bash
-# Perbesar resolusi 2x dengan kernel Lanczos3 dan penajaman garis:
-pixy foto.png -e -s 2
-
-# Perbesar resolusi 4x maksimal:
-pixy foto.png -e -s 4
+pixy agent-docs
 ```
-*Secara default output tersimpan di: `<folder-sumber>/enhance/`. Gunakan `--output <folder>` untuk memilih folder akar lain.*
 
-### 4. Mode AI Super-Resolution (Real-ESRGAN Vulkan)
-*Khusus gambar statis (JPG, PNG, WebP) dengan rekonstruksi tekstur berbasis deep learning:*
-```bash
-# Preset Teks, Screenshot, & Dokumen (tulisan tetap tajam & tidak meleleh):
-pixy screenshot.png --ai --preset text -s 2
-
-# Preset Foto Pemandangan, Alam & Landscape:
-pixy pemandangan.jpg --ai --preset landscape -s 2
-
-# Preset Anime & Ilustrasi 2D:
-pixy artwork.png --ai --preset anime -s 2
-```
-*Secara default output tersimpan di: `<folder-sumber>/enhance/ai/`. Gunakan `--output <folder>` untuk memilih folder akar lain.*
+### Environment Variables
+- `PIXY_OUTPUT=json` — Force JSON envelope output on `stdout`
+- `PIXY_PACKS_DIR=<path>` — Override default `~/.pixy/packs` location
+- `PIXY_AUTO_INSTALL=1` — Allow automatic download of missing optional packs
+- `PIXY_NO_BANNER=1` — Suppress terminal banner output
 
 ---
 
-## 🛠️ Build dari Source
-```bash
-# Compile TypeScript:
-npm run build
+## Agent-Native Design
 
-# Build pixy.exe:
-npm run build:exe
+- **Self-Discovery**: `pixy catalog --json`, `pixy describe <toolId> --json`, and `pixy agent-docs`.
+- **Strict JSON Envelope (`--json` or `PIXY_OUTPUT=json`)**: `stdout` emits `{ ok, tool, data, warnings, error?, meta }` for all tool results and CLI parse errors; diagnostics go to `stderr`.
+- **Semantic Exit Codes**: `0` ok, `1` input/validation/`--no-clobber` error, `2` internal error, `3` missing optional pack (`hint` provides install command).
+- **Non-TTY Safe**: Never hangs on prompts when `stdin`/`stdout` are non-interactive; exits `1` immediately if called with no args.
+- **Pipes & Windows Paths**: Supports `-` for stdin/stdout in CLI text mode, strips drag-and-drop quotes, and normalizes UTF-8 (no BOM) + LF.
+- **Contextual Outputs**: Omitting `-o` writes safely with `name (1).ext` numbering (`<root>/compress` for `img compress`, `<root>/pixy-out/<domain>` for others); explicit `-o <file>` overwrites deterministically unless `--no-clobber`.
+- **Progressive MCP Server**: `pixy mcp` exposes 3 low-context meta-tools (`pixy_catalog`, `pixy_describe`, `pixy_run`) over stdio JSON-RPC 2.0 with `inputSchema` validation and inline PNG/WebP image blocks, or pass `--expose img,diagram` to expose domain tools directly.
+
+---
+
+## Tool Domains
+
+| Domain | Commands | Highlights |
+|---|---|---|
+| `img` | `compress`, `transform`, `inspect`, `diff`, `favicon` | WebP/AVIF/GIF compression, `--zoom x,y,w,h` UI crop+upscale, MMCQ palette, YIQ+AA pixel diff, multi-size `.ico` + PWA bundle |
+| `svg` | `render`, `optimize`, `inspect` | Flattens CSS `var()` + `color-mix()` before Sharp rasterization, SVGO v4 optimization (preserves `viewBox`), `saxes` XML audit |
+| `diagram` | `render`, `validate` | Zero-Chromium Mermaid (6 core types) & Graphviz DOT (`@viz-js/viz`) with syntax line-number validation |
+| `doc` | `pdf-info`, `pdf-extract`, `pdf-render`*, `office-extract`, `md-convert` | Serverless PDF metadata/text/image extraction, hybrid `.docx`→MD & `.xlsx`→JSON/CSV, HTML→GFM Markdown (`--full-page` option) |
+| `data` | `convert`, `query`, `get`, `set`, `delete`, `diff`, `schema` | JSON/YAML/TOML/CSV/XML conversion, safe RFC 9535 JSONPath, comment-preserving YAML/TOML edits, RFC 6902 diff, JSON Schema validation with `line:col` |
+| `web` | `color` | HEX/RGB/HSL/OKLCH conversion, WCAG 2.1 contrast, OKLCH lightness auto-fix, 50–950 palette scale |
+| `crypto` | `cron` | English cron explanation + timezone-aware next N runs |
+| `text` | `encoding` | UTF-8/UTF-16LE/BOM/Windows-1252 & CRLF↔LF detection and conversion |
+| `env` | `redact` | Gitleaks-style + Shannon entropy secret redaction |
+| `net` | `port`, `wait-for`, `archive` | Free port, inspect/kill port owner PID, TCP/HTTP/file readiness polling, zip-slip-safe `.zip`/`.tar.gz` |
+| `media` | `video`*, `ocr`* | FFmpeg probe, frame extraction, labeled contact sheets, trim/compress/GIF/WebP, offline Tesseract OCR |
+| `pack` | `list`, `install`, `remove`, `verify` | Manage optional packs in `~/.pixy/packs/` with SHA256 verification |
+
+*\* Requires installing an optional on-demand pack (`pixy pack install <name>`).*
+
+---
+
+## Quick Examples
+
+```bash
+# Legacy shorthand (still works!)
+pixy photo.png -q 80
+
+# Pixel-diff two UI screenshots
+pixy img diff before.png after.png -o diff.png --json
+
+# Render Mermaid diagram to PNG without Chromium
+pixy diagram render architecture.mmd -f png -o architecture.png
+
+# Edit YAML without losing comments
+pixy data set config.yaml server.port 8080 --in-place
+
+# Fix WCAG AA contrast using OKLCH
+pixy web color "#777777" --fix-contrast "#ffffff" --level AA
+
+# Start progressive MCP server
+pixy mcp
 ```
 
 ---
 
-## 📄 Lisensi
+## Development
 
-Didistribusikan di bawah Lisensi **MIT**. Silakan cek file [`LICENSE`](LICENSE) untuk informasi lebih lengkap. Bebas digunakan untuk kebutuhan personal maupun komersial.
+```bash
+npm run build      # Compile TypeScript (ESM nodenext) to dist/
+npm test           # Build + run node:test suite
+npm run build:exe  # Rebuild dist/ and Windows pixy.exe launcher
+```
+
+## License
+
+MIT — see [`LICENSE`](LICENSE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
