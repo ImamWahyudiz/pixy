@@ -1,8 +1,20 @@
+```text
+     ▀           
+█▀▀█ █ ▀▄▄▀ █  █ 
+█  █ █ ▄▀▀▄ █  █ 
+█▀▀▀ ▀ ▀  ▀ ▀▀▀█ 
+▀           ▀▀▀  
+v2.0.0 — Agent-native local developer & visual CLI toolkit
+```
+
 # Pixy (`pixy-cli`)
 
 **Agent-native, offline-first local developer, image, SVG, diagram, document, data, and utility CLI toolkit.**
 
 Pixy gives both AI coding agents and human developers a single fast, zero-bloat local CLI (plus a progressive MCP server and an interactive TTY wizard) for tasks that normally require ad-hoc packages, third-party websites, or brittle one-liners.
+
+- **Node.js**: `>=22.12.0`
+- **38 built-in tools** across 12 domains + 4 optional on-demand packs (`pdf-render`, `video`, `ocr`, `diagram-full`)
 
 ---
 
@@ -127,13 +139,16 @@ pixy mcp
 
 ---
 
-## Development
+## Development & Contributing
 
 ```bash
 npm run build      # Compile TypeScript (ESM nodenext) to dist/
 npm test           # Build + run node:test suite
 npm run build:exe  # Rebuild dist/ and Windows pixy.exe launcher
+npm audit --omit=dev
 ```
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for architecture conventions, adding tools to the registry, and pull request guidelines.
 
 ## License
 
