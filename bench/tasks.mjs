@@ -3,6 +3,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { unzipSync } from 'fflate';
 
 const read = (dir, rel) => fs.readFile(path.join(dir, rel), 'utf8');
 const stat = (dir, rel) => fs.stat(path.join(dir, rel));
@@ -144,8 +145,8 @@ export const tasks = [
       libs: [],
       steps: [['bench/baseline/query-json.mjs', 'users.json', 'out/active-names.json']],
     },
-    async verify(dir, { profile, steps }) {
-      const text = profile === 'pixy' ? steps[steps.length - 1].stdout : await read(dir, 'out/active-names.json');
+    async verify(dir, { toolkit, steps }) {
+      const text = toolkit ? steps[steps.length - 1].stdout : await read(dir, 'out/active-names.json');
       const names = JSON.stringify(JSON.parse(text));
       const ok = containsAll(names, ['Ada', 'Linus', 'Margaret']) && !names.includes('Grace');
       return { ok, detail: names.slice(0, 80) };
@@ -165,6 +166,101 @@ export const tasks = [
       const leaked = ['AKIAIOSFODNN7EXAMPLE', 'sk-proj-9f8a7b6c5d4e3f2a1b0c', 'hunter2', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'].filter((s) => text.includes(s));
       const keptContext = containsAll(text, ['service started', 'service ready on :8080']);
       return { ok: leaked.length === 0 && keptContext, detail: leaked.length ? `leaked: ${leaked.join(', ')}` : 'no secrets left' };
+    },
+  },
+  {
+    id: 'favicon-bundle',
+    title: 'Favicon set, manifest and zip bundle',
+    prompt: 'From logo.svg: optimize it, generate a favicon set (16/32/180/192/512) plus a web manifest for an app called "Pixy" with theme #0ea5e9, and zip the folder into out/bundle.zip.',
+    pixy: {
+      tools: ['svg.optimize', 'img.favicon', 'net.archive'],
+      steps: [
+        ['svg', 'optimize', 'logo.svg', '-o', 'out/logo.min.svg'],
+        ['img', 'favicon', 'out/logo.min.svg', '-o', 'out/favicons', '--name', 'Pixy', '--theme-color', '#0ea5e9'],
+        ['net', 'archive', 'create', 'out/bundle.zip', 'out/favicons'],
+      ],
+    },
+    baseline: {
+      libs: ['svgo', 'sharp', 'fflate'],
+      steps: [['bench/baseline/favicon-bundle.mjs', 'logo.svg', 'out/favicons', 'out/bundle.zip']],
+    },
+    async verify(dir) {
+      const iconDir = path.join(dir, 'out', 'favicons');
+      const files = await fs.readdir(iconDir);
+      const widths = new Set();
+      for (const file of files.filter((name) => name.endsWith('.png'))) {
+        widths.add((await sharp(path.join(iconDir, file)).metadata()).width);
+      }
+      const manifestFile = files.find((name) => name.endsWith('.webmanifest'));
+      const manifest = manifestFile ? JSON.parse(await read(dir, path.join('out', 'favicons', manifestFile))) : null;
+      const zip = unzipSync(new Uint8Array(await fs.readFile(path.join(dir, 'out', 'bundle.zip'))));
+      const entries = Object.keys(zip);
+      const sizesOk = [16, 32, 180, 192, 512].every((size) => widths.has(size));
+      const ok = sizesOk && manifest?.name === 'Pixy' && entries.length >= 6;
+      return { ok, detail: `pngs=${widths.size} manifest=${Boolean(manifest)} zip=${entries.length} entries` };
+    },
+  },
+  {
+    id: 'data-migrate',
+    title: 'Config migration: convert, patch, query',
+    prompt: 'Convert config.yaml to out/config.json, bump service.port to 9090 into out/config.next.json, show the difference, and list active user names from users.json.',
+    pixy: {
+      tools: ['data.convert', 'data.set', 'data.diff', 'data.query'],
+      steps: [
+        ['data', 'convert', 'config.yaml', '--to', 'json', '-o', 'out/config.json'],
+        ['data', 'set', 'out/config.json', 'service.port', '9090', '-o', 'out/config.next.json'],
+        ['data', 'diff', 'out/config.json', 'out/config.next.json', '--json'],
+        ['data', 'query', 'users.json', '$.users[?@.active == true].name'],
+      ],
+    },
+    baseline: {
+      libs: ['yaml'],
+      steps: [['bench/baseline/data-migrate.mjs', 'config.yaml', 'users.json', 'out']],
+    },
+    async verify(dir, { toolkit, steps }) {
+      const next = JSON.parse(await read(dir, 'out/config.next.json'));
+      const patchText = toolkit ? steps[2].stdout : await read(dir, 'out/patch.json');
+      const patch = JSON.stringify(JSON.parse(patchText));
+      const namesText = toolkit ? steps[3].stdout : await read(dir, 'out/active-names.json');
+      const names = JSON.stringify(JSON.parse(namesText));
+      const ok =
+        next?.service?.port === 9090 &&
+        patch.includes('/service/port') &&
+        patch.includes('9090') &&
+        containsAll(names, ['Ada', 'Linus', 'Margaret']) &&
+        !names.includes('Grace');
+      return { ok, detail: `port=${next?.service?.port} patch=${patch.length}B names=${names.length}B` };
+    },
+  },
+  {
+    id: 'review-pack',
+    title: 'Cross-domain deliverable in one zip',
+    prompt: 'Build out/review.zip containing: notes.docx as Markdown, chart.mmd rendered to PNG, and logo.svg rendered to a 256px PNG.',
+    pixy: {
+      tools: ['doc.office-extract', 'diagram.render', 'svg.render', 'net.archive'],
+      steps: [
+        ['doc', 'office-extract', 'notes.docx', '-f', 'markdown', '-o', 'out/bundle/notes.md'],
+        ['diagram', 'render', 'chart.mmd', '-f', 'png', '-o', 'out/bundle/chart.png'],
+        ['svg', 'render', 'logo.svg', '--width', '256', '-f', 'png', '-o', 'out/bundle/logo.png'],
+        ['net', 'archive', 'create', 'out/review.zip', 'out/bundle'],
+      ],
+    },
+    baseline: {
+      libs: ['fflate', 'beautiful-mermaid', 'sharp'],
+      steps: [['bench/baseline/review-pack.mjs', 'notes.docx', 'chart.mmd', 'logo.svg', 'out/bundle', 'out/review.zip']],
+    },
+    async verify(dir) {
+      const zip = unzipSync(new Uint8Array(await fs.readFile(path.join(dir, 'out', 'review.zip'))));
+      const entries = Object.keys(zip);
+      const notes = await read(dir, 'out/bundle/notes.md');
+      const logo = await sharp(path.join(dir, 'out', 'bundle', 'logo.png')).metadata();
+      const ok =
+        entries.length >= 3 &&
+        entries.some((name) => name.endsWith('notes.md')) &&
+        notes.includes('Release Notes 2.0') &&
+        logo.format === 'png' &&
+        logo.width === 256;
+      return { ok, detail: `zip=${entries.length} entries, logo=${logo.width}px` };
     },
   },
 ];

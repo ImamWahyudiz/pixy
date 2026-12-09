@@ -23,6 +23,13 @@ const RUNS = path.join(WORK, 'runs');
 const PIXY = path.join(ROOT, 'dist', 'index.js');
 const STEP_TIMEOUT_MS = 180_000;
 
+// Documented model for "turns", not a measurement. Constants are stated in
+// bench/README.md so anyone can disagree and recompute.
+const TURN_MODEL = {
+  bytesPerAuthoringTurn: 1200, // one turn per ~1.2 kB of script written
+  bigLibBytes: 1024 * 1024, // libraries this large need a real install step
+};
+
 // Approximate install weight of the library a baseline script needs.
 // `sharp` pulls a platform binary package too, which dominates the footprint.
 const LIB_ALIASES = {
@@ -39,21 +46,29 @@ const option = (name, fallback) => {
   const index = args.indexOf(`--${name}`);
   return index >= 0 && args[index + 1] ? args[index + 1] : fallback;
 };
-const profileFilter = option('profile', 'both');
+const profileFilter = option('profile', 'all');
 const taskFilter = option('task', '');
 const repeat = Math.max(1, Number(option('repeat', '1')) || 1);
-const fullRun = !taskFilter && profileFilter === 'both';
+const fullRun = !taskFilter && ['both', 'all'].includes(profileFilter);
 
 const selectedTasks = taskFilter ? tasks.filter((task) => task.id === taskFilter) : tasks;
 if (selectedTasks.length === 0) {
   console.error(`Unknown task "${taskFilter}". Known: ${tasks.map((t) => t.id).join(', ')}`);
   process.exit(1);
 }
-const profiles = profileFilter === 'both' ? ['pixy', 'baseline'] : [profileFilter];
-if (profiles.some((p) => p !== 'pixy' && p !== 'baseline')) {
-  console.error('--profile must be pixy, baseline or both');
+const KNOWN_PROFILES = ['pixy', 'baseline', 'pixy-clean', 'baseline-clean'];
+const PROFILE_SETS = {
+  both: ['pixy', 'baseline'],
+  clean: ['pixy-clean', 'baseline-clean'],
+  all: KNOWN_PROFILES,
+};
+const profiles = PROFILE_SETS[profileFilter] ?? [profileFilter];
+if (profiles.some((p) => !KNOWN_PROFILES.includes(p))) {
+  console.error(`--profile must be ${KNOWN_PROFILES.join(', ')}, both or all`);
   process.exit(1);
 }
+const isPixy = (profile) => profile.startsWith('pixy');
+const isClean = (profile) => profile.endsWith('-clean');
 
 function runStep(argv, cwd) {
   return new Promise((resolve) => {
@@ -138,43 +153,73 @@ async function scriptBytes(steps) {
 }
 
 async function execute(task, profile) {
-  const runDir = path.join(RUNS, `${task.id}-${profile}`);
+  // The clean-room profiles run outside the repo, in a directory with no
+  // node_modules, to model an agent sandbox that cannot install anything.
+  const runDir = isClean(profile)
+    ? path.join(os.tmpdir(), 'pixy-bench-clean', `${task.id}-${isPixy(profile) ? 'pixy' : 'baseline'}`)
+    : path.join(RUNS, `${task.id}-${profile}`);
   await fs.rm(runDir, { recursive: true, force: true });
   await fs.mkdir(runDir, { recursive: true });
   await fs.cp(FIXTURES, runDir, { recursive: true });
   await fs.mkdir(path.join(runDir, 'out'), { recursive: true });
 
-  const spec = profile === 'pixy' ? task.pixy : task.baseline;
+  const spec = isPixy(profile) ? task.pixy : task.baseline;
   const steps = [];
   for (const raw of spec.steps) {
-    const argv = raw[0].endsWith('.mjs') ? [path.join(ROOT, raw[0]), ...raw.slice(1)] : [PIXY, ...raw];
+    let argv;
+    if (!raw[0].endsWith('.mjs')) {
+      argv = [PIXY, ...raw];
+    } else if (isClean(profile)) {
+      const scriptName = path.basename(raw[0]);
+      await fs.copyFile(path.join(ROOT, raw[0]), path.join(runDir, scriptName));
+      argv = [path.join(runDir, scriptName), ...raw.slice(1)];
+    } else {
+      argv = [path.join(ROOT, raw[0]), ...raw.slice(1)];
+    }
     steps.push(await runStep(argv, runDir));
   }
 
   let verify = { ok: false, detail: 'not verified' };
   try {
-    verify = await task.verify(runDir, { profile, steps });
+    verify = await task.verify(runDir, { profile, toolkit: isPixy(profile), steps });
   } catch (error) {
     verify = { ok: false, detail: `verify threw: ${error.message}` };
   }
 
   const wallMs = steps.reduce((sum, step) => sum + step.ms, 0);
   const failedSteps = steps.filter((step) => step.code !== 0).length;
+  const tools = isPixy(profile) ? (spec.tools ?? (spec.tool ? [spec.tool] : [])) : [];
+  const docsBytes = (await Promise.all(tools.map((tool) => describeBytes(tool)))).reduce((a, b) => a + b, 0);
+  const authoredBytes = isPixy(profile)
+    ? spec.steps.reduce((sum, step) => sum + Buffer.byteLength(step.join(' ')), 0)
+    : await scriptBytes(spec.steps);
+  const installBytes = isPixy(profile) ? 0 : await libBytes(task.baseline.libs);
+
+  // Documented turn model (not a measurement): authoring a script costs turns,
+  // installing a non-trivial library costs a turn, and pixy costs one discovery
+  // call per task. Execution commands are added on top for both profiles.
+  let installTurns = 0;
+  if (!isPixy(profile)) {
+    for (const lib of task.baseline.libs ?? []) {
+      if ((await libBytes([lib])) >= TURN_MODEL.bigLibBytes) installTurns++;
+    }
+  }
+  const authoringTurns = isPixy(profile) ? 0 : Math.ceil(authoredBytes / TURN_MODEL.bytesPerAuthoringTurn);
+  const discoveryTurns = isPixy(profile) ? 1 : 0;
+  const modelledTurns = steps.length + authoringTurns + installTurns + discoveryTurns;
+
   return {
     task: task.id,
     profile,
     steps: steps.length,
+    modelledTurns,
     wallMs,
     failedSteps,
     exitCodes: steps.map((step) => step.code),
     verify: { ok: Boolean(verify.ok), detail: String(verify.detail) },
-    // Cost paid outside the measured execution: docs to read vs code to author.
-    docsBytes: profile === 'pixy' ? await describeBytes(spec.tool) : 0,
-    authoredBytes:
-      profile === 'pixy'
-        ? spec.steps.reduce((sum, step) => sum + Buffer.byteLength(step.join(' ')), 0)
-        : await scriptBytes(spec.steps),
-    installBytes: profile === 'baseline' ? await libBytes(task.baseline.libs) : 0,
+    docsBytes,
+    authoredBytes,
+    installBytes,
     stdout: steps.map((step) => step.stdout).join('').slice(0, 2000),
     stderr: steps.map((step) => step.stderr).join('').slice(0, 2000),
   };
@@ -206,6 +251,7 @@ async function main() {
   console.log(`Building fixtures in ${path.relative(ROOT, FIXTURES)} ...`);
   await buildFixtures(FIXTURES);
   await fs.rm(RUNS, { recursive: true, force: true });
+  await fs.rm(path.join(os.tmpdir(), 'pixy-bench-clean'), { recursive: true, force: true });
 
   const results = [];
   for (let round = 1; round <= repeat; round++) {
@@ -238,20 +284,54 @@ async function main() {
     const pixy = results.filter((r) => r.task === task.id && r.profile === 'pixy');
     const base = results.filter((r) => r.task === task.id && r.profile === 'baseline');
     const cell = (runs) => {
-      if (runs.length === 0) return ['-', '-', '-'];
+      if (runs.length === 0) return ['-', '-', '-', '-'];
       const average = Math.round(runs.reduce((s, r) => s + r.wallMs, 0) / runs.length);
       return [
         runs.map((r) => `${tick(r.verify.ok)} ${r.steps}`).join(' / '),
+        runs.map((r) => r.modelledTurns).join(' / '),
         `${average} ms`,
         runs.map((r) => `${r.authoredBytes} B`).join(' / '),
       ];
     };
-    const [pixySteps, pixyWall, pixyAuthored] = cell(pixy);
-    const [baseSteps, baseWall, baseAuthored] = cell(base);
+    const [pixySteps, pixyTurns, pixyWall, pixyAuthored] = cell(pixy);
+    const [baseSteps, baseTurns, baseWall, baseAuthored] = cell(base);
     const baseInstall = base.length ? fmtMb(base.reduce((s, r) => s + r.installBytes, 0) / base.length) : '-';
     const pixyDocs = pixy.length ? `${fmtKb(pixy[0].docsBytes)} kB` : '-';
-    return `| ${task.id} | ${pixySteps} | ${pixyWall} | ${pixyAuthored} | ${pixyDocs} | ${baseSteps} | ${baseWall} | ${baseAuthored} | ${baseInstall} MB |`;
+    return `| ${task.id} | ${pixySteps} | ${pixyTurns} | ${pixyWall} | ${pixyAuthored} | ${pixyDocs} | ${baseSteps} | ${baseTurns} | ${baseWall} | ${baseAuthored} | ${baseInstall} MB |`;
   });
+
+  const cleanRuns = results.filter((r) => isClean(r.profile));
+  const cleanRows = selectedTasks
+    .map((task) => {
+      const pixyRun = cleanRuns.find((r) => r.task === task.id && isPixy(r.profile));
+      const baseRun = cleanRuns.find((r) => r.task === task.id && !isPixy(r.profile));
+      if (!pixyRun && !baseRun) return null;
+      const reason = (run) => {
+        const notFound = run.stderr.match(/Cannot find package '([^']+)'/);
+        if (notFound) return `missing \`${notFound[1]}\``;
+        const firstError = (run.stderr.split('\n').find((line) => line.trim().length > 0) ?? '').replace(/\s+/g, ' ').trim();
+        return (firstError || run.verify.detail).replace(/\|/g, '\\|').slice(0, 80);
+      };
+      return `| ${task.id} | ${pixyRun ? tick(pixyRun.verify.ok) : '-'} | ${baseRun ? tick(baseRun.verify.ok) : '-'} | ${baseRun ? `${fmtMb(baseRun.installBytes)} MB` : '-'} | ${baseRun && !baseRun.verify.ok ? reason(baseRun) : 'needs no install'} |`;
+    })
+    .filter(Boolean);
+  const cleanPixy = cleanRuns.filter((r) => isPixy(r.profile));
+  const cleanBase = cleanRuns.filter((r) => !isPixy(r.profile));
+  const cleanSection = cleanRows.length
+    ? `
+## Clean room: no install allowed
+
+Every task re-run outside the repo, in an empty directory with no reachable
+\`node_modules\`. This models an agent sandbox that cannot install anything.
+
+| Task | pixy | baseline script | install needed | baseline first error |
+|---|---|---|---|---|
+${cleanRows.join('\n')}
+
+pixy: **${cleanPixy.filter((r) => r.verify.ok).length}/${cleanPixy.length} pass** with zero installs.
+Baseline scripts: **${cleanBase.filter((r) => r.verify.ok).length}/${cleanBase.length} pass** — only the ones with no dependency survive.
+`
+    : '';
 
   const totals = (profile) => {
     const runs = results.filter((r) => r.profile === profile);
@@ -259,6 +339,7 @@ async function main() {
     return {
       wallMs: runs.reduce((s, r) => s + r.wallMs, 0),
       steps: runs.reduce((s, r) => s + r.steps, 0),
+      turns: runs.reduce((s, r) => s + r.modelledTurns, 0),
       ok: runs.filter((r) => r.verify.ok).length,
       total: runs.length,
     };
@@ -273,10 +354,13 @@ async function main() {
   const baseRuns = results.filter((r) => r.profile === 'baseline');
   const summary = [
     pixyRuns.length
-      ? `- pixy: ${sumOf(pixyRuns, (r) => r.steps)} commands, ${sumOf(pixyRuns, (r) => r.wallMs)} ms, ${fmtKb(sumOf(pixyRuns, (r) => r.authoredBytes))} kB of command text, ${fmtKb(sumOf(pixyRuns, (r) => r.docsBytes))} kB of docs to read, 0 MB install`
+      ? `- pixy: ${sumOf(pixyRuns, (r) => r.steps)} commands, ${sumOf(pixyRuns, (r) => r.modelledTurns)} modelled turns, ${sumOf(pixyRuns, (r) => r.wallMs)} ms, ${fmtKb(sumOf(pixyRuns, (r) => r.authoredBytes))} kB of command text, ${fmtKb(sumOf(pixyRuns, (r) => r.docsBytes))} kB of docs to read, 0 MB install`
       : null,
     baseRuns.length
-      ? `- baseline: ${sumOf(baseRuns, (r) => r.steps)} commands, ${sumOf(baseRuns, (r) => r.wallMs)} ms, ${fmtKb(sumOf(baseRuns, (r) => r.authoredBytes))} kB of script to author, ${fmtMb(installUnion)} MB of libraries to install`
+      ? `- baseline: ${sumOf(baseRuns, (r) => r.steps)} commands, ${sumOf(baseRuns, (r) => r.modelledTurns)} modelled turns, ${sumOf(baseRuns, (r) => r.wallMs)} ms, ${fmtKb(sumOf(baseRuns, (r) => r.authoredBytes))} kB of script to author, ${fmtMb(installUnion)} MB of libraries to install`
+      : null,
+    cleanBase.length
+      ? `- clean room (no install): pixy ${cleanPixy.filter((r) => r.verify.ok).length}/${cleanPixy.length} pass, baseline scripts ${cleanBase.filter((r) => r.verify.ok).length}/${cleanBase.length} pass`
       : null,
   ]
     .filter(Boolean)
@@ -288,18 +372,20 @@ Generated: ${generatedAt}
 Node ${environment.node} · ${environment.platform} · pixy ${environment.pixyVersion} · ${environment.cpus} CPUs
 Cold start (median of 5): pixy \`--version\` ${startup.pixyMs} ms, bare \`node -e ''\` ${startup.nodeMs} ms
 
-Each task runs twice in a clean copy of the same fixtures: once through pixy, once
-through the throwaway script an agent has to author and run instead.
-"steps" = commands executed (a proxy for tool calls/turns), "wall" = wall-clock
-time of those commands including process startup, "script" = bytes the agent must
-write, "install" = approximate node_modules footprint of the library the script
-needs.
+Each task runs up to four times in a clean copy of the same fixtures: through pixy,
+through the throwaway script an agent has to author instead, and both again in a
+clean room with no \`node_modules\` reachable.
+"steps" = commands executed (a proxy for tool calls/turns), "turns" = documented
+model: steps + one discovery call per pixy task, or steps + authoring + install
+turns for the baseline. "wall" = wall-clock of the commands including process
+startup, "code" = bytes the agent must produce, "install" = approximate
+\`node_modules\` footprint of the libraries the script needs.
 
-| Task | pixy steps | pixy wall | pixy code | docs read (pixy) | script steps | script wall | script code | script install |
-|---|---|---|---|---|---|---|---|---|
+| Task | pixy steps | pixy turns | pixy wall | pixy code | docs read (pixy) | script steps | script turns | script wall | script code | script install |
+|---|---|---|---|---|---|---|---|---|---|---|
 ${rows.join('\n')}
-${pixyTotals && baseTotals ? `| **total** | **${pixyTotals.steps} (${pixyTotals.ok}/${pixyTotals.total} pass)** | **${pixyTotals.wallMs} ms** | | | **${baseTotals.steps} (${baseTotals.ok}/${baseTotals.total} pass)** | **${baseTotals.wallMs} ms** | | |` : ''}
-
+${pixyTotals && baseTotals ? `| **total** | **${pixyTotals.steps} (${pixyTotals.ok}/${pixyTotals.total} pass)** | **${pixyTotals.turns}** | **${pixyTotals.wallMs} ms** | | | **${baseTotals.steps} (${baseTotals.ok}/${baseTotals.total} pass)** | **${baseTotals.turns}** | **${baseTotals.wallMs} ms** | | |` : ''}
+${cleanSection}
 ## Summary
 
 ${summary}
@@ -334,7 +420,8 @@ and debug them.
       `pixy: ${pixyTotals.steps} cmds, ${pixyTotals.wallMs} ms, ${pixyTotals.ok}/${pixyTotals.total} pass | baseline: ${baseTotals.steps} cmds, ${baseTotals.wallMs} ms, ${baseTotals.ok}/${baseTotals.total} pass`
     );
   }
-  process.exitCode = results.some((r) => !r.verify.ok) ? 1 : 0;
+  // Clean-room baseline failures are the expected outcome, not a regression.
+  process.exitCode = results.some((r) => r.profile !== 'baseline-clean' && !r.verify.ok) ? 1 : 0;
 }
 
 await main();
