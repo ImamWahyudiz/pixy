@@ -30,6 +30,10 @@ Outputs:
 Every run happens in a clean copy of the fixtures under `bench/.work/runs/`, and the
 clean-room profiles run in the OS temp directory so no `node_modules` is reachable.
 
+CI runs one round (`npm run bench -- --repeat 1`) on `ubuntu-latest`, so Linux stays
+covered; the timings in `RESULTS.md` are still the ones from the machine that ran it
+last, not from CI.
+
 ## Profiles
 
 | Profile | Where | Meaning |

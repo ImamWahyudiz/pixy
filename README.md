@@ -13,7 +13,7 @@ v2.0.0 — Agent-native local developer & visual CLI toolkit
 
 Pixy gives both AI coding agents and human developers a single fast, zero-bloat local CLI (plus a progressive MCP server and an interactive TTY wizard) for tasks that normally require ad-hoc packages, third-party websites, or brittle one-liners.
 
-- **Node.js**: `>=22.12.0`
+- **Node.js**: `>=22.12.0` (Windows, macOS, Linux)
 - **38 built-in tools** across 12 domains + 4 optional on-demand packs (`pdf-render`, `video`, `ocr`, `diagram-full`)
 
 ---
@@ -21,16 +21,19 @@ Pixy gives both AI coding agents and human developers a single fast, zero-bloat 
 ## Installation
 
 ### Global CLI (npm)
+Works on Windows, macOS and Linux; the only requirement is Node.js `>=22.12.0`.
+
 ```bash
-npm install -g pixy-cli
-```
-Or run on demand with `npx`:
-```bash
-npx pixy-cli catalog
+npm install -g pixy-cli        # prefix with sudo only if your npm prefix needs it
+npx pixy-cli catalog           # or run it without installing
 ```
 
-### Windows Executable (`pixy.exe`)
-`pixy.exe` is included at the repository root (compiled via `npm run build:exe`):
+The package installs the `pixy` and `webpc` launchers into your npm prefix, which is
+what the MCP client configs below call. Verify with `pixy --version`.
+
+### Windows Executable (optional)
+`pixy.exe` at the repository root is a convenience launcher for Windows only
+(compiled via `npm run build:exe`); macOS and Linux use the npm launchers above.
 - **Double-click `pixy.exe`** to open the interactive TTY wizard.
 - **Run from terminal**: `.\pixy.exe img compress photo.png -q 80`.
 
@@ -113,8 +116,9 @@ args = ["mcp"]
 ```
 
 Add `"--expose", "img,diagram,doc,data"` to the args to register those domain tools
-directly. If a client cannot resolve `pixy` on Windows, point `command` at `pixy.exe`
-or the installed npm shim.
+directly. If a client cannot resolve `pixy` (common on Windows, or with nvm/asdf),
+use `pixy.exe` on Windows, or the absolute path printed by `where pixy` (Windows) /
+`which pixy` (macOS, Linux).
 
 Prefer MCP for multi-step work: keep one server alive for the whole session and call
 `pixy_run`. Discovery (`pixy_catalog`, `pixy_describe`) is then paid once, not per
@@ -145,7 +149,7 @@ process (~150 ms here), so a long chain of `pixy` commands is the slow path.
 - **Strict JSON Envelope (`--json` or `PIXY_OUTPUT=json`)**: `stdout` emits `{ ok, tool, data, warnings, error?, meta }` for all tool results and CLI parse errors; diagnostics go to `stderr`.
 - **Semantic Exit Codes**: `0` ok, `1` input/validation/`--no-clobber` error, `2` internal error, `3` missing optional pack (`hint` provides install command).
 - **Non-TTY Safe**: Never hangs on prompts when `stdin`/`stdout` are non-interactive; exits `1` immediately if called with no args.
-- **Pipes & Windows Paths**: Supports `-` for stdin/stdout in CLI text mode, strips drag-and-drop quotes, and normalizes UTF-8 (no BOM) + LF.
+- **Pipes & Paths**: Supports `-` for stdin/stdout in CLI text mode, accepts Windows drag-and-drop quoted paths, and normalizes UTF-8 (no BOM) + LF on every platform.
 - **Contextual Outputs**: Omitting `-o` writes safely with `name (1).ext` numbering (`<root>/compress` for `img compress`, `<root>/pixy-out/<domain>` for others); explicit `-o <file>` overwrites deterministically unless `--no-clobber`.
 - **Progressive MCP Server**: `pixy mcp` exposes 3 low-context meta-tools (`pixy_catalog`, `pixy_describe`, `pixy_run`) over stdio JSON-RPC 2.0 with `inputSchema` validation and inline PNG/WebP image blocks, or pass `--expose img,diagram` to expose domain tools directly.
 
@@ -201,7 +205,7 @@ pixy mcp
 ```bash
 npm run build      # Compile TypeScript (ESM nodenext) to dist/
 npm test           # Build + run node:test suite
-npm run build:exe  # Rebuild dist/ and Windows pixy.exe launcher
+npm run build:exe  # Rebuild dist/ and the Windows pixy.exe launcher (Windows only)
 npm audit --omit=dev
 ```
 
