@@ -68,11 +68,19 @@ To expose specific domain tools directly as native MCP tools:
 }
 ```
 
+Prefer MCP for multi-step work: keep one server alive for the whole session and call
+`pixy_run`. Discovery (`pixy_catalog`, `pixy_describe`) is then paid once, not per
+command. On the benchmark machine the same 21 tool calls take 2.8 s over one MCP
+server, 9.3 s as 21 separate CLI processes, and 5.8 s as the equivalent baseline
+scripts (`bench/RESULTS.md`).
+
 ### 2. For CLI-Based Agents
 Generate a compact reference snippet and paste it into your project or global `AGENTS.md` / `CLAUDE.md`:
 ```bash
 pixy agent-docs
 ```
+Use the CLI for one-off calls and shell pipelines. Every invocation starts a new
+process (~150 ms here), so a long chain of `pixy` commands is the slow path.
 
 ### Environment Variables
 - `PIXY_OUTPUT=json` — Force JSON envelope output on `stdout`
@@ -84,6 +92,7 @@ pixy agent-docs
 
 ## Agent-Native Design
 
+- **Two transports, one contract**: the CLI, the MCP server, `catalog`/`describe`/`agent-docs` and the TTY wizard are all generated from one Tool Registry. Learn a tool once, then call it over MCP or the shell — same flags, same JSON envelope, same exit codes.
 - **Self-Discovery**: `pixy catalog --json`, `pixy describe <toolId> --json`, and `pixy agent-docs`.
 - **Strict JSON Envelope (`--json` or `PIXY_OUTPUT=json`)**: `stdout` emits `{ ok, tool, data, warnings, error?, meta }` for all tool results and CLI parse errors; diagnostics go to `stderr`.
 - **Semantic Exit Codes**: `0` ok, `1` input/validation/`--no-clobber` error, `2` internal error, `3` missing optional pack (`hint` provides install command).
