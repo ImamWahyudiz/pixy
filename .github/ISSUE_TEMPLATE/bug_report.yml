@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a bug in Pixy CLI or MCP server
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction command
+      description: Exact `pixy ...` or `pixy mcp` input that reproduces the issue.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g. Windows 11 / Ubuntu 24.04, Node v22.12.0, pixy 2.0.0"
+    validations:
+      required: true
