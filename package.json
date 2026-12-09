@@ -48,7 +48,7 @@
   "type": "module",
   "dependencies": {
     "@cfworker/json-schema": "^4.1.8",
-    "@clack/prompts": "^1.8.1",
+    "@clack/prompts": "^1.9.0",
     "@decimalturn/toml-patch": "^3.3.5",
     "@mixmark-io/domino": "^2.3.0",
     "@viz-js/viz": "^3.31.0",
