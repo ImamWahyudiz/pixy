@@ -1,0 +1,417 @@
+{
+  "generatedAt": "2026-12-09T17:06:48.858Z",
+  "environment": {
+    "node": "v25.0.0",
+    "platform": "win32 x64",
+    "cpus": 4,
+    "pixyVersion": "2.0.0",
+    "coldStart": {
+      "pixyMs": 157,
+      "nodeMs": 83
+    }
+  },
+  "repeat": 1,
+  "fullRun": true,
+  "results": [
+    {
+      "round": 1,
+      "task": "image-compress",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 1340,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "webp 261.9 kB vs 7212.9 kB PNG"
+      },
+      "docsBytes": 2411,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Compressed 1 file(s):\n - C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-compress-pixy\\out\\photo.webp (7386034 -> 268236 bytes, 96.4% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "image-compress",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 607,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "webp 208.9 kB vs 7212.9 kB PNG"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 421,
+      "installBytes": 29895015,
+      "stdout": "wrote out/photo.webp\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "image-resize",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 405,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 512x341"
+      },
+      "docsBytes": 5751,
+      "authoredBytes": 63,
+      "installBytes": 0,
+      "stdout": "Saved transformed image: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\image-resize-pixy\\out\\photo-512.png (512x341, 378223 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "image-resize",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 327,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 512x341"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 416,
+      "installBytes": 29895015,
+      "stdout": "wrote out/photo-512.png\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "svg-optimize",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 1001,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "0.3 kB vs 0.9 kB"
+      },
+      "docsBytes": 1781,
+      "authoredBytes": 41,
+      "installBytes": 0,
+      "stdout": "Optimized SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-optimize-pixy\\out\\logo.min.svg (922 -> 256 bytes, 72.2% saved)\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "svg-optimize",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 942,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "0.3 kB vs 0.9 kB"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 597,
+      "installBytes": 1671605,
+      "stdout": "wrote out/logo.min.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "svg-render",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 358,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 256x256"
+      },
+      "docsBytes": 2934,
+      "authoredBytes": 54,
+      "installBytes": 0,
+      "stdout": "Rendered SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\svg-render-pixy\\out\\logo.png (256x256, 2981 bytes)\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "svg-render",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 316,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "png 256x256"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 430,
+      "installBytes": 29895015,
+      "stdout": "wrote out/logo.png\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "diagram-render",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 790,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "6.4 kB svg"
+      },
+      "docsBytes": 4372,
+      "authoredBytes": 48,
+      "installBytes": 0,
+      "stdout": "Rendered mermaid SVG: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\diagram-render-pixy\\out\\chart.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "diagram-render",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 509,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "6.4 kB svg"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 538,
+      "installBytes": 2490930,
+      "stdout": "wrote out/chart.svg\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "pdf-extract",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 455,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "105 chars"
+      },
+      "docsBytes": 2119,
+      "authoredBytes": 44,
+      "installBytes": 0,
+      "stdout": "--- Page 1 ---\nQuarterly Revenue Report 2026\nTotal revenue: 1,234,567 USD\nPrepared for the board review.\n\nSaved text: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\pdf-extract-pixy\\out\\report.txt\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "pdf-extract",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 209,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "89 chars"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 578,
+      "installBytes": 2537451,
+      "stdout": "wrote out/report.txt\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "docx-extract",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 243,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "205 chars"
+      },
+      "docsBytes": 1939,
+      "authoredBytes": 57,
+      "installBytes": 0,
+      "stdout": "Extracted DOCX -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\docx-extract-pixy\\out\\notes.md\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "docx-extract",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 117,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "208 chars"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 973,
+      "installBytes": 836063,
+      "stdout": "wrote out/notes.md\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "yaml-to-json",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 371,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=8080 ocr=false"
+      },
+      "docsBytes": 2777,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "Converted yaml -> json: C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\yaml-to-json-pixy\\out\\config.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "yaml-to-json",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 266,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "port=8080 ocr=false"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 485,
+      "installBytes": 686297,
+      "stdout": "wrote out/config.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "json-query",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 363,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 1971,
+      "authoredBytes": 53,
+      "installBytes": 0,
+      "stdout": "[\n  \"Ada\",\n  \"Linus\",\n  \"Margaret\"\n]\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "json-query",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 106,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "[\"Ada\",\"Linus\",\"Margaret\"]"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 628,
+      "installBytes": 0,
+      "stdout": "wrote out/active-names.json\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "env-redact",
+      "profile": "pixy",
+      "steps": 1,
+      "wallMs": 172,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 1773,
+      "authoredBytes": 42,
+      "installBytes": 0,
+      "stdout": "Redacted 4 secret(s) -> C:\\Users\\Wahyu\\Documents\\Project\\Tools\\pixy\\bench\\.work\\runs\\env-redact-pixy\\out\\app.redacted.log\n",
+      "stderr": ""
+    },
+    {
+      "round": 1,
+      "task": "env-redact",
+      "profile": "baseline",
+      "steps": 1,
+      "wallMs": 106,
+      "failedSteps": 0,
+      "exitCodes": [
+        0
+      ],
+      "verify": {
+        "ok": true,
+        "detail": "no secrets left"
+      },
+      "docsBytes": 0,
+      "authoredBytes": 804,
+      "installBytes": 0,
+      "stdout": "wrote out/app.redacted.log\n",
+      "stderr": ""
+    }
+  ]
+}

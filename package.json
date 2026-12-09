@@ -17,7 +17,8 @@
     "test": "npm run build && npm run build:test && node --test dist-test/test/*.test.js",
     "build:exe": "tsc && C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe /nologo /target:exe /out:pixy.exe src\\launcher.cs",
     "install:global": "npm link --force",
-    "postinstall": "node -e \"import('./dist/postinstall.js').catch(()=>{})\""
+    "postinstall": "node -e \"import('./dist/postinstall.js').catch(()=>{})\"",
+    "bench": "node bench/run.mjs"
   },
   "files": [
     "dist",
