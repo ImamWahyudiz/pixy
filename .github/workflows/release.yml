@@ -32,12 +32,29 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev
 
+      - name: Check if version is already published on npm
+        id: check_npm
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if npm view "pixy-cli@${VERSION}" version >/dev/null 2>&1; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+            echo "pixy-cli@${VERSION} is already published on npm; skipping npm publish."
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish to npm with provenance
+        if: steps.check_npm.outputs.already_published != 'true'
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create GitHub Release
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --generate-notes
+          else
+            echo "GitHub Release $GITHUB_REF_NAME already exists."
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
