@@ -3,7 +3,27 @@ import { find as jsonPathFind } from 'padvinder';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { readInputText } from '../../core/io.js';
 import { ToolHandler } from '../../core/types.js';
-import { detectDataFormat, parseStructuredData } from './convert.js';
+import { detectDataFormat, type DataFormat } from './detect.js';
+
+/**
+ * Parse without importing the YAML/TOML/XML parsers when the input is JSON.
+ * Loading those parsers costs ~200 ms at startup for a plain JSON query.
+ */
+async function parseInput(raw: string, format: DataFormat): Promise<unknown> {
+  if (format === 'json') {
+    try {
+      return JSON.parse(raw);
+    } catch (err) {
+      throw new PixyError(`Failed to parse JSON: ${err instanceof Error ? err.message : String(err)}`, {
+        code: 'PARSE_ERROR',
+        exitCode: ExitCode.INPUT_ERROR,
+        cause: err,
+      });
+    }
+  }
+  const { parseStructuredData } = await import('./convert.js');
+  return parseStructuredData(raw, format);
+}
 
 export const handler: ToolHandler = async (args) => {
   const rawInput = String(args.inputPath ?? '').trim();
@@ -17,7 +37,7 @@ export const handler: ToolHandler = async (args) => {
 
   const rawText = await readInputText(rawInput);
   const from = detectDataFormat(rawInput, rawText, typeof args.from === 'string' ? args.from : 'auto');
-  const parsed = parseStructuredData(rawText, from);
+  const parsed = await parseInput(rawText, from);
 
   let matches: unknown[];
   try {

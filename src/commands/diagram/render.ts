@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import sharp from 'sharp';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { readInputText, writeOutputText } from '../../core/io.js';
 import { resolveFileOutput } from '../../core/output.js';
@@ -183,6 +182,8 @@ export const handler: ToolHandler = async (args, ctx) => {
 
   const flatSvg = flattenSvgCss(svgOutput);
   const density = args.density !== undefined ? Number(args.density) : 144;
+  // sharp costs ~250 ms to load; SVG output never needs it.
+  const { default: sharp } = await import('sharp');
   let pipeline = sharp(Buffer.from(flatSvg, 'utf8'), { density });
 
   const width = args.width !== undefined ? Number(args.width) : undefined;

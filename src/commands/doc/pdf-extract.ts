@@ -1,6 +1,5 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
 import { extractImages, extractText, getDocumentProxy, registerImageDecoders } from 'unpdf';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath, writeOutputText } from '../../core/io.js';
@@ -79,6 +78,8 @@ export const handler: ToolHandler = async (args, ctx) => {
     const extractedImages: { page: number; path: string; width: number; height: number }[] = [];
     if (args.images) {
       registerImageDecoders();
+      // sharp is only needed to re-encode extracted images (~250 ms to load).
+      const { default: sharp } = await import('sharp');
       const imgFormat = typeof args.imageFormat === 'string' ? args.imageFormat : 'png';
       const explicitImgDir = typeof args.output === 'string' ? cleanPath(args.output).trim() : undefined;
       if (explicitImgDir === '-') {

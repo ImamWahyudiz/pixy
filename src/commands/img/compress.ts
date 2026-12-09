@@ -59,7 +59,7 @@ async function compressSingleFile(
     await sharp(inputFilePath).avif({ quality: options.quality, effort: 4 }).toFile(outputFilePath);
   } else {
     await sharp(inputFilePath)
-      .webp({ quality: options.quality, effort: 6, smartSubsample: true })
+      .webp({ quality: options.quality, effort: 6 })
       .toFile(outputFilePath);
   }
 
