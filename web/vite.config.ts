@@ -13,6 +13,7 @@ export default defineConfig({
     alias: {
       '@pixy-lib': path.resolve(__dirname, '../src/lib'),
       '@pixy-core': path.resolve(__dirname, '../src/core'),
+      saxes: path.resolve(__dirname, 'node_modules/saxes'),
     },
     extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'],
   },

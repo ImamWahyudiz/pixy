@@ -18,7 +18,8 @@
     "noFallthroughCasesInSwitch": true,
     "paths": {
       "@pixy-lib/*": ["../src/lib/*"],
-      "@pixy-core/*": ["../src/core/*"]
+      "@pixy-core/*": ["../src/core/*"],
+      "saxes": ["./node_modules/saxes"]
     }
   },
   "include": ["src"]
