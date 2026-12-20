@@ -1,0 +1,104 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const webDir = path.resolve(__dirname, '..');
+const distDir = path.join(webDir, 'dist');
+const toolsFile = path.join(webDir, 'src', 'registry', 'tools.ts');
+
+const SITE_ORIGIN = 'https://pixy.imamwahyudiz.my.id';
+const TODAY = new Date().toISOString().slice(0, 10);
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+// Parse tool id, name.en, and description.en from registry/tools.ts
+const toolsSrc = fs.readFileSync(toolsFile, 'utf8');
+const toolsSection = toolsSrc.split('export const CLI_ONLY_TOOLS')[0];
+const toolMatches = [];
+const entryRe =
+  /id:\s*'([^']+)'[\s\S]*?name:\s*\{\s*en:\s*'([^']+)'[\s\S]*?description:\s*\{\s*en:\s*\n?\s*'([^']+)'/g;
+let m;
+while ((m = entryRe.exec(toolsSection)) !== null) {
+  toolMatches.push({
+    id: m[1],
+    title: `${m[2]} — Pixy`,
+    description: m[3],
+    route: `/tools/${m[1]}`,
+    priority: '0.8',
+  });
+}
+
+if (toolMatches.length === 0) {
+  throw new Error('postbuild-seo: failed to extract tools from src/registry/tools.ts');
+}
+
+const baseHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+
+function renderRouteHtml(html, { title, description, route }) {
+  const url = `${SITE_ORIGIN}${route}`;
+  const t = escapeHtml(title);
+  const d = escapeHtml(description);
+  const u = escapeHtml(url);
+
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`)
+    .replace(/<meta name="title" content="[^"]*"\s*\/?>/, `<meta name="title" content="${t}" />`)
+    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/s, `<meta name="description" content="${d}" />`)
+    .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${u}" />`)
+    .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${u}" />`)
+    .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${t}" />`)
+    .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/s, `<meta property="og:description" content="${d}" />`)
+    .replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${t}" />`)
+    .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/s, `<meta name="twitter:description" content="${d}" />`);
+}
+
+const routes = [
+  {
+    route: '/cli',
+    title: 'Pixy CLI & AI Agent Tools — Pixy',
+    description:
+      'Run Pixy locally via CLI or MCP server for FFmpeg video, Tesseract OCR, PDF rendering, and port management.',
+    priority: '0.7',
+  },
+  ...toolMatches,
+];
+
+for (const item of routes) {
+  const outDir = path.join(distDir, item.route.replace(/^\//, ''));
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'index.html'), renderRouteHtml(baseHtml, item), 'utf8');
+}
+
+// SPA fallback for GitHub Pages
+fs.writeFileSync(path.join(distDir, '404.html'), baseHtml, 'utf8');
+
+// Generate sitemap.xml
+const sitemapUrls = [
+  { loc: `${SITE_ORIGIN}/`, priority: '1.0' },
+  ...routes.map((r) => ({ loc: `${SITE_ORIGIN}${r.route}`, priority: r.priority })),
+];
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls
+  .map(
+    (u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${TODAY}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`
+  )
+  .join('\n')}
+</urlset>
+`;
+
+fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+console.log(`postbuild-seo: generated ${routes.length} route pages, 404.html, and sitemap.xml (${sitemapUrls.length} URLs).`);

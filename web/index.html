@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Pixy — Fast Local Tools in Your Browser</title>
+    <meta name="title" content="Pixy — Fast Local Tools in Your Browser" />
+    <meta
+      name="description"
+      content="Fast, private, zero-backend developer and everyday utilities running 100% locally in your browser. QR code generator, image compressor, PDF merge/split, WCAG contrast, JSON/YAML converter, Mermaid diagrams, and more."
+    />
+    <meta
+      name="keywords"
+      content="pixy, online tools, browser utilities, qr code generator, image compressor, pdf merge split, wcag color contrast, json yaml converter, mermaid preview, favicon generator, base64 jwt uuid, local-first, client-side, alat bantu online, kompres gambar, buat qr code, Imam Wahyudi"
+    />
+    <meta name="author" content="Imam Wahyudi" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)" />
+
+    <link rel="canonical" href="https://pixy.imamwahyudiz.my.id/" />
+    <link rel="me" href="https://imamwahyudiz.my.id/" />
+    <link rel="me" href="https://github.com/ImamWahyudiz" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pixy.imamwahyudiz.my.id/" />
+    <meta property="og:site_name" content="Pixy" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="id_ID" />
+    <meta property="og:title" content="Pixy — Fast Local Tools in Your Browser" />
+    <meta
+      property="og:description"
+      content="21 fast, zero-backend utilities running 100% locally in your browser. QR codes, image compression, PDF merge/split, WCAG contrast, JSON/YAML, Mermaid & more."
+    />
+    <meta property="og:image" content="https://pixy.imamwahyudiz.my.id/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Pixy — Fast Local Tools in Your Browser" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Pixy — Fast Local Tools in Your Browser" />
+    <meta
+      name="twitter:description"
+      content="21 fast, zero-backend utilities running 100% locally in your browser. QR codes, image compression, PDF merge/split, WCAG contrast, JSON/YAML & more."
+    />
+    <meta name="twitter:image" content="https://pixy.imamwahyudiz.my.id/og-image.png" />
+    <meta name="twitter:image:alt" content="Pixy — Fast Local Tools in Your Browser" />
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://pixy.imamwahyudiz.my.id/#website",
+            "url": "https://pixy.imamwahyudiz.my.id/",
+            "name": "Pixy",
+            "description": "Fast, private, zero-backend developer and everyday utilities running 100% locally in your browser.",
+            "inLanguage": ["en", "id"],
+            "publisher": { "@id": "https://pixy.imamwahyudiz.my.id/#person" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://pixy.imamwahyudiz.my.id/#app",
+            "name": "Pixy",
+            "url": "https://pixy.imamwahyudiz.my.id/",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": { "@id": "https://pixy.imamwahyudiz.my.id/#person" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://pixy.imamwahyudiz.my.id/#person",
+            "name": "Imam Wahyudi",
+            "alternateName": ["ImamWahyudiz", "@ImamWahyudiz"],
+            "url": "https://imamwahyudiz.my.id/",
+            "sameAs": [
+              "https://github.com/ImamWahyudiz",
+              "https://blog.imamwahyudiz.my.id/"
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('pixy-theme') || 'system';
+          var dark =
+            saved === 'dark' ||
+            (saved === 'system' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>Pixy — Fast Local Tools in Your Browser</h1>
+        <p>100% client-side, zero-backend utilities by Imam Wahyudi (@ImamWahyudiz). Files never leave your device.</p>
+        <ul>
+          <li><a href="/tools/qr-code">QR Code Generator</a></li>
+          <li><a href="/tools/image-compress">Image Compress &amp; Resize</a></li>
+          <li><a href="/tools/pdf-tools">PDF Merge &amp; Split</a></li>
+          <li><a href="/tools/color-contrast">Color &amp; Contrast</a></li>
+          <li><a href="/tools/data-convert">JSON / YAML / CSV / XML Converter</a></li>
+          <li><a href="/tools/diagram-studio">Mermaid &amp; Graphviz Diagram Preview</a></li>
+          <li><a href="/tools/favicon-gen">Favicon Generator</a></li>
+          <li><a href="/tools/quick-encode">Base64, URL, JWT, UUID &amp; Hash</a></li>
+          <li><a href="/tools/image-inspect">Image Info &amp; Palette</a></li>
+          <li><a href="/tools/image-diff">Visual Pixel Diff</a></li>
+          <li><a href="/tools/svg-tools">SVG Optimize &amp; Export PNG</a></li>
+          <li><a href="/tools/diff-checker">Text &amp; JSON Diff</a></li>
+          <li><a href="/tools/json-query">JSONPath &amp; Schema Check</a></li>
+          <li><a href="/tools/text-utils">Word Counter &amp; Case Converter</a></li>
+          <li><a href="/tools/secret-redact">Secret &amp; API Key Redactor</a></li>
+          <li><a href="/tools/encoding-check">Line Ending &amp; Encoding</a></li>
+          <li><a href="/tools/md-html">HTML to Markdown</a></li>
+          <li><a href="/tools/doc-extract">DOCX / XLSX / PDF Extract</a></li>
+          <li><a href="/tools/archive-tools">ZIP &amp; TAR.GZ Archive</a></li>
+          <li><a href="/tools/cron-explainer">Cron Schedule Explainer</a></li>
+          <li><a href="/tools/timestamp-conv">Unix Timestamp &amp; Timezone</a></li>
+          <li><a href="/cli">Pixy CLI &amp; AI Agent Tools</a></li>
+        </ul>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
