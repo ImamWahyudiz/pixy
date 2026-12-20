@@ -3,7 +3,6 @@ export type Lang = 'en' | 'id';
 export const translations = {
   en: {
     brandTagline: 'Fast local utilities in your browser',
-    privacyPill: '100% local in browser — files never leave your device',
     heroTitle: 'Quick tools you actually reach for.',
     heroSubtitle: 'Zero backend, zero tracking. Paste a link, drop a file, or search below.',
     searchPlaceholder: 'Search tools or paste link / JSON / color / drop file...',
@@ -50,7 +49,6 @@ export const translations = {
   },
   id: {
     brandTagline: 'Alat bantu cepat langsung di browser',
-    privacyPill: 'Jalan 100% di browser — file kamu tidak pernah keluar dari perangkat',
     heroTitle: 'Alat simpel yang sering dibutuhin tiba-tiba.',
     heroSubtitle: 'Tanpa server, tanpa iklan. Tempel link/teks, tarik file ke sini, atau cari tool di bawah.',
     searchPlaceholder: 'Cari tool, atau tempel link / JSON / kode warna / tarik file...',

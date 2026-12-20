@@ -1,4 +1,4 @@
-import { ArrowRight, Search, ShieldCheck, Sparkles, Terminal, Upload, X } from 'lucide-react';
+import { ArrowRight, Search, Sparkles, Terminal, Upload, X } from 'lucide-react';
 import React, { useMemo, useRef, useState } from 'react';
 import { ToolIcon } from '../components/ToolIcon';
 import { useWorkbench } from '../context/WorkbenchContext';
@@ -64,11 +64,6 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
     <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-9">
       {/* Hero + Smart Paste/Drop */}
       <section className="max-w-3xl mx-auto w-full text-center flex flex-col items-center gap-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--text-muted)]">
-          <ShieldCheck className="w-3.5 h-3.5 text-[var(--success)]" />
-          <span>{t('privacyPill')}</span>
-        </div>
-
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">
           {t('heroTitle')}
         </h1>
