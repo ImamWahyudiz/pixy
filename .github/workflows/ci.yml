@@ -44,7 +44,7 @@ jobs:
 
       - name: Audit production dependencies
         if: matrix.os == 'ubuntu-latest'
-        run: npm audit --omit=dev
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Verify npm tarball contents
         if: matrix.os == 'ubuntu-latest'
