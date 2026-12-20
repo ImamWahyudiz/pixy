@@ -15,6 +15,7 @@ Pixy gives both AI coding agents and human developers a single fast, zero-bloat 
 
 - **Node.js**: `>=22.12.0` (Windows, macOS, Linux)
 - **38 built-in tools** across 12 domains + 4 optional on-demand packs (`pdf-render`, `video`, `ocr`, `diagram-full`)
+- **Web App**: [pixy.imamwahyudiz.my.id](https://pixy.imamwahyudiz.my.id/) (`web/`) — 21 lightweight, 100% client-side tools for humans in the browser (no backend)
 
 ---
 
