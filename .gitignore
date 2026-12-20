@@ -1,6 +1,8 @@
 node_modules/
 dist/
 dist-test/
+web/node_modules/
+web/dist/
 output/
 pixy-out/
 compress/

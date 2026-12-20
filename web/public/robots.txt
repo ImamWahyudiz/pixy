@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pixy.imamwahyudiz.my.id/sitemap.xml
