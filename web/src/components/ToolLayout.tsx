@@ -89,7 +89,7 @@ export function ToolLayout({
                   key={item.id}
                   type="button"
                   onClick={() => {
-                    onNavigate(`#/tools/${item.id}`);
+                    onNavigate(`/tools/${item.id}`);
                     setMobileOpen(false);
                   }}
                   className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-left cursor-pointer transition-colors ${

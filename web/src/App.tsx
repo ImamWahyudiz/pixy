@@ -12,7 +12,7 @@ import { getToolById } from './registry/tools';
 const SITE_ORIGIN = 'https://pixy.imamwahyudiz.my.id';
 
 function normalizePath(raw: string): string {
-  const clean = raw.replace(/\/+$/, '') || '/';
+  const clean = raw.replace(/^#/, '').replace(/\/+$/, '') || '/';
   return clean.startsWith('/') ? clean : `/${clean}`;
 }
 
