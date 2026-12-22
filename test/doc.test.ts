@@ -225,4 +225,93 @@ describe('doc domain commands', () => {
     assert.match(fullMd, /Nav Link/);
     assert.match(fullMd, /# Core/);
   });
+
+  it('doc office-extract converts .pptx slides and speaker notes to Markdown and JSON', async () => {
+    const dir = await makeTempDir();
+    const pptxPath = path.join(dir, 'deck.pptx');
+
+    const presXml = `<?xml version="1.0" encoding="UTF-8"?>
+<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <p:sldIdLst>
+    <p:sldId id="256" r:id="rId1"/>
+    <p:sldId id="257" r:id="rId2"/>
+  </p:sldIdLst>
+</p:presentation>`;
+    const presRels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide2.xml"/>
+</Relationships>`;
+    const slide1 = `<?xml version="1.0" encoding="UTF-8"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Intro Slide</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld>
+</p:sld>`;
+    const slide2 = `<?xml version="1.0" encoding="UTF-8"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Architecture</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld>
+</p:sld>`;
+    const slide1Rels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide" Target="../notesSlides/notesSlide1.xml"/>
+</Relationships>`;
+    const notes1 = `<?xml version="1.0" encoding="UTF-8"?>
+<p:notes xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+  <p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Mention Q4 metrics</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld>
+</p:notes>`;
+
+    const zipBytes = zipSync({
+      'ppt/presentation.xml': Buffer.from(presXml, 'utf8'),
+      'ppt/_rels/presentation.xml.rels': Buffer.from(presRels, 'utf8'),
+      'ppt/slides/slide1.xml': Buffer.from(slide1, 'utf8'),
+      'ppt/slides/slide2.xml': Buffer.from(slide2, 'utf8'),
+      'ppt/slides/_rels/slide1.xml.rels': Buffer.from(slide1Rels, 'utf8'),
+      'ppt/notesSlides/notesSlide1.xml': Buffer.from(notes1, 'utf8'),
+    });
+    await fs.writeFile(pptxPath, Buffer.from(zipBytes));
+
+    const res = await runCli(['doc', 'office-extract', pptxPath, '--json']);
+    assert.equal(res.code, 0, res.stderr);
+    const data = JSON.parse(res.stdout).data;
+    assert.equal(data.kind, 'pptx');
+    assert.equal(data.slideCount, 2);
+    assert.equal(data.notesCount, 1);
+    assert.match(data.markdown, /## Slide 1/);
+    assert.match(data.markdown, /Intro Slide/);
+    assert.match(data.markdown, /> Notes: Mention Q4 metrics/);
+    assert.match(data.markdown, /## Slide 2/);
+    assert.match(data.markdown, /Architecture/);
+  });
+
+  it('doc pdf-pages merges and splits PDFs offline', async () => {
+    const dir = await makeTempDir();
+    const pdf1 = path.join(dir, 'one.pdf');
+    const pdf2 = path.join(dir, 'two.pdf');
+    const merged = path.join(dir, 'merged.pdf');
+    const pageTwoOnly = path.join(dir, 'p2.pdf');
+    const eachDir = path.join(dir, 'each');
+
+    await fs.writeFile(pdf1, buildMinimalPdf('Page One'));
+    await fs.writeFile(pdf2, buildMinimalPdf('Page Two'));
+
+    const mergeRes = await runCli(['doc', 'pdf-pages', 'merge', pdf1, pdf2, '-o', merged, '--json']);
+    assert.equal(mergeRes.code, 0, mergeRes.stderr);
+    assert.equal(JSON.parse(mergeRes.stdout).data.totalPages, 2);
+
+    const infoMerged = await runCli(['doc', 'pdf-info', merged, '--json']);
+    assert.equal(infoMerged.code, 0);
+    assert.equal(JSON.parse(infoMerged.stdout).data.numPages, 2);
+
+    const splitRes = await runCli(['doc', 'pdf-pages', 'split', merged, '--pages', '2', '-o', pageTwoOnly, '--json']);
+    assert.equal(splitRes.code, 0, splitRes.stderr);
+    assert.equal(JSON.parse(splitRes.stdout).data.pageCount, 1);
+
+    const extractRes = await runCli(['doc', 'pdf-extract', pageTwoOnly, '--json']);
+    assert.equal(extractRes.code, 0);
+    assert.match(JSON.parse(extractRes.stdout).data.pages[0].text, /Page Two/);
+
+    const eachRes = await runCli(['doc', 'pdf-pages', 'split', merged, '--each', '-o', eachDir, '--json']);
+    assert.equal(eachRes.code, 0, eachRes.stderr);
+    const eachOutputs = JSON.parse(eachRes.stdout).data.outputs as { page: number; path: string }[];
+    assert.equal(eachOutputs.length, 2);
+  });
 });

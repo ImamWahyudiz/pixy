@@ -59,6 +59,7 @@
     "fflate": "^0.8.4",
     "iconv-lite": "^0.7.3",
     "padvinder": "^0.9.2",
+    "pdf-lib": "^1.17.1",
     "picocolors": "^1.1.1",
     "saxes": "^6.0.0",
     "sharp": "^0.35.6",

@@ -11,10 +11,33 @@ async function promptToolArgs(tool: ToolDefinition): Promise<Record<string, unkn
   for (const arg of tool.args ?? []) {
     const val = await p.text({
       message: `${arg.name} (${arg.description}):`,
-      placeholder: arg.type === 'path' ? 'Drag & drop or type path' : undefined,
+      placeholder: arg.variadic
+        ? 'Comma-separated values or paths'
+        : arg.type === 'path'
+          ? 'Drag & drop or type path'
+          : undefined,
       validate: (v) => {
         if (arg.required && (!v || !v.trim())) {
           return `${arg.name} is required.`;
+        }
+        if (arg.variadic && v && v.trim()) {
+          const items = String(v)
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (arg.required && items.length === 0) {
+            return `${arg.name} is required.`;
+          }
+          if (!arg.allowNew && arg.type === 'path') {
+            for (const item of items) {
+              if (item === '-') continue;
+              const cleaned = cleanPath(item);
+              if (!fs.existsSync(cleaned)) {
+                return `Path not found: ${cleaned}`;
+              }
+            }
+          }
+          return undefined;
         }
         if (!arg.allowNew && arg.type === 'path' && v && v.trim() && v.trim() !== '-') {
           const cleaned = cleanPath(v);
@@ -26,7 +49,15 @@ async function promptToolArgs(tool: ToolDefinition): Promise<Record<string, unkn
       },
     });
     if (p.isCancel(val)) return null;
-    args[arg.name] = arg.type === 'path' ? cleanPath(String(val)) : String(val).trim();
+    if (arg.variadic) {
+      args[arg.name] = String(val)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => (arg.type === 'path' ? cleanPath(s) : s));
+    } else {
+      args[arg.name] = arg.type === 'path' ? cleanPath(String(val)) : String(val).trim();
+    }
   }
 
   const options = tool.options ?? [];

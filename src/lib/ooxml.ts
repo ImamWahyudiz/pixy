@@ -625,3 +625,152 @@ export function extractXlsx(buf: Buffer, opts: { sheet?: string } = {}): XlsxExt
 
   return { sheetNames, sheets };
 }
+
+// ============================================================================
+// PPTX -> Markdown / Slides
+// ============================================================================
+
+export interface PptxSlideData {
+  index: number;
+  text: string;
+  notes: string;
+}
+
+export interface PptxExtractResult {
+  markdown: string;
+  slideCount: number;
+  notesCount: number;
+  slides: PptxSlideData[];
+}
+
+function extractDrawingParagraphs(xml: string): string {
+  const paragraphs: string[] = [];
+  let inParagraph = false;
+  let inText = false;
+  let pBuf = '';
+
+  const parser = createSafeParser();
+  parser.on('opentag', (node) => {
+    if (node.name === 'a:p') {
+      inParagraph = true;
+      pBuf = '';
+    } else if (inParagraph && node.name === 'a:t') {
+      inText = true;
+    } else if (inParagraph && node.name === 'a:br') {
+      pBuf += '\n';
+    } else if (inParagraph && node.name === 'a:tab') {
+      pBuf += '\t';
+    }
+  });
+  parser.on('text', (txt) => {
+    if (inText && inParagraph) pBuf += txt;
+  });
+  parser.on('closetag', (node) => {
+    if (node.name === 'a:t') {
+      inText = false;
+    } else if (node.name === 'a:p' && inParagraph) {
+      inParagraph = false;
+      const trimmed = pBuf.trim();
+      if (trimmed) paragraphs.push(trimmed);
+    }
+  });
+  parser.write(xml).close();
+  return paragraphs.join('\n\n');
+}
+
+function parsePresentationSlideRIds(xml: string): string[] {
+  const rIds: string[] = [];
+  const parser = createSafeParser();
+  parser.on('opentag', (node) => {
+    if (node.name === 'p:sldId') {
+      const rId = getAttr(node.attributes, 'id');
+      if (rId) rIds.push(rId);
+    }
+  });
+  parser.write(xml).close();
+  return rIds;
+}
+
+function resolvePptZipPath(baseDir: string, target: string): string {
+  const cleaned = target.replace(/^\/+/, '');
+  if (cleaned.startsWith('ppt/')) return path.posix.normalize(cleaned);
+  return path.posix.normalize(path.posix.join(baseDir, cleaned));
+}
+
+export function extractPptxMarkdown(buf: Buffer): PptxExtractResult {
+  const files = safeUnzip(buf);
+  const presBytes = files['ppt/presentation.xml'];
+  if (!presBytes) {
+    throw new PixyError('Invalid .pptx file: missing ppt/presentation.xml.', {
+      code: 'INVALID_OFFICE_FILE',
+      exitCode: ExitCode.INPUT_ERROR,
+    });
+  }
+
+  const presRels = parseRels(
+    files['ppt/_rels/presentation.xml.rels'] ? decodeUtf8(files['ppt/_rels/presentation.xml.rels']) : undefined
+  );
+  const slideRIds = parsePresentationSlideRIds(decodeUtf8(presBytes));
+
+  let slidePaths: string[] = [];
+  for (const rId of slideRIds) {
+    const rel = presRels.get(rId);
+    if (!rel) continue;
+    const zipPath = resolvePptZipPath('ppt', rel.target);
+    if (files[zipPath]) slidePaths.push(zipPath);
+  }
+
+  if (slidePaths.length === 0) {
+    slidePaths = Object.keys(files)
+      .filter((k) => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+      .sort((a, b) => {
+        const na = Number(a.match(/slide(\d+)\.xml/i)?.[1] ?? 0);
+        const nb = Number(b.match(/slide(\d+)\.xml/i)?.[1] ?? 0);
+        return na - nb;
+      });
+  }
+
+  const slides: PptxSlideData[] = [];
+  const mdBlocks: string[] = [];
+  let notesCount = 0;
+
+  for (let i = 0; i < slidePaths.length; i++) {
+    const slidePath = slidePaths[i];
+    const slideText = extractDrawingParagraphs(decodeUtf8(files[slidePath]));
+
+    const slideName = path.posix.basename(slidePath);
+    const slideDir = path.posix.dirname(slidePath);
+    const relsPath = path.posix.join(slideDir, '_rels', `${slideName}.rels`);
+    const slideRels = parseRels(files[relsPath] ? decodeUtf8(files[relsPath]) : undefined);
+
+    let notesText = '';
+    for (const rel of slideRels.values()) {
+      if (rel.type.toLowerCase().includes('notesslide') || rel.target.toLowerCase().includes('notesslide')) {
+        const notesPath = resolvePptZipPath(slideDir, rel.target);
+        if (files[notesPath]) {
+          notesText = extractDrawingParagraphs(decodeUtf8(files[notesPath]));
+          break;
+        }
+      }
+    }
+
+    if (notesText) notesCount++;
+    const index = i + 1;
+    slides.push({ index, text: slideText, notes: notesText });
+
+    const parts: string[] = [`## Slide ${index}`];
+    if (slideText) parts.push(slideText);
+    if (notesText) {
+      const formattedNotes = notesText.replace(/\n+/g, '\n> ');
+      parts.push(`> Notes: ${formattedNotes}`);
+    }
+    mdBlocks.push(parts.join('\n\n'));
+  }
+
+  return {
+    markdown: mdBlocks.join('\n\n') + (mdBlocks.length > 0 ? '\n' : ''),
+    slideCount: slides.length,
+    notesCount,
+    slides,
+  };
+}

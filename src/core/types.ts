@@ -6,6 +6,7 @@ export interface ToolArgDef {
   required?: boolean;
   type?: 'string' | 'path';
   allowNew?: boolean;
+  variadic?: boolean;
 }
 
 export interface ToolOptionDef {

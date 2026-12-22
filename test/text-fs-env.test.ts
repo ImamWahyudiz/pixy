@@ -120,4 +120,38 @@ describe('text and env domain commands', () => {
     const lines = (JSON.parse(multiRes.stdout).data.findings as { line: number }[]).map((f) => f.line).sort((a, b) => a - b);
     assert.deepEqual(lines, [1, 2, 6, 7, 12, 13]);
   });
+
+  it('env check validates keys against .env.example without ever printing secret values', async () => {
+    const dir = await makeTempDir();
+    const envPath = path.join(dir, '.env');
+    const examplePath = path.join(dir, '.env.example');
+    const secretVal = 'SUPER_SECRET_TOKEN_XYZ_999';
+
+    await fs.writeFile(examplePath, 'PORT=\nAPI_KEY=\nOPTIONAL_FLAG=\n', 'utf8');
+    await fs.writeFile(envPath, `PORT=3000\nAPI_KEY=${secretVal}\nOPTIONAL_FLAG=\nEXTRA_KEY=1\n`, 'utf8');
+
+    // Auto-discovers sibling .env.example and passes when all required keys exist
+    const okRes = await runCli(['env', 'check', envPath, '--json']);
+    assert.equal(okRes.code, 0, okRes.stderr);
+    const okData = JSON.parse(okRes.stdout).data;
+    assert.equal(okData.valid, true);
+    assert.deepEqual(okData.missing, []);
+    assert.deepEqual(okData.empty, ['OPTIONAL_FLAG']);
+    assert.deepEqual(okData.extra, ['EXTRA_KEY']);
+    assert.ok(!okRes.stdout.includes(secretVal) && !okRes.stderr.includes(secretVal));
+
+    // --strict fails on empty/extra keys without leaking values
+    const strictRes = await runCli(['env', 'check', envPath, examplePath, '--strict', '--json']);
+    assert.equal(strictRes.code, 1);
+    assert.equal(JSON.parse(strictRes.stdout).error.code, 'ENV_CHECK_FAILED');
+    assert.ok(!strictRes.stdout.includes(secretVal) && !strictRes.stderr.includes(secretVal));
+
+    // Missing required key fails with exit code 1
+    await fs.writeFile(envPath, `PORT=3000\n`, 'utf8');
+    const missRes = await runCli(['env', 'check', envPath, '--json']);
+    assert.equal(missRes.code, 1);
+    const missErr = JSON.parse(missRes.stdout).error;
+    assert.equal(missErr.code, 'ENV_CHECK_FAILED');
+    assert.match(missErr.message, /API_KEY/);
+  });
 });

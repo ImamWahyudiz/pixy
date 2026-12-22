@@ -70,7 +70,8 @@ function registerToolCommand(parent: Command, tool: ToolDefinition, program: Com
   }
 
   for (const arg of tool.args ?? []) {
-    const token = arg.required ? `<${arg.name}>` : `[${arg.name}]`;
+    const suffix = arg.variadic ? '...' : '';
+    const token = arg.required ? `<${arg.name}${suffix}>` : `[${arg.name}${suffix}]`;
     cmd.argument(token, arg.description);
   }
 

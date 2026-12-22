@@ -158,4 +158,44 @@ describe('img domain commands', () => {
     const outFile = JSON.parse(res.stdout).data.files[0].output as string;
     assert.equal(outFile, path.join(outDir, 'a.webp'));
   });
+
+  it('img stitch combines multiple images horizontally with labels and as a grid', async () => {
+    const dir = await makeTempDir();
+    const img1 = path.join(dir, 'one.png');
+    const img2 = path.join(dir, 'two.png');
+    const img3 = path.join(dir, 'three.png');
+    const outH = path.join(dir, 'stitched_h.png');
+    const outGrid = path.join(dir, 'stitched_grid.png');
+
+    await createSamplePng(img1, [200, 40, 40], 40, 30);
+    await createSamplePng(img2, [40, 200, 40], 40, 30);
+    await createSamplePng(img3, [40, 40, 200], 40, 30);
+
+    const hRes = await runCli([
+      'img',
+      'stitch',
+      img1,
+      img2,
+      '--gap',
+      '10',
+      '--labels',
+      'Before,After',
+      '-o',
+      outH,
+      '--json',
+    ]);
+    assert.equal(hRes.code, 0, hRes.stderr);
+    const hData = JSON.parse(hRes.stdout).data;
+    assert.equal(hData.width, 40 + 40 + 10 * 3);
+    assert.equal(hData.height, 30 + 28 + 10 * 2);
+
+    const gRes = await runCli(['img', 'stitch', img1, img2, img3, '--cols', '2', '--gap', '5', '-o', outGrid, '--json']);
+    assert.equal(gRes.code, 0, gRes.stderr);
+    const gData = JSON.parse(gRes.stdout).data;
+    assert.equal(gData.direction, 'grid');
+    assert.equal(gData.cols, 2);
+    assert.equal(gData.rows, 2);
+    assert.equal(gData.width, 40 + 40 + 5 * 3);
+    assert.equal(gData.height, 30 + 30 + 5 * 3);
+  });
 });

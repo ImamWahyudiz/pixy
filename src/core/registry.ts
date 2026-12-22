@@ -293,6 +293,57 @@ export function createDefaultRegistry(): ToolRegistry {
     load: async () => (await import('../commands/img/favicon.js')).handler,
   });
 
+  registry.register({
+    id: 'img.stitch',
+    domain: 'img',
+    action: 'stitch',
+    summary: 'Stitch multiple images horizontally, vertically, or into a labeled grid',
+    description: 'Combines 2 or more images/screenshots into a single composite PNG/WebP/JPEG with optional gap, uniform tile resize, and labels.',
+    examples: [
+      'pixy img stitch before.png after.png --labels "Before,After" -o compare.png',
+      'pixy img stitch s1.png s2.png s3.png s4.png --cols 2 --gap 12',
+    ],
+    args: [
+      { name: 'inputs', description: 'Two or more input image file paths', required: true, type: 'path', variadic: true },
+    ],
+    options: [
+      { flags: '--direction <mode>', key: 'direction', description: 'Layout direction: horizontal, vertical, or grid', type: 'string', defaultValue: 'horizontal', choices: ['horizontal', 'vertical', 'grid'] },
+      { flags: '--cols <n>', key: 'cols', description: 'Number of columns (implies grid layout)', type: 'number' },
+      { flags: '--gap <px>', key: 'gap', description: 'Spacing and outer padding in pixels', type: 'number', defaultValue: 8 },
+      { flags: '--bg <color>', key: 'bg', description: 'Canvas background color', type: 'string', defaultValue: '#ffffff' },
+      { flags: '-w, --width <px>', key: 'width', description: 'Uniform tile width in pixels', type: 'number' },
+      { flags: '--height <px>', key: 'height', description: 'Uniform tile height in pixels', type: 'number' },
+      { flags: '--labels <spec>', key: 'labels', description: 'Tile labels: "auto" (filenames) or comma-separated list', type: 'string' },
+      { flags: '-f, --format <type>', key: 'format', description: 'Output format: png, webp, or jpeg', type: 'string', defaultValue: 'png', choices: ['png', 'webp', 'jpeg'] },
+      { flags: '-q, --quality <number>', key: 'quality', description: 'Output quality (1-100)', type: 'number', defaultValue: 90 },
+      { flags: '-o, --output <path>', key: 'output', description: 'Output image file path', type: 'string' },
+    ],
+    inputSchema: {
+      type: 'object',
+      required: ['inputs'],
+      properties: {
+        inputs: {
+          oneOf: [
+            { type: 'array', items: { type: 'string' }, minItems: 2 },
+            { type: 'string' },
+          ],
+        },
+        direction: { type: 'string', enum: ['horizontal', 'vertical', 'grid'], default: 'horizontal' },
+        cols: { type: 'number', minimum: 1 },
+        gap: { type: 'number', minimum: 0, default: 8 },
+        bg: { type: 'string', default: '#ffffff' },
+        width: { type: 'number', minimum: 1 },
+        height: { type: 'number', minimum: 1 },
+        labels: { type: 'string' },
+        format: { type: 'string', enum: ['png', 'webp', 'jpeg'], default: 'png' },
+        quality: { type: 'number', minimum: 1, maximum: 100, default: 90 },
+        output: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+    load: async () => (await import('../commands/img/stitch.js')).handler,
+  });
+
   // --- SVG Domain ---
   registry.register({
     id: 'svg.render',
@@ -511,6 +562,36 @@ export function createDefaultRegistry(): ToolRegistry {
     load: async () => (await import('../commands/env/redact.js')).handler,
   });
 
+  registry.register({
+    id: 'env.check',
+    domain: 'env',
+    action: 'check',
+    summary: 'Validate .env keys against .env.example without ever printing secret values',
+    description: 'Compares key presence and non-empty status between a .env file and a template (defaults to sibling .env.example). Secret values are never logged or returned.',
+    examples: [
+      'pixy env check .env --json',
+      'pixy env check .env.local .env.example --strict',
+    ],
+    args: [
+      { name: 'envPath', description: 'Path to .env file', required: true, type: 'path' },
+      { name: 'examplePath', description: 'Optional template path (defaults to sibling .env.example)', required: false, type: 'path' },
+    ],
+    options: [
+      { flags: '--strict', key: 'strict', description: 'Fail on empty or extra keys in addition to missing keys', type: 'boolean', defaultValue: false },
+    ],
+    inputSchema: {
+      type: 'object',
+      required: ['envPath'],
+      properties: {
+        envPath: { type: 'string' },
+        examplePath: { type: 'string' },
+        strict: { type: 'boolean', default: false },
+      },
+      additionalProperties: false,
+    },
+    load: async () => (await import('../commands/env/check.js')).handler,
+  });
+
   // --- Net Domain ---
   registry.register({
     id: 'net.port',
@@ -693,16 +774,57 @@ export function createDefaultRegistry(): ToolRegistry {
   });
 
   registry.register({
+    id: 'doc.pdf-pages',
+    domain: 'doc',
+    action: 'pdf-pages',
+    summary: 'Merge multiple PDFs or split/extract specific pages into new PDFs',
+    description: 'Manipulates PDF pages offline using pdf-lib without external binaries.',
+    examples: [
+      'pixy doc pdf-pages merge a.pdf b.pdf -o combined.pdf',
+      'pixy doc pdf-pages split report.pdf --pages 1-3,5 -o excerpt.pdf',
+      'pixy doc pdf-pages split report.pdf --each -o ./pages',
+    ],
+    args: [
+      { name: 'action', description: 'Action: merge or split', required: true, type: 'string' },
+      { name: 'inputs', description: 'Input PDF file path(s)', required: true, type: 'path', variadic: true },
+    ],
+    options: [
+      { flags: '--pages <spec>', key: 'pages', description: '1-based page list/ranges for split (e.g. 1-3,5)', type: 'string' },
+      { flags: '--each', key: 'each', description: 'Write one PDF per selected page into output directory', type: 'boolean', defaultValue: false },
+      { flags: '-o, --output <path>', key: 'output', description: 'Output PDF file or directory (for --each)', type: 'string' },
+    ],
+    inputSchema: {
+      type: 'object',
+      required: ['action', 'inputs'],
+      properties: {
+        action: { type: 'string', enum: ['merge', 'split'] },
+        inputs: {
+          oneOf: [
+            { type: 'array', items: { type: 'string' }, minItems: 1 },
+            { type: 'string' },
+          ],
+        },
+        pages: { type: 'string' },
+        each: { type: 'boolean', default: false },
+        output: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+    load: async () => (await import('../commands/doc/pdf-pages.js')).handler,
+  });
+
+  registry.register({
     id: 'doc.office-extract',
     domain: 'doc',
     action: 'office-extract',
-    summary: 'Extract .docx to Markdown or .xlsx spreadsheets to JSON/CSV',
+    summary: 'Extract .docx/.pptx to Markdown or .xlsx spreadsheets to JSON/CSV',
     description: 'Lightweight hybrid OOXML parser built on fflate and saxes (no heavy Office suites).',
     examples: [
       'pixy doc office-extract spec.docx --json',
+      'pixy doc office-extract deck.pptx --json',
       'pixy doc office-extract budget.xlsx --sheet 1 -f csv -o budget.csv',
     ],
-    args: [{ name: 'inputPath', description: 'Path to .docx or .xlsx file', required: true, type: 'path' }],
+    args: [{ name: 'inputPath', description: 'Path to .docx, .xlsx, or .pptx file', required: true, type: 'path' }],
     options: [
       { flags: '--sheet <nameOrIndex>', key: 'sheet', description: 'Sheet name or 1-based index for .xlsx', type: 'string' },
       { flags: '-f, --format <type>', key: 'format', description: 'Output format: auto, markdown, json, csv', type: 'string', defaultValue: 'auto', choices: ['auto', 'markdown', 'json', 'csv'] },
