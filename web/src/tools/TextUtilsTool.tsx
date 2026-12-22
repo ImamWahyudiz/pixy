@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { CopyButton } from '../components/CopyButton';
+import { DropZone } from '../components/DropZone';
 import { SplitPane } from '../components/SplitPane';
 import { useI18n } from '../i18n/context';
+import { extractDocxBrowser } from '../lib/ooxml';
 
 function toWords(s: string): string[] {
   return s
@@ -15,6 +17,35 @@ function toWords(s: string): string[] {
 export default function TextUtilsTool() {
   const { lang } = useI18n();
   const [text, setText] = useState('Hello world from Pixy tools!\nMake everyday text tasks fast.');
+  const [fileName, setFileName] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleFile = async (file: File) => {
+    setError('');
+    setLoading(true);
+    setFileName(file.name);
+    try {
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith('.docx')) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const res = extractDocxBrowser(bytes);
+        setText(res.markdown);
+      } else if (lower.endsWith('.pdf') || file.type === 'application/pdf') {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const { extractText, getDocumentProxy } = await import('unpdf');
+        const pdf = await getDocumentProxy(bytes);
+        const { text: pdfText } = await extractText(pdf, { mergePages: true });
+        setText(Array.isArray(pdfText) ? pdfText.join('\n\n') : String(pdfText));
+      } else {
+        setText(await file.text());
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const stats = useMemo(() => {
     const trimmed = text.trim();
@@ -77,14 +108,27 @@ export default function TextUtilsTool() {
     <SplitPane
       left={
         <>
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--text-muted)]">
+          <DropZone
+            compact
+            accept=".txt,.md,.markdown,.csv,.json,.xml,.html,.log,.docx,.pdf"
+            hint={
+              lang === 'id'
+                ? 'Seret atau klik unggah (.txt, .md, .docx, .pdf)'
+                : 'Drop or click to upload (.txt, .md, .docx, .pdf)'
+            }
+            onFiles={(f) => f[0] && handleFile(f[0])}
+          />
+          {error && <p className="text-xs text-[var(--danger)]">{error}</p>}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[var(--text-muted)] truncate">
               {lang === 'id' ? 'Teks' : 'Text'}
+              {fileName ? ` · ${fileName}` : ''}
+              {loading ? (lang === 'id' ? ' (membaca...)' : ' (reading...)') : ''}
             </span>
             <CopyButton text={text} size="xs" />
           </div>
           <textarea
-            rows={12}
+            rows={10}
             value={text}
             onChange={(e) => setText(e.target.value)}
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-sm outline-none focus:border-[var(--accent)]"
