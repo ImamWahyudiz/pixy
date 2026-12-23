@@ -315,6 +315,77 @@ describe('doc domain commands', () => {
     assert.equal(eachOutputs.length, 2);
   });
 
+  it('doc bib converts .bib and .ris to CSV/JSON with DOI and title+year deduplication', async () => {
+    const dir = await makeTempDir();
+    const bibPath = path.join(dir, 'scopus.bib');
+    const risPath = path.join(dir, 'ieee.ris');
+    const csvOut = path.join(dir, 'merged.csv');
+
+    await fs.writeFile(
+      bibPath,
+      [
+        '@article{smith2024slr,',
+        '  title = {{Automated SLR Screening with LLMs}},',
+        '  author = {Alice Smith and Bob Jones},',
+        '  journal = {Journal of Software Engineering},',
+        '  year = {2024},',
+        '  doi = {https://doi.org/10.1000/XYZ.1},',
+        '  keywords = {SLR, LLM}',
+        '}',
+        '@inproceedings{doe2023no_doi,',
+        '  title = {Manual Screening Guidelines},',
+        '  author = {Jane Doe},',
+        '  booktitle = {ICSE},',
+        '  year = {2023}',
+        '}',
+      ].join('\n'),
+      'utf8'
+    );
+
+    await fs.writeFile(
+      risPath,
+      [
+        'TY  - JOUR',
+        'ID  - ieee1',
+        'TI  - Automated SLR Screening with LLMs',
+        'AU  - Smith, Alice',
+        'AU  - Jones, Bob',
+        'PY  - 2024/05/01',
+        'JF  - Journal of Software Engineering',
+        'DO  - 10.1000/xyz.1',
+        'KW  - SLR',
+        'ER  - ',
+        'TY  - CONF',
+        'TI  - Manual Screening Guidelines',
+        'AU  - Doe, Jane',
+        'PY  - 2023',
+        'ER  - ',
+      ].join('\n'),
+      'utf8'
+    );
+
+    const doiRes = await runCli(['doc', 'bib', bibPath, risPath, '-o', csvOut, '--json']);
+    assert.equal(doiRes.code, 0, doiRes.stderr);
+    const doiData = JSON.parse(doiRes.stdout).data;
+    assert.equal(doiData.totalInput, 4);
+    assert.equal(doiData.uniqueCount, 3);
+    assert.equal(doiData.duplicatesRemoved, 1);
+    assert.deepEqual(doiData.duplicateDois, ['10.1000/xyz.1']);
+    const csvText = await fs.readFile(csvOut, 'utf8');
+    assert.match(csvText, /Automated SLR Screening with LLMs/);
+    assert.match(csvText, /10\.1000\/xyz\.1/);
+
+    const titleRes = await runCli(['doc', 'bib', bibPath, risPath, '--dedupe', 'doi-title', '-f', 'json', '--json']);
+    assert.equal(titleRes.code, 0, titleRes.stderr);
+    const titleData = JSON.parse(titleRes.stdout).data;
+    assert.equal(titleData.uniqueCount, 2);
+    assert.equal(titleData.duplicatesRemoved, 2);
+
+    const noneRes = await runCli(['doc', 'bib', bibPath, risPath, '--dedupe', 'none', '-f', 'json', '--json']);
+    assert.equal(noneRes.code, 0, noneRes.stderr);
+    assert.equal(JSON.parse(noneRes.stdout).data.uniqueCount, 4);
+  });
+
   it('doc xlsx-create builds single and multi-sheet XLSX from CSV and JSON and round-trips via office-extract', async () => {
     const dir = await makeTempDir();
     const csv1 = path.join(dir, 'screening.csv');
