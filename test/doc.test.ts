@@ -314,4 +314,44 @@ describe('doc domain commands', () => {
     const eachOutputs = JSON.parse(eachRes.stdout).data.outputs as { page: number; path: string }[];
     assert.equal(eachOutputs.length, 2);
   });
+
+  it('doc xlsx-create builds single and multi-sheet XLSX from CSV and JSON and round-trips via office-extract', async () => {
+    const dir = await makeTempDir();
+    const csv1 = path.join(dir, 'screening.csv');
+    const csv2 = path.join(dir, 'excluded.csv');
+    const jsonFile = path.join(dir, 'metrics.json');
+    const multiOut = path.join(dir, 'slr.xlsx');
+    const jsonOut = path.join(dir, 'metrics.xlsx');
+
+    await fs.writeFile(csv1, 'DOI,Title,Year,Included\n10.1000/a,Paper A,2024,true\n10.1000/b,Paper B,2023,false\n', 'utf8');
+    await fs.writeFile(csv2, 'DOI,Reason\n10.1000/c,Duplicate\n', 'utf8');
+    await fs.writeFile(
+      jsonFile,
+      JSON.stringify([
+        { stage: 'Identified', count: 120 },
+        { stage: 'Included', count: 18 },
+      ]),
+      'utf8'
+    );
+
+    const multiRes = await runCli(['doc', 'xlsx-create', csv1, csv2, '-o', multiOut, '--json']);
+    assert.equal(multiRes.code, 0, multiRes.stderr);
+    const multiData = JSON.parse(multiRes.stdout).data;
+    assert.equal(multiData.sheetCount, 2);
+
+    const extRes = await runCli(['doc', 'office-extract', multiOut, '--json']);
+    assert.equal(extRes.code, 0, extRes.stderr);
+    const extData = JSON.parse(extRes.stdout).data;
+    assert.deepEqual(extData.sheetNames, ['screening', 'excluded']);
+    assert.equal(extData.sheets[0].objects[0].DOI, '10.1000/a');
+    assert.equal(extData.sheets[0].objects[0].Year, 2024);
+    assert.equal(extData.sheets[0].objects[0].Included, true);
+    assert.equal(extData.sheets[1].objects[0].Reason, 'Duplicate');
+
+    const jsonRes = await runCli(['doc', 'xlsx-create', jsonFile, '--sheet-name', 'PRISMA', '-o', jsonOut, '--json']);
+    assert.equal(jsonRes.code, 0, jsonRes.stderr);
+    const jsonExt = await runCli(['doc', 'office-extract', jsonOut, '--json']);
+    assert.equal(JSON.parse(jsonExt.stdout).data.sheetNames[0], 'PRISMA');
+    assert.equal(JSON.parse(jsonExt.stdout).data.sheets[0].objects[1].count, 18);
+  });
 });

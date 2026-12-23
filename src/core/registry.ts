@@ -872,6 +872,46 @@ export function createDefaultRegistry(): ToolRegistry {
     load: async () => (await import('../commands/doc/md-convert.js')).handler,
   });
 
+  registry.register({
+    id: 'doc.xlsx-create',
+    domain: 'doc',
+    action: 'xlsx-create',
+    summary: 'Create an XLSX spreadsheet from one or more CSV, TSV, or JSON files',
+    description: 'Pure-TS OOXML generator with bold styled headers, frozen header row, auto-filter, auto column widths, and multi-sheet support.',
+    examples: [
+      'pixy doc xlsx-create screening.csv -o screening.xlsx',
+      'pixy doc xlsx-create studies.csv notes.csv -o slr.xlsx',
+      'pixy doc xlsx-create data.json --sheet-name Results -o results.xlsx',
+    ],
+    args: [{ name: 'inputs', description: 'One or more .csv, .tsv, or .json file paths', required: true, type: 'path', variadic: true }],
+    options: [
+      { flags: '--sheet-name <name>', key: 'sheetName', description: 'Sheet name override (single-file mode)', type: 'string' },
+      { flags: '--delimiter <char>', key: 'delimiter', description: 'CSV delimiter character', type: 'string', defaultValue: ',' },
+      { flags: '--no-freeze', key: 'noFreeze', description: 'Disable freezing the top header row', type: 'boolean', defaultValue: false },
+      { flags: '--no-filter', key: 'noFilter', description: 'Disable Excel auto-filter on the header row', type: 'boolean', defaultValue: false },
+      { flags: '-o, --output <path>', key: 'output', description: 'Output .xlsx file path', type: 'string' },
+    ],
+    inputSchema: {
+      type: 'object',
+      required: ['inputs'],
+      properties: {
+        inputs: {
+          oneOf: [
+            { type: 'array', items: { type: 'string' }, minItems: 1 },
+            { type: 'string' },
+          ],
+        },
+        sheetName: { type: 'string' },
+        delimiter: { type: 'string', default: ',' },
+        noFreeze: { type: 'boolean', default: false },
+        noFilter: { type: 'boolean', default: false },
+        output: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+    load: async () => (await import('../commands/doc/xlsx-create.js')).handler,
+  });
+
   // --- Data Domain ---
   registry.register({
     id: 'data.convert',
