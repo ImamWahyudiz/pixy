@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { resolvePackPackageEntry } from '../src/core/packs.js';
+import { createDefaultRegistry } from '../src/core/registry.js';
 
 const execFileAsync = promisify(execFile);
 const CLI_ENTRY = path.resolve('dist/index.js');
@@ -320,5 +321,34 @@ describe('pack, media, and progressive MCP server', () => {
     assert.equal((extraResponses[0].result as { isError: boolean }).isError, true);
     assert.equal((extraResponses[1].result as { isError: boolean }).isError, true);
     assert.equal((extraResponses[2].result as { isError: boolean }).isError, false);
+  });
+
+  it('pixy_catalog schema dynamically lists all domains including meta and filters meta tools', async () => {
+    const expectedDomains = createDefaultRegistry().domains();
+    const responses = await runMcpSession(
+      ['mcp'],
+      [
+        { jsonrpc: '2.0', id: 1, method: 'initialize' },
+        { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+        { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'pixy_catalog', arguments: { domain: 'meta' } } },
+      ]
+    );
+
+    assert.equal(responses.length, 3);
+    const listRes = responses[1].result as {
+      tools: { name: string; inputSchema: { properties: { domain: { description: string } } } }[];
+    };
+    const catalogTool = listRes.tools.find((t) => t.name === 'pixy_catalog');
+    assert.ok(catalogTool);
+    const domainDesc = catalogTool.inputSchema.properties.domain.description;
+    for (const d of expectedDomains) {
+      assert.ok(domainDesc.includes(d), `Expected domain "${d}" in pixy_catalog description: ${domainDesc}`);
+    }
+
+    const callRes = responses[2].result as { isError: boolean; content: { text: string }[] };
+    assert.equal(callRes.isError, false);
+    const envelope = JSON.parse(callRes.content[0].text);
+    const ids = (envelope.data.tools as { id: string }[]).map((t) => t.id);
+    assert.deepEqual(ids, ['meta.catalog', 'meta.describe', 'meta.agent-docs']);
   });
 });
