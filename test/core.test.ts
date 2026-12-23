@@ -7,6 +7,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { cleanPath } from '../src/core/io.js';
 import { formatBanner, PIXY_BANNER_LINES } from '../src/core/banner.js';
+import { settleTerminalBetweenPrompts } from '../src/interactive/wizard.js';
 
 const execFileAsync = promisify(execFile);
 const CLI_ENTRY = path.resolve('dist/index.js');
@@ -210,5 +211,32 @@ describe('Core CLI & Agent-Native Contracts', () => {
     const binStdout = await runCli(['img', 'compress', 'test/input/b1ghl4.gif', '-o', '-', '--json']);
     assert.equal(binStdout.code, 1);
     assert.equal(JSON.parse(binStdout.stdout).error.code, 'INVALID_OPTION');
+  });
+
+  it('settleTerminalBetweenPrompts resumes paused TTY streams and skips non-TTY streams', async () => {
+    let rawModeCalls: boolean[] = [];
+    let resumed = false;
+    await settleTerminalBetweenPrompts({
+      isTTY: true,
+      setRawMode: (mode: boolean) => {
+        rawModeCalls.push(mode);
+      },
+      isPaused: () => true,
+      resume: () => {
+        resumed = true;
+      },
+    });
+    assert.deepEqual(rawModeCalls, [false]);
+    assert.equal(resumed, true);
+
+    let nonTtyResumed = false;
+    await settleTerminalBetweenPrompts({
+      isTTY: false,
+      isPaused: () => true,
+      resume: () => {
+        nonTtyResumed = true;
+      },
+    });
+    assert.equal(nonTtyResumed, false);
   });
 });
