@@ -53,45 +53,48 @@ function buildExposedToolsMap(registry: ToolRegistryLike, expose?: string): Map<
   return map;
 }
 
-const META_TOOLS: McpToolDescriptor[] = [
-  {
-    name: 'pixy_catalog',
-    description: 'List available Pixy tools with optional domain or keyword filter.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        domain: { type: 'string', description: 'Optional domain filter (e.g. img, svg, diagram, doc, data, web, crypto, text, env, net, media, pack)' },
-        search: { type: 'string', description: 'Optional keyword filter' },
+function buildMetaTools(registry: ToolRegistryLike): McpToolDescriptor[] {
+  const domainsList = registry.domains().join(', ');
+  return [
+    {
+      name: 'pixy_catalog',
+      description: 'List available Pixy tools with optional domain or keyword filter.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          domain: { type: 'string', description: `Optional domain filter (available: ${domainsList})` },
+          search: { type: 'string', description: 'Optional keyword filter' },
+        },
+        additionalProperties: false,
       },
-      additionalProperties: false,
     },
-  },
-  {
-    name: 'pixy_describe',
-    description: 'Inspect the full JSON inputSchema, options, and examples for a Pixy tool ID (e.g. img.diff, diagram.render).',
-    inputSchema: {
-      type: 'object',
-      required: ['toolId'],
-      properties: {
-        toolId: { type: 'string', description: 'Tool identifier from pixy_catalog' },
+    {
+      name: 'pixy_describe',
+      description: 'Inspect the full JSON inputSchema, options, and examples for a Pixy tool ID (e.g. img.diff, diagram.render).',
+      inputSchema: {
+        type: 'object',
+        required: ['toolId'],
+        properties: {
+          toolId: { type: 'string', description: 'Tool identifier from pixy_catalog' },
+        },
+        additionalProperties: false,
       },
-      additionalProperties: false,
     },
-  },
-  {
-    name: 'pixy_run',
-    description: 'Execute any Pixy tool by toolId with structured args. Call pixy_describe first if unsure of parameters.',
-    inputSchema: {
-      type: 'object',
-      required: ['toolId'],
-      properties: {
-        toolId: { type: 'string', description: 'Tool identifier (e.g. web.color, data.query, diagram.render)' },
-        args: { type: 'object', description: 'Tool arguments matching pixy_describe inputSchema', additionalProperties: true },
+    {
+      name: 'pixy_run',
+      description: 'Execute any Pixy tool by toolId with structured args. Call pixy_describe first if unsure of parameters.',
+      inputSchema: {
+        type: 'object',
+        required: ['toolId'],
+        properties: {
+          toolId: { type: 'string', description: 'Tool identifier (e.g. web.color, data.query, diagram.render)' },
+          args: { type: 'object', description: 'Tool arguments matching pixy_describe inputSchema', additionalProperties: true },
+        },
+        additionalProperties: false,
       },
-      additionalProperties: false,
     },
-  },
-];
+  ];
+}
 
 type McpContentBlock =
   | { type: 'text'; text: string }
@@ -260,6 +263,7 @@ export async function startMcpServer(
 ): Promise<void> {
   setStdioGuard({ blockStdin: true, blockStdout: true });
   const exposedMap = buildExposedToolsMap(registry, options.expose);
+  const metaTools = buildMetaTools(registry);
 
   const handleRequest = async (req: JsonRpcRequest) => {
     const isNotification = req.id === undefined || req.id === null;
@@ -288,7 +292,7 @@ export async function startMcpServer(
 
       if (req.method === 'tools/list') {
         const tools: McpToolDescriptor[] = [
-          ...META_TOOLS,
+          ...metaTools,
           ...Array.from(exposedMap.entries()).map(([name, def]) => ({
             name,
             description: `${def.id}: ${def.summary}`,
@@ -309,7 +313,7 @@ export async function startMcpServer(
         }
         const callArgs = (rawArguments ?? {}) as Record<string, unknown>;
 
-        const metaSchema = META_TOOLS.find((m) => m.name === name)?.inputSchema;
+        const metaSchema = metaTools.find((m) => m.name === name)?.inputSchema;
         if (metaSchema) {
           const metaCheck = new Validator(metaSchema as Schema, '2020-12').validate(callArgs);
           if (!metaCheck.valid) {
