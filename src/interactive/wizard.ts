@@ -5,10 +5,32 @@ import { formatBanner, shouldShowBanner } from '../core/banner.js';
 import { cleanPath, createToolContext, emitError } from '../core/io.js';
 import { ToolDefinition, ToolRegistryLike } from '../core/types.js';
 
+export async function settleTerminalBetweenPrompts(
+  input: {
+    isTTY?: boolean;
+    setRawMode?: (mode: boolean) => unknown;
+    isPaused?: () => boolean;
+    resume?: () => unknown;
+  } = process.stdin
+): Promise<void> {
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  if (input.isTTY) {
+    if (typeof input.setRawMode === 'function') {
+      input.setRawMode(false);
+    }
+    if (input.isPaused?.()) {
+      input.resume?.();
+    }
+  }
+}
+
 async function promptToolArgs(tool: ToolDefinition): Promise<Record<string, unknown> | null> {
   const args: Record<string, unknown> = {};
+  let prompted = false;
 
   for (const arg of tool.args ?? []) {
+    if (prompted) await settleTerminalBetweenPrompts();
+    prompted = true;
     const val = await p.text({
       message: `${arg.name} (${arg.description}):`,
       placeholder: arg.variadic
@@ -62,6 +84,8 @@ async function promptToolArgs(tool: ToolDefinition): Promise<Record<string, unkn
 
   const options = tool.options ?? [];
   const promptSingleOption = async (opt: NonNullable<ToolDefinition['options']>[number]): Promise<boolean> => {
+    if (prompted) await settleTerminalBetweenPrompts();
+    prompted = true;
     if (opt.choices && opt.choices.length > 0) {
       const choice = await p.select({
         message: `${opt.key} (${opt.description}):`,
@@ -109,6 +133,8 @@ async function promptToolArgs(tool: ToolDefinition): Promise<Record<string, unkn
 
   const optionalOptions = options.filter((o) => !o.required);
   if (optionalOptions.length > 0) {
+    if (prompted) await settleTerminalBetweenPrompts();
+    prompted = true;
     const configureMore = await p.confirm({
       message: 'Customize optional flags (or use defaults)?',
       initialValue: false,
@@ -153,6 +179,7 @@ export async function runInteractiveWizard(registry: ToolRegistryLike): Promise<
     }
 
     const domainTools = registry.list({ domain: String(domainChoice) });
+    await settleTerminalBetweenPrompts();
     const toolChoice = await p.select({
       message: `Select ${String(domainChoice)} action:`,
       options: [
@@ -165,13 +192,23 @@ export async function runInteractiveWizard(registry: ToolRegistryLike): Promise<
       ],
     });
 
-    if (p.isCancel(toolChoice) || toolChoice === 'back') continue;
+    if (p.isCancel(toolChoice) || toolChoice === 'back') {
+      await settleTerminalBetweenPrompts();
+      continue;
+    }
 
     const tool = registry.get(String(toolChoice));
-    if (!tool) continue;
+    if (!tool) {
+      await settleTerminalBetweenPrompts();
+      continue;
+    }
 
+    await settleTerminalBetweenPrompts();
     const collectedArgs = await promptToolArgs(tool);
-    if (!collectedArgs) continue;
+    if (!collectedArgs) {
+      await settleTerminalBetweenPrompts();
+      continue;
+    }
 
     const spinner = p.spinner();
     spinner.start(`Running ${tool.id}...`);
