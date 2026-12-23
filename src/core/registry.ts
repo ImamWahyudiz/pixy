@@ -872,6 +872,43 @@ export function createDefaultRegistry(): ToolRegistry {
     load: async () => (await import('../commands/doc/md-convert.js')).handler,
   });
 
+  registry.register({
+    id: 'doc.bib',
+    domain: 'doc',
+    action: 'bib',
+    summary: 'Convert BibTeX (.bib) and RIS (.ris) files to CSV or JSON with DOI deduplication',
+    description: 'Merges one or more bibliography exports (Scopus, IEEE, ACM, ScienceDirect), normalizes fields, and deduplicates by DOI.',
+    examples: [
+      'pixy doc bib scopus.bib ieee.ris -o merged.csv',
+      'pixy doc bib refs.bib --dedupe doi-title -f json',
+    ],
+    args: [{ name: 'inputs', description: 'One or more .bib or .ris file paths', required: true, type: 'path', variadic: true }],
+    options: [
+      { flags: '-f, --format <type>', key: 'format', description: 'Output format: csv or json', type: 'string', defaultValue: 'csv', choices: ['csv', 'json'] },
+      { flags: '--dedupe <mode>', key: 'dedupe', description: 'Deduplication mode: doi, doi-title, or none', type: 'string', defaultValue: 'doi', choices: ['doi', 'doi-title', 'none'] },
+      { flags: '--delimiter <char>', key: 'delimiter', description: 'CSV delimiter character', type: 'string', defaultValue: ',' },
+      { flags: '-o, --output <path>', key: 'output', description: 'Output file path or - for stdout', type: 'string' },
+    ],
+    inputSchema: {
+      type: 'object',
+      required: ['inputs'],
+      properties: {
+        inputs: {
+          oneOf: [
+            { type: 'array', items: { type: 'string' }, minItems: 1 },
+            { type: 'string' },
+          ],
+        },
+        format: { type: 'string', enum: ['csv', 'json'], default: 'csv' },
+        dedupe: { type: 'string', enum: ['doi', 'doi-title', 'none'], default: 'doi' },
+        delimiter: { type: 'string', default: ',' },
+        output: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+    load: async () => (await import('../commands/doc/bib.js')).handler,
+  });
+
   // --- Data Domain ---
   registry.register({
     id: 'data.convert',
