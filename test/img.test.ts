@@ -198,4 +198,39 @@ describe('img domain commands', () => {
     assert.equal(gData.width, 40 + 40 + 5 * 3);
     assert.equal(gData.height, 30 + 30 + 5 * 3);
   });
+
+  it('img convert converts PNG to JPG, JFIF, ICO, and supports batch directory mode', async () => {
+    const dir = await makeTempDir();
+    const src = path.join(dir, 'icon.png');
+    await createSamplePng(src, [14, 165, 233], 64, 64);
+
+    const jpgOut = path.join(dir, 'out.jpg');
+    const jpgRes = await runCli(['img', 'convert', src, '--to', 'jpg', '--bg', '#ffffff', '-q', '85', '-o', jpgOut, '--json']);
+    assert.equal(jpgRes.code, 0, jpgRes.stderr);
+    assert.equal((await sharp(jpgOut).metadata()).format, 'jpeg');
+
+    const jfifOut = path.join(dir, 'out.jfif');
+    const jfifRes = await runCli(['img', 'convert', src, '--to', 'jfif', '-o', jfifOut, '--json']);
+    assert.equal(jfifRes.code, 0, jfifRes.stderr);
+    assert.equal((await sharp(jfifOut).metadata()).format, 'jpeg');
+
+    const icoOut = path.join(dir, 'out.ico');
+    const icoRes = await runCli(['img', 'convert', src, '--to', 'ico', '--sizes', '16,32', '-o', icoOut, '--json']);
+    assert.equal(icoRes.code, 0, icoRes.stderr);
+    const icoBuf = await fs.readFile(icoOut);
+    assert.equal(icoBuf.readUInt16LE(2), 1);
+    assert.equal(icoBuf.readUInt16LE(4), 2);
+
+    const batchDir = path.join(dir, 'batch');
+    const batchOut = path.join(dir, 'batch-out');
+    await fs.mkdir(batchDir, { recursive: true });
+    await createSamplePng(path.join(batchDir, 'a.png'), [10, 20, 30], 32, 32);
+    await createSamplePng(path.join(batchDir, 'b.png'), [40, 50, 60], 32, 32);
+
+    const batchRes = await runCli(['img', 'convert', batchDir, '--to', 'webp', '-o', batchOut, '--json']);
+    assert.equal(batchRes.code, 0, batchRes.stderr);
+    const batchData = JSON.parse(batchRes.stdout).data;
+    assert.equal(batchData.count, 2);
+    assert.equal((await sharp(path.join(batchOut, 'a.webp')).metadata()).format, 'webp');
+  });
 });
