@@ -344,6 +344,41 @@ export function createDefaultRegistry(): ToolRegistry {
     load: async () => (await import('../commands/img/stitch.js')).handler,
   });
 
+  registry.register({
+    id: 'img.convert',
+    domain: 'img',
+    action: 'convert',
+    summary: 'Convert images between jpg, jpeg, jfif, png, webp, avif, ico, tiff, and gif',
+    description: 'Supports single file or directory batch conversion with alpha-flattening (--bg) and multi-size .ico packing.',
+    examples: [
+      'pixy img convert logo.png --to jpg --bg "#ffffff"',
+      'pixy img convert icon.png --to ico --sizes 16,32,48,256',
+      'pixy img convert ./assets --to webp -q 85',
+    ],
+    args: [{ name: 'inputPath', description: 'Image file or directory path', required: true, type: 'path' }],
+    options: [
+      { flags: '--to <format>', key: 'to', description: 'Target format: jpg, jpeg, jfif, png, webp, avif, ico, tiff, gif', type: 'string', required: true, choices: ['jpg', 'jpeg', 'jfif', 'png', 'webp', 'avif', 'ico', 'tiff', 'gif'] },
+      { flags: '-q, --quality <number>', key: 'quality', description: 'Output quality (1-100)', type: 'number', defaultValue: 90 },
+      { flags: '--bg <color>', key: 'bg', description: 'Background color when flattening alpha to jpg/jpeg/jfif', type: 'string', defaultValue: '#ffffff' },
+      { flags: '--sizes <list>', key: 'sizes', description: 'Comma-separated icon sizes for --to ico (default: 16,32,48,256)', type: 'string', defaultValue: '16,32,48,256' },
+      { flags: '-o, --output <path>', key: 'output', description: 'Output file or directory path', type: 'string' },
+    ],
+    inputSchema: {
+      type: 'object',
+      required: ['inputPath', 'to'],
+      properties: {
+        inputPath: { type: 'string' },
+        to: { type: 'string', enum: ['jpg', 'jpeg', 'jfif', 'png', 'webp', 'avif', 'ico', 'tiff', 'gif'] },
+        quality: { type: 'number', minimum: 1, maximum: 100, default: 90 },
+        bg: { type: 'string', default: '#ffffff' },
+        sizes: { type: 'string', default: '16,32,48,256' },
+        output: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+    load: async () => (await import('../commands/img/convert.js')).handler,
+  });
+
   // --- SVG Domain ---
   registry.register({
     id: 'svg.render',
@@ -870,6 +905,37 @@ export function createDefaultRegistry(): ToolRegistry {
       additionalProperties: false,
     },
     load: async () => (await import('../commands/doc/md-convert.js')).handler,
+  });
+
+  registry.register({
+    id: 'doc.convert',
+    domain: 'doc',
+    action: 'convert',
+    summary: 'Convert Markdown, HTML, DOCX, or PDF documents to DOCX or PDF offline',
+    description: 'Generates clean DOCX (OOXML) or A4 PDF documents from Markdown, HTML, DOCX, or PDF without Chromium or Pandoc.',
+    examples: [
+      'pixy doc convert notes.md --to docx -o notes.docx',
+      'pixy doc convert notes.md --to pdf -o notes.pdf',
+      'pixy doc convert spec.docx --to pdf',
+    ],
+    args: [{ name: 'inputPath', description: 'Input file path (.md, .html, .docx, .pdf)', required: true, type: 'path' }],
+    options: [
+      { flags: '--to <format>', key: 'to', description: 'Target format: docx or pdf', type: 'string', required: true, choices: ['docx', 'pdf'] },
+      { flags: '--title <text>', key: 'title', description: 'Optional document title', type: 'string' },
+      { flags: '-o, --output <path>', key: 'output', description: 'Output file path', type: 'string' },
+    ],
+    inputSchema: {
+      type: 'object',
+      required: ['inputPath', 'to'],
+      properties: {
+        inputPath: { type: 'string' },
+        to: { type: 'string', enum: ['docx', 'pdf'] },
+        title: { type: 'string' },
+        output: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+    load: async () => (await import('../commands/doc/convert.js')).handler,
   });
 
   registry.register({

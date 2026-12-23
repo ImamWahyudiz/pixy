@@ -354,4 +354,63 @@ describe('doc domain commands', () => {
     assert.equal(JSON.parse(jsonExt.stdout).data.sheetNames[0], 'PRISMA');
     assert.equal(JSON.parse(jsonExt.stdout).data.sheets[0].objects[1].count, 18);
   });
+
+  it('doc convert converts Markdown, HTML, DOCX, and PDF to DOCX and PDF offline', async () => {
+    const dir = await makeTempDir();
+    const mdPath = path.join(dir, 'report.md');
+    const htmlPath = path.join(dir, 'page.html');
+    const outDocx = path.join(dir, 'report.docx');
+    const outPdf = path.join(dir, 'report.pdf');
+    const htmlPdf = path.join(dir, 'page.pdf');
+    const docxToPdf = path.join(dir, 'from-docx.pdf');
+    const pdfToDocx = path.join(dir, 'from-pdf.docx');
+
+    await fs.writeFile(
+      mdPath,
+      [
+        '# SLR Screening Report',
+        '',
+        'Summary with **bold**, *italic*, `inline`, and [link](https://example.com).',
+        '',
+        '- Item one',
+        '- Item two',
+        '',
+        '| Study | Decision |',
+        '| --- | --- |',
+        '| Smith 2024 | Include |',
+        '',
+        '> Note with Unicode — dash and “quotes”.',
+      ].join('\n'),
+      'utf8'
+    );
+    await fs.writeFile(htmlPath, '<html><head><title>Web Doc</title></head><body><main><p>Hello HTML</p></main></body></html>', 'utf8');
+
+    const mdToDocxRes = await runCli(['doc', 'convert', mdPath, '--to', 'docx', '-o', outDocx, '--json']);
+    assert.equal(mdToDocxRes.code, 0, mdToDocxRes.stderr);
+    const extractDocxRes = await runCli(['doc', 'office-extract', outDocx, '--json']);
+    assert.equal(extractDocxRes.code, 0);
+    const extractedMd = JSON.parse(extractDocxRes.stdout).data.markdown as string;
+    assert.match(extractedMd, /# SLR Screening Report/);
+    assert.match(extractedMd, /\| \*\*Study\*\* \| \*\*Decision\*\* \|/);
+    assert.match(extractedMd, /\[link\]\(https:\/\/example\.com\)/);
+
+    const mdToPdfRes = await runCli(['doc', 'convert', mdPath, '--to', 'pdf', '-o', outPdf, '--json']);
+    assert.equal(mdToPdfRes.code, 0, mdToPdfRes.stderr);
+    const pdfInfoRes = await runCli(['doc', 'pdf-info', outPdf, '--json']);
+    assert.equal(pdfInfoRes.code, 0);
+    assert.ok(JSON.parse(pdfInfoRes.stdout).data.numPages >= 1);
+    const pdfExtRes = await runCli(['doc', 'pdf-extract', outPdf, '--json']);
+    assert.match(JSON.parse(pdfExtRes.stdout).data.pages[0].text, /SLR Screening Report/);
+
+    const htmlToPdfRes = await runCli(['doc', 'convert', htmlPath, '--to', 'pdf', '-o', htmlPdf, '--json']);
+    assert.equal(htmlToPdfRes.code, 0, htmlToPdfRes.stderr);
+
+    const d2pRes = await runCli(['doc', 'convert', outDocx, '--to', 'pdf', '-o', docxToPdf, '--json']);
+    assert.equal(d2pRes.code, 0, d2pRes.stderr);
+
+    const p2dRes = await runCli(['doc', 'convert', outPdf, '--to', 'docx', '-o', pdfToDocx, '--json']);
+    assert.equal(p2dRes.code, 0, p2dRes.stderr);
+    const p2dExtract = await runCli(['doc', 'office-extract', pdfToDocx, '--json']);
+    assert.equal(p2dExtract.code, 0);
+  });
 });
