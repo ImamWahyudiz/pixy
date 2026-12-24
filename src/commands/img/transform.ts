@@ -45,7 +45,8 @@ export const handler: ToolHandler = async (args, ctx) => {
     });
   }
 
-  let pipeline = sharp(inputPath);
+  // Orient first so crop, zoom, and resize use the coordinates the user sees.
+  let pipeline = sharp(inputPath).autoOrient();
   if (args.keepMetadata) {
     pipeline = pipeline.keepMetadata();
   }

@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { zipSync } from 'fflate';
+import { strFromU8, unzipSync, zipSync } from 'fflate';
 
 const execFileAsync = promisify(execFile);
 const CLI_ENTRY = path.resolve('dist/index.js');
@@ -483,5 +483,32 @@ describe('doc domain commands', () => {
     assert.equal(p2dRes.code, 0, p2dRes.stderr);
     const p2dExtract = await runCli(['doc', 'office-extract', pdfToDocx, '--json']);
     assert.equal(p2dExtract.code, 0);
+  });
+
+  it('generated XLSX and DOCX declare the content types Office requires', async () => {
+    const dir = await makeTempDir();
+    const csv = path.join(dir, 'a.csv');
+    const md = path.join(dir, 'a.md');
+    await fs.writeFile(csv, 'name,n\nx,1\n', 'utf8');
+    await fs.writeFile(md, '# T\n', 'utf8');
+    const xlsx = path.join(dir, 'a.xlsx');
+    const docx = path.join(dir, 'a.docx');
+    const xlsxRes = await runCli(['doc', 'xlsx-create', csv, '-o', xlsx, '--json']);
+    assert.equal(xlsxRes.code, 0, xlsxRes.stdout);
+    const docxRes = await runCli(['doc', 'convert', md, '--to', 'docx', '-o', docx, '--json']);
+    assert.equal(docxRes.code, 0, docxRes.stdout);
+
+    // Checked against the OPC spec, not with Pixy's own (lenient) reader: Excel refuses the file otherwise.
+    for (const file of [xlsx, docx]) {
+      const parts = unzipSync(await fs.readFile(file));
+      const types = strFromU8(parts['[Content_Types].xml']);
+      assert.match(
+        types,
+        /<Default Extension="rels" ContentType="application\/vnd\.openxmlformats-package\.relationships\+xml"\/>/
+      );
+      const overrides = Array.from(types.matchAll(/<Override PartName="\/([^"]+)"/g), (m) => m[1]);
+      assert.ok(overrides.length > 0);
+      for (const part of overrides) assert.ok(parts[part], `${part} is declared but missing in ${file}`);
+    }
   });
 });

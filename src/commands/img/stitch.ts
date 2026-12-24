@@ -70,7 +70,7 @@ export const handler: ToolHandler = async (args, ctx) => {
   const tiles: { buffer: Buffer; width: number; height: number; label: string }[] = [];
   for (let i = 0; i < inputs.length; i++) {
     const filePath = inputs[i];
-    let img = sharp(filePath);
+    let img = sharp(filePath).autoOrient();
     if (tileWidth !== undefined || tileHeight !== undefined) {
       img = img.resize({
         width: tileWidth,

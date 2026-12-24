@@ -158,7 +158,7 @@ export function createDefaultRegistry(): ToolRegistry {
       { flags: '-w, --width <number>', key: 'width', description: 'Target width in pixels', type: 'number' },
       { flags: '--height <number>', key: 'height', description: 'Target height in pixels', type: 'number' },
       { flags: '--fit <mode>', key: 'fit', description: 'Resize fit: cover, contain, fill, inside, outside', type: 'string', defaultValue: 'inside', choices: ['cover', 'contain', 'fill', 'inside', 'outside'] },
-      { flags: '--crop <x,y,w,h>', key: 'crop', description: 'Extract region x,y,width,height', type: 'string' },
+      { flags: '--crop <x,y,w,h>', key: 'crop', description: 'Extract region x,y,width,height of the upright image', type: 'string' },
       { flags: '--zoom <x,y,w,h>', key: 'zoom', description: 'Crop region and upscale with Lanczos3 + mild sharpen', type: 'string' },
       { flags: '-s, --scale <number>', key: 'scale', description: 'Zoom upscale factor (1-4)', type: 'number', defaultValue: 2 },
       { flags: '--trim', key: 'trim', description: 'Trim uniform border pixels', type: 'boolean', defaultValue: false },

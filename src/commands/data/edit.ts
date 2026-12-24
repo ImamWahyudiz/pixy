@@ -6,6 +6,7 @@ import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath, readInputText, writeOutputText } from '../../core/io.js';
 import { resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
+import { isRawNumber, parseJsonLossless, rawNumber } from '../../lib/lossless-json.js';
 import { detectDataFormat } from './convert.js';
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -52,25 +53,29 @@ function resolveYamlSegments(doc: YAML.Document, rawSegments: string[]): (string
 function getAtPath(obj: unknown, segments: string[]): unknown {
   let cur: unknown = obj;
   for (const seg of segments) {
-    if (cur === null || cur === undefined || typeof cur !== 'object') return undefined;
+    if (!isContainer(cur)) return undefined;
     if (Array.isArray(cur)) {
       if (!/^\d+$/.test(seg)) return undefined;
       cur = cur[Number(seg)];
     } else {
-      cur = (cur as Record<string, unknown>)[seg];
+      cur = cur[seg];
     }
   }
   return cur;
 }
 
+function isContainer(val: unknown): val is Record<string, unknown> | unknown[] {
+  return typeof val === 'object' && val !== null && !isRawNumber(val);
+}
+
 function setAtPath(obj: unknown, segments: string[], value: unknown): void {
-  if (typeof obj !== 'object' || obj === null) {
+  if (!isContainer(obj)) {
     throw new PixyError('Root document must be an object or array.', {
       code: 'INVALID_DOCUMENT',
       exitCode: ExitCode.INPUT_ERROR,
     });
   }
-  let cur: Record<string, unknown> | unknown[] = obj as Record<string, unknown> | unknown[];
+  let cur = obj;
   for (let i = 0; i < segments.length - 1; i++) {
     const seg = segments[i];
     if (Array.isArray(cur)) {
@@ -81,12 +86,12 @@ function setAtPath(obj: unknown, segments: string[], value: unknown): void {
         });
       }
       const idx = Number(seg);
-      if (cur[idx] === undefined || typeof cur[idx] !== 'object' || cur[idx] === null) {
+      if (!isContainer(cur[idx])) {
         cur[idx] = {};
       }
       cur = cur[idx] as Record<string, unknown> | unknown[];
     } else {
-      if (cur[seg] === undefined || typeof cur[seg] !== 'object' || cur[seg] === null) {
+      if (!isContainer(cur[seg])) {
         cur[seg] = {};
       }
       cur = cur[seg] as Record<string, unknown> | unknown[];
@@ -107,8 +112,8 @@ function setAtPath(obj: unknown, segments: string[], value: unknown): void {
 }
 
 function deleteAtPath(obj: unknown, segments: string[]): boolean {
-  if (typeof obj !== 'object' || obj === null) return false;
-  let cur: Record<string, unknown> | unknown[] = obj as Record<string, unknown> | unknown[];
+  if (!isContainer(obj)) return false;
+  let cur = obj;
   for (let i = 0; i < segments.length - 1; i++) {
     const seg = segments[i];
     const next = Array.isArray(cur)
@@ -116,8 +121,8 @@ function deleteAtPath(obj: unknown, segments: string[]): boolean {
         ? cur[Number(seg)]
         : undefined
       : cur[seg];
-    if (next === undefined || typeof next !== 'object' || next === null) return false;
-    cur = next as Record<string, unknown> | unknown[];
+    if (!isContainer(next)) return false;
+    cur = next;
   }
   const last = segments[segments.length - 1];
   if (Array.isArray(cur)) {
@@ -146,10 +151,11 @@ function parseValueArg(rawVal: string, forceString: boolean): unknown {
   if (t === 'true') return true;
   if (t === 'false') return false;
   if (t === 'null') return null;
-  if (/^-?\d+(?:\.\d+)?$/.test(t)) return Number(t);
+  // Same grammar as a JSON number: 00123 is a zip code or an ID, not the number 123.
+  if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(t)) return rawNumber(t);
   if ((t.startsWith('{') && t.endsWith('}')) || (t.startsWith('[') && t.endsWith(']')) || (t.startsWith('"') && t.endsWith('"'))) {
     try {
-      return JSON.parse(t);
+      return parseJsonLossless(t);
     } catch {
       return rawVal;
     }
@@ -187,8 +193,76 @@ async function writeEdited(
   return null;
 }
 
+// By default the yaml package re-renders every number in the document from its float value.
+// Writing the source text back keeps large IDs, 1.10, and 0x1F intact.
+function keepNumberSource(tags: YAML.Tags): YAML.Tags {
+  return tags.map((tag) =>
+    typeof tag === 'object' && !tag.collection && /:(?:int|float)$/.test(tag.tag)
+      ? {
+          ...tag,
+          stringify: (item, ...rest) => item.source ?? tag.stringify?.(item, ...rest) ?? String(item.value),
+        }
+      : tag
+  );
+}
+
+function createYamlNode(doc: YAML.Document, value: unknown): YAML.Node {
+  const toNode = (_key: unknown, val: unknown): unknown => {
+    if (!isRawNumber(val)) return val;
+    const node = new YAML.Scalar(Number(val.rawJSON));
+    node.source = val.rawJSON;
+    return node;
+  };
+  return doc.createNode(toNode('', value), toNode);
+}
+
+function setYamlValue(doc: YAML.Document, segments: (string | number)[], value: unknown): void {
+  const existing = doc.getIn(segments, true);
+  const node = createYamlNode(doc, value);
+  if (YAML.isScalar(existing) && YAML.isScalar(node)) {
+    // Reuse the node so its comments and quoting style stay; drop the old number's formatting.
+    existing.value = node.value;
+    existing.source = node.source;
+    existing.format = undefined;
+    existing.minFractionDigits = undefined;
+    return;
+  }
+  doc.setIn(segments, node);
+  if (YAML.isNode(existing)) {
+    node.commentBefore ??= existing.commentBefore;
+    node.comment ??= existing.comment;
+  }
+}
+
+function toTomlValue(value: unknown): unknown {
+  if (isRawNumber(value)) {
+    if (!/^-?\d+$/.test(value.rawJSON)) return Number(value.rawJSON);
+    const int = BigInt(value.rawJSON);
+    if (BigInt.asIntN(64, int) !== int) {
+      throw new PixyError(`TOML integers are limited to 64 bits: ${value.rawJSON}`, {
+        code: 'INVALID_OPTION',
+        exitCode: ExitCode.INPUT_ERROR,
+        hint: 'Pass --string to store the value as text.',
+      });
+    }
+    return int;
+  }
+  if (Array.isArray(value)) return value.map(toTomlValue);
+  if (isContainer(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toTomlValue(v)]));
+  return value;
+}
+
+function fromTomlValue(value: unknown): unknown {
+  if (typeof value === 'bigint') return rawNumber(String(value));
+  if (Array.isArray(value)) return value.map(fromTomlValue);
+  if (isContainer(value) && !(value instanceof Date)) {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fromTomlValue(v)]));
+  }
+  return value;
+}
+
 function parseYamlForEdit(rawText: string): YAML.Document {
-  const doc = YAML.parseDocument(rawText);
+  const doc = YAML.parseDocument(rawText, { customTags: keepNumberSource });
   if (doc.errors.length > 0) {
     throw new PixyError(`Failed to parse YAML: ${doc.errors[0].message}`, {
       code: 'PARSE_ERROR',
@@ -201,7 +275,7 @@ function parseYamlForEdit(rawText: string): YAML.Document {
 
 function parseJsonForEdit(rawText: string): unknown {
   try {
-    return JSON.parse(rawText);
+    return parseJsonLossless(rawText);
   } catch (err) {
     throw new PixyError(`Failed to parse JSON: ${err instanceof Error ? err.message : String(err)}`, {
       code: 'PARSE_ERROR',
@@ -213,7 +287,7 @@ function parseJsonForEdit(rawText: string): unknown {
 
 function parseTomlForEdit(rawText: string): Record<string, unknown> {
   try {
-    return parseToml(rawText) as Record<string, unknown>;
+    return parseToml(rawText, { integersAsBigInt: 'asNeeded' }) as Record<string, unknown>;
   } catch (err) {
     throw new PixyError(`Failed to parse TOML: ${err instanceof Error ? err.message : String(err)}`, {
       code: 'PARSE_ERROR',
@@ -246,7 +320,7 @@ export const getHandler: ToolHandler = async (args) => {
       ? (node as { toJSON: () => unknown }).toJSON()
       : node;
   } else if (format === 'toml') {
-    value = getAtPath(parseTomlForEdit(rawText), segments);
+    value = fromTomlValue(getAtPath(parseTomlForEdit(rawText), segments));
   } else if (format === 'json') {
     value = getAtPath(parseJsonForEdit(rawText), segments);
   } else {
@@ -288,17 +362,7 @@ export const setHandler: ToolHandler = async (args, ctx) => {
   if (format === 'yaml') {
     const doc = parseYamlForEdit(rawText);
     const yamlSegs = resolveYamlSegments(doc, segments);
-    const existing = doc.getIn(yamlSegs, true) as { commentBefore?: string | null; comment?: string | null } | undefined;
-    const savedBefore = existing?.commentBefore ?? null;
-    const savedInline = existing?.comment ?? null;
-    doc.setIn(yamlSegs, newVal);
-    if (savedBefore || savedInline) {
-      const updatedNode = doc.getIn(yamlSegs, true) as { commentBefore?: string | null; comment?: string | null } | undefined;
-      if (updatedNode && typeof updatedNode === 'object') {
-        if (savedBefore && !updatedNode.commentBefore) updatedNode.commentBefore = savedBefore;
-        if (savedInline && !updatedNode.comment) updatedNode.comment = savedInline;
-      }
-    }
+    setYamlValue(doc, yamlSegs, newVal);
     updatedText = doc.toString();
   } else if (format === 'toml') {
     if (newVal === null) {
@@ -311,7 +375,7 @@ export const setHandler: ToolHandler = async (args, ctx) => {
       );
     }
     const obj = parseTomlForEdit(rawText);
-    setAtPath(obj, segments, newVal);
+    setAtPath(obj, segments, toTomlValue(newVal));
     updatedText = patchToml(rawText, obj);
   } else if (format === 'json') {
     const obj = parseJsonForEdit(rawText);

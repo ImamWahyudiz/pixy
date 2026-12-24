@@ -3,7 +3,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath } from '../../core/io.js';
-import { getAvailableOutputPath, getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
+import { createBatchNamer, getAvailableOutputPath, getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 
 export type CompressFormat = 'webp' | 'avif' | 'original';
@@ -52,13 +52,14 @@ async function compressSingleFile(
       })
       .toFile(outputFilePath);
   } else if (outputExt === '.png') {
-    await sharp(inputFilePath).png({ compressionLevel: 8, effort: 8 }).toFile(outputFilePath);
+    await sharp(inputFilePath).autoOrient().png({ compressionLevel: 8, effort: 8 }).toFile(outputFilePath);
   } else if (outputExt === '.jpg' || outputExt === '.jpeg') {
-    await sharp(inputFilePath).jpeg({ quality: options.quality, mozjpeg: true }).toFile(outputFilePath);
+    await sharp(inputFilePath).autoOrient().jpeg({ quality: options.quality, mozjpeg: true }).toFile(outputFilePath);
   } else if (outputExt === '.avif') {
-    await sharp(inputFilePath).avif({ quality: options.quality, effort: 4 }).toFile(outputFilePath);
+    await sharp(inputFilePath).autoOrient().avif({ quality: options.quality, effort: 4 }).toFile(outputFilePath);
   } else {
     await sharp(inputFilePath)
+      .autoOrient()
       .webp({ quality: options.quality, effort: 6 })
       .toFile(outputFilePath);
   }
@@ -142,9 +143,11 @@ export const handler: ToolHandler = async (args, ctx) => {
       : getDefaultOutputDir(inputPath, true, 'img', 'compress');
     await fs.mkdir(outputDir, { recursive: true });
 
-    const entries = await fs.readdir(inputPath, { withFileTypes: true });
+    const entries = (await fs.readdir(inputPath, { withFileTypes: true })).filter(
+      (e) => e.isFile() && isSupportedImage(e.name)
+    );
+    const nameOutput = createBatchNamer(entries.map((e) => path.join(inputPath, e.name)));
     for (const entry of entries) {
-      if (!entry.isFile() || !isSupportedImage(entry.name)) continue;
       const filePath = path.join(inputPath, entry.name);
       const ext = path.extname(entry.name).toLowerCase();
       const isGif = ext === '.gif';
@@ -161,7 +164,7 @@ export const handler: ToolHandler = async (args, ctx) => {
               domain: 'img',
               action: 'compress',
               defaultFilename: defaultName,
-              explicitOutput: path.join(outputDir, defaultName),
+              explicitOutput: nameOutput(outputDir, defaultName),
               noClobber: ctx.noClobber,
             })
           : await getAvailableOutputPath(outputDir, defaultName);

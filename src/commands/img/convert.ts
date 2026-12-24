@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath } from '../../core/io.js';
-import { getAvailableOutputPath, getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
+import { createBatchNamer, getAvailableOutputPath, getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 import { packIco } from '../../lib/ico.js';
 
@@ -59,6 +59,7 @@ async function convertSingleImage(
     const frames = await Promise.all(
       opts.sizes.map(async (size) => {
         const png = await sharp(inputFile)
+          .autoOrient()
           .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
           .png()
           .toBuffer();
@@ -76,7 +77,7 @@ async function convertSingleImage(
     };
   }
 
-  let pipeline = sharp(inputFile);
+  let pipeline = sharp(inputFile).autoOrient();
   if (opts.to === 'jpg' || opts.to === 'jpeg' || opts.to === 'jfif') {
     pipeline = pipeline.flatten({ background: opts.bg }).jpeg({ quality: opts.quality, mozjpeg: true });
   } else if (opts.to === 'png') {
@@ -193,12 +194,13 @@ export const handler: ToolHandler = async (args, ctx) => {
       : getDefaultOutputDir(inputPath, true, 'img', 'convert');
     await fs.mkdir(outDir, { recursive: true });
 
+    const nameOutput = createBatchNamer(files);
     const results: { input: string; output: string; format: ImageTargetFormat; bytes: number }[] = [];
     for (const file of files) {
       const targetName = `${path.parse(file).name}.${to}`;
       let outFile: string;
       if (explicitOut) {
-        outFile = path.join(outDir, targetName);
+        outFile = nameOutput(outDir, targetName);
         if (ctx.noClobber) {
           try {
             await fs.access(outFile);

@@ -41,6 +41,25 @@ export async function getAvailableOutputPath(outputDir: string, filename: string
   }
 }
 
+/**
+ * Hands out output paths for one batch run so that two inputs (a.png, a.jpg) never share an
+ * output, and no output lands on a source file. Files left in a separate -o folder by an earlier
+ * run are not counted, so a rerun produces the same names there.
+ */
+export function createBatchNamer(inputFiles: string[]): (outputDir: string, filename: string) => string {
+  // Lower-cased because Windows and macOS treat A.webp and a.webp as the same file.
+  const taken = new Set(inputFiles.map((f) => path.resolve(f).toLowerCase()));
+  return (outputDir, filename) => {
+    const { name, ext } = path.parse(filename);
+    let candidate = path.resolve(outputDir, filename);
+    for (let n = 1; taken.has(candidate.toLowerCase()); n++) {
+      candidate = path.resolve(outputDir, `${name} (${n})${ext}`);
+    }
+    taken.add(candidate.toLowerCase());
+    return candidate;
+  };
+}
+
 export interface ResolveFileOutputOptions {
   inputPath: string;
   domain: string;

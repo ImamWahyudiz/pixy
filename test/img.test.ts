@@ -233,4 +233,122 @@ describe('img domain commands', () => {
     assert.equal(batchData.count, 2);
     assert.equal((await sharp(path.join(batchOut, 'a.webp')).metadata()).format, 'webp');
   });
+
+  // Stored 60x40 with orientation 6, so viewers show it 40x60 with the blue strip on the right.
+  async function createRotatedPhoto(filePath: string): Promise<void> {
+    await sharp({ create: { width: 60, height: 40, channels: 3, background: '#ff0000' } })
+      .composite([
+        {
+          input: { create: { width: 60, height: 10, channels: 3, background: '#0000ff' } },
+          left: 0,
+          top: 0,
+        },
+      ])
+      .jpeg({ quality: 95 })
+      .withMetadata({ orientation: 6 })
+      .toFile(filePath);
+  }
+
+  async function assertUpright(filePath: string): Promise<void> {
+    const { data, info } = await sharp(filePath).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [40, 60], filePath);
+    const right = (30 * info.width + 36) * info.channels;
+    const left = (30 * info.width + 4) * info.channels;
+    assert.ok(data[right + 2] > 200 && data[right] < 60, `right side should be blue: ${filePath}`);
+    assert.ok(data[left] > 200 && data[left + 2] < 60, `left side should be red: ${filePath}`);
+    assert.ok([undefined, 1].includes((await sharp(filePath).metadata()).orientation), filePath);
+  }
+
+  it('image outputs keep phone photos upright (EXIF orientation)', async () => {
+    const dir = await makeTempDir();
+    const photo = path.join(dir, 'photo.jpg');
+    await createRotatedPhoto(photo);
+
+    const runs: [string, string[]][] = [
+      ['c.webp', ['img', 'compress', photo]],
+      ['c.avif', ['img', 'compress', photo, '-f', 'avif']],
+      ['c.jpg', ['img', 'compress', photo, '-f', 'original']],
+      ['v.png', ['img', 'convert', photo, '--to', 'png']],
+      ['t.jpg', ['img', 'transform', photo]],
+      ['k.jpg', ['img', 'transform', photo, '--keep-metadata']],
+    ];
+    await Promise.all(
+      runs.map(async ([name, args]) => {
+        const out = path.join(dir, name);
+        const res = await runCli([...args, '-o', out, '--json']);
+        assert.equal(res.code, 0, res.stdout + res.stderr);
+        await assertUpright(out);
+      })
+    );
+
+    // Crop coordinates refer to the image as displayed, which is also the size inspect reports.
+    const inspected = JSON.parse((await runCli(['img', 'inspect', photo, '--json'])).stdout).data;
+    assert.deepEqual([inspected.width, inspected.height, inspected.orientation], [40, 60, 6]);
+    const crop = path.join(dir, 'crop.png');
+    const cropRes = await runCli(['img', 'transform', photo, '--crop', '32,0,8,60', '-f', 'png', '-o', crop, '--json']);
+    assert.equal(cropRes.code, 0, cropRes.stdout);
+    const { data, info } = await sharp(crop).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [8, 60]);
+    assert.ok(data[2] > 200 && data[0] < 60);
+
+    const sheet = path.join(dir, 'sheet.png');
+    const stitchRes = await runCli(['img', 'stitch', photo, photo, '--cols', '2', '--gap', '0', '-o', sheet, '--json']);
+    assert.equal(stitchRes.code, 0, stitchRes.stdout);
+    const sheetMeta = await sharp(sheet).metadata();
+    assert.deepEqual([sheetMeta.width, sheetMeta.height], [80, 60]);
+
+    const diffRes = await runCli(['img', 'diff', photo, path.join(dir, 'v.png'), '-o', path.join(dir, 'd.png'), '--json']);
+    assert.equal(diffRes.code, 0, diffRes.stdout);
+    assert.equal(JSON.parse(diffRes.stdout).data.mismatchPixels, 0);
+  });
+
+  it('batch compress and convert never let one input replace another', async () => {
+    const dir = await makeTempDir();
+    const src = path.join(dir, 'src');
+    await fs.mkdir(src);
+    await createSamplePng(path.join(src, 'a.png'), [255, 0, 0]);
+    await sharp({ create: { width: 64, height: 64, channels: 3, background: '#0000ff' } })
+      .jpeg()
+      .toFile(path.join(src, 'A.jpg'));
+
+    for (const args of [
+      ['img', 'compress', src],
+      ['img', 'convert', src, '--to', 'webp'],
+    ]) {
+      const out = path.join(dir, args[1]);
+      const res = await runCli([...args, '-o', out, '--json']);
+      assert.equal(res.code, 0, res.stdout);
+      const files = JSON.parse(res.stdout).data.files as { input: string; output: string }[];
+      assert.equal(files.length, 2);
+      assert.equal((await fs.readdir(out)).length, 2, 'every reported file must exist on disk');
+      for (const f of files) {
+        const { dominant } = await sharp(f.output).stats();
+        assert.equal(dominant.r > dominant.b, f.input.endsWith('.png'), `${f.input} -> ${f.output}`);
+      }
+
+      // Same names again on a rerun, so -o stays predictable instead of piling up copies.
+      const again = await runCli([...args, '-o', out, '--json']);
+      assert.equal(again.code, 0, again.stdout);
+      assert.equal((await fs.readdir(out)).length, 2);
+    }
+  });
+
+  it('batch output into the source folder leaves the originals untouched', async () => {
+    const dir = await makeTempDir();
+    await createSamplePng(path.join(dir, 'a.png'), [255, 0, 0]);
+    const original = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#0000ff' } })
+      .webp()
+      .toBuffer();
+    await fs.writeFile(path.join(dir, 'a.webp'), original);
+
+    for (const args of [
+      ['img', 'convert', dir, '--to', 'webp'],
+      ['img', 'compress', dir],
+    ]) {
+      const res = await runCli([...args, '-o', dir, '--json']);
+      assert.equal(res.code, 0, res.stdout);
+      assert.deepEqual(JSON.parse(res.stdout).data.failed ?? [], []);
+      assert.ok(original.equals(await fs.readFile(path.join(dir, 'a.webp'))), args.join(' '));
+    }
+  });
 });
