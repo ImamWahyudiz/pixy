@@ -1,6 +1,6 @@
 import { type Schema, Validator } from '@cfworker/json-schema';
+import { queryJson } from '@pixy-lib/json-query';
 import { parseJsonText } from '@pixy-lib/lossless-json';
-import { find as jsonPathFind } from 'padvinder';
 import { useMemo, useState } from 'react';
 import { CopyButton } from '../components/CopyButton';
 import { SplitPane } from '../components/SplitPane';
@@ -20,7 +20,7 @@ export default function JsonQueryTool() {
   const pathResult = useMemo(() => {
     if (tab !== 'path') return { out: '', error: '' };
     try {
-      const matches = jsonPathFind(expr, parseJsonText(jsonIn, 'exact-integers').value);
+      const matches = queryJson(expr, parseJsonText(jsonIn, 'exact-integers').value);
       return { out: JSON.stringify(matches, null, 2), error: '' };
     } catch (e) {
       return { out: '', error: e instanceof Error ? e.message : String(e) };

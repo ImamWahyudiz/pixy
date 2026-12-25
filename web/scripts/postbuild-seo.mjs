@@ -23,7 +23,7 @@ const toolsSrc = fs.readFileSync(toolsFile, 'utf8');
 const toolsSection = toolsSrc.split('export const CLI_ONLY_TOOLS')[0];
 const toolMatches = [];
 const entryRe =
-  /id:\s*'([^']+)'[\s\S]*?name:\s*\{\s*en:\s*'([^']+)'[\s\S]*?description:\s*\{\s*en:\s*\n?\s*'([^']+)'/g;
+  /^ {4}id: '([a-z0-9-]+)'[\s\S]*?name:\s*\{\s*en:\s*'([^']+)'[\s\S]*?description:\s*\{\s*en:\s*\n?\s*'([^']+)'/gm;
 let m;
 while ((m = entryRe.exec(toolsSection)) !== null) {
   toolMatches.push({
@@ -35,8 +35,9 @@ while ((m = entryRe.exec(toolsSection)) !== null) {
   });
 }
 
-if (toolMatches.length === 0) {
-  throw new Error('postbuild-seo: failed to extract tools from src/registry/tools.ts');
+const toolCount = toolsSection.split('component: lazy(').length - 1;
+if (toolMatches.length === 0 || toolMatches.length !== toolCount) {
+  throw new Error(`postbuild-seo: found ${toolMatches.length} of ${toolCount} tools in src/registry/tools.ts`);
 }
 
 const baseHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');

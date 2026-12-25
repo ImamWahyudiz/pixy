@@ -3,6 +3,17 @@ import { detectCsvDelimiter, parseCsv } from './csv.js';
 
 export type DataFormat = 'json' | 'yaml' | 'toml' | 'csv' | 'xml';
 
+/** `[1]` on a line of its own is a JSON array, but also looks like a TOML table header. */
+function isJsonArray(text: string): boolean {
+  if (!text.startsWith('[')) return false;
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Light module on purpose: no YAML/TOML/XML parser imports.
  * Query and the other data commands only need format detection, and pulling the
@@ -27,6 +38,8 @@ export function detectDataFormat(filePath: string, raw: string, explicit?: strin
   if (ext === '.xml') return 'xml';
 
   const trimmed = raw.trimStart();
+  if (trimmed.startsWith('<')) return 'xml';
+  if (/^(?:\{|\/\/|\/\*)/.test(trimmed)) return 'json';
   const lines = trimmed
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -37,12 +50,11 @@ export function detectDataFormat(filePath: string, raw: string, explicit?: strin
     const hasTomlAssign = lines.some((l) => /^[A-Za-z0-9_.-]+\s*=\s*.+$/.test(l));
     const hasYamlColon = lines.some((l) => /^[A-Za-z0-9_.-]+\s*:\s/.test(l) || /^[A-Za-z0-9_.-]+:$/.test(l));
     if (hasTomlHeader || (hasTomlAssign && !hasYamlColon)) {
-      return 'toml';
+      return isJsonArray(trimmed) ? 'json' : 'toml';
     }
   }
 
-  if (/^(?:[{[]|\/\/|\/\*)/.test(trimmed)) return 'json';
-  if (trimmed.startsWith('<')) return 'xml';
+  if (trimmed.startsWith('[')) return 'json';
 
   if (lines.length >= 2) {
     const hasYamlColon = lines.some((l) => /^[A-Za-z0-9_.-]+\s*:\s/.test(l) || /^[A-Za-z0-9_.-]+:$/.test(l));

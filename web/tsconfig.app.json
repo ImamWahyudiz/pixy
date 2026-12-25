@@ -19,7 +19,10 @@
     "paths": {
       "@pixy-lib/*": ["../src/lib/*"],
       "@pixy-core/*": ["../src/core/*"],
-      "saxes": ["./node_modules/saxes"]
+      "padvinder": ["./node_modules/padvinder"],
+      "saxes": ["./node_modules/saxes"],
+      "smol-toml": ["./node_modules/smol-toml"],
+      "yaml": ["./node_modules/yaml"]
     }
   },
   "include": ["src"]

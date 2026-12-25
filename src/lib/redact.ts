@@ -51,6 +51,9 @@ const TOKEN_RULES: { rule: string; regex: RegExp }[] = [
   { rule: 'jwt', regex: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g },
 ];
 
+const OLD = '\0old\0';
+const OLD_VALUE_RE = new RegExp(`^(?:(?:basic|bearer|token|apikey)\\s+)?${OLD}$`, 'i');
+
 function shannonEntropy(str: string): number {
   const counts = new Map<string, number>();
   for (const ch of str) counts.set(ch, (counts.get(ch) ?? 0) + 1);
@@ -69,8 +72,12 @@ export function redactSecrets(
   const { replacement = '[REDACTED]', entropy = true, bareTokens = false } = options;
   const findings: SecretFinding[] = [];
   // Every masked value is MASK until the end, so that no later rule can match part of the replacement
-  // text. Text that was already redacted gets the same treatment.
-  let text = replacement ? input.replaceAll(replacement, MASK) : input;
+  // text. Text that was already redacted becomes OLD, but only where it stands alone: with "X" as the
+  // replacement, the X inside a key must not make that key look redacted.
+  const old = replacement.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let text = /[^\s=:"'<>{}()[\],;&@/]/.test(replacement)
+    ? input.replace(new RegExp(`(?<![\\w.+/~*-])${old}(?![\\w.+/~*-])`, 'g'), OLD)
+    : input;
 
   // `replacer` returns null to leave a match alone.
   const replaceAll = (rule: string, regex: RegExp, replacer: (match: RegExpMatchArray) => string | null) => {
@@ -90,7 +97,7 @@ export function redactSecrets(
     if (copied > 0) text = out + source.slice(copied);
   };
 
-  const isMasked = (value: string) => value.includes('\0');
+  const isMasked = (value: string) => value.includes(MASK) || value.includes('\0pem') || OLD_VALUE_RE.test(value);
   const isHarmless = (value: string) =>
     !value.trim() ||
     isMasked(value) ||
@@ -196,7 +203,8 @@ export function redactSecrets(
 
   text = text
     .replace(/\0pem(\d+)\0(\n*)/g, (_, n: string, newlines: string) => MASK + newlines.slice(Number(n)))
-    .replaceAll(MASK, () => replacement);
+    .replaceAll(MASK, () => replacement)
+    .replaceAll(OLD, () => replacement);
   findings.sort((a, b) => a.line - b.line);
   return { redactedText: text, findings };
 }

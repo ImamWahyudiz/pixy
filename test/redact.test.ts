@@ -93,3 +93,26 @@ describe('redactSecrets', () => {
     assert.ok(Date.now() - start < 10_000);
   });
 });
+
+describe('redact with a custom replacement', () => {
+  it('does not mistake a character of the key for text that is already redacted', () => {
+    const token = 'ghp_1234567890abXdef1234567890abcdef1234';
+    for (const replacement of ['X', '-', '*', '***', 'a', '=', ' ', '[X]', '$&']) {
+      const input = `API_KEY=9fXk2-LmQ8sVt4Rz\n{"password": "aa X -bb"}\ntoken ${token}\n`;
+      const { redactedText } = redactSecrets(input, { replacement });
+      for (const secret of ['LmQ8sVt4Rz', '-bb', 'def1234567890']) {
+        assert.ok(!redactedText.includes(secret), `${replacement}: ${redactedText}`);
+      }
+    }
+  });
+
+  it('leaves text that is already redacted alone', () => {
+    for (const replacement of ['X', '[REDACTED]', '***']) {
+      const input = `API_KEY=9fXk2LmQ8sVt4Rz\nAuthorization: Bearer abcDEF123456ghiJKL789\n"password": "hunter22"\n`;
+      const once = redactSecrets(input, { replacement }).redactedText;
+      const twice = redactSecrets(once, { replacement });
+      assert.equal(twice.redactedText, once);
+      assert.equal(twice.findings.length, 0);
+    }
+  });
+});

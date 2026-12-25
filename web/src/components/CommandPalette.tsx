@@ -24,6 +24,9 @@ export function CommandPalette({
       setQuery('');
       setActiveIndex(0);
       dialogRef.current?.showModal();
+    } else {
+      // Closing, unlike removing the element, gives the keyboard focus back to where it was
+      dialogRef.current?.close();
     }
   }, [open]);
 
@@ -44,8 +47,6 @@ export function CommandPalette({
     activeRef.current?.scrollIntoView({ block: 'nearest' });
   }, [activeIndex, results]);
 
-  if (!open) return null;
-
   return (
     <dialog
       ref={dialogRef}
@@ -60,7 +61,6 @@ export function CommandPalette({
         <div className="flex items-center gap-2.5 px-3.5 h-12 border-b border-[var(--border)]">
           <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
           <input
-            autoFocus
             role="combobox"
             aria-expanded
             aria-controls="palette-results"

@@ -35,11 +35,6 @@ jobs:
       - name: Run test suite
         run: npm test
 
-      - name: Build web app
-        if: matrix.os == 'ubuntu-latest'
-        working-directory: web
-        run: npm ci && npm run build
-
       # The benchmark is the only check that runs every command end to end,
       # including the clean-room profile that models an agent sandbox with no
       # installs. One round on Linux keeps that path covered.
@@ -54,3 +49,20 @@ jobs:
       - name: Verify npm tarball contents
         if: matrix.os == 'ubuntu-latest'
         run: npm pack --dry-run
+
+  # Runs without the root packages, like the deploy in pages.yml
+  web:
+    name: Build web app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build
+        working-directory: web
+        run: npm ci && npm run build
