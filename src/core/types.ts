@@ -26,6 +26,8 @@ export interface ToolContext {
   autoInstall: boolean;
   isTTY: boolean;
   registry: ToolRegistryLike;
+  /** Aborted when an MCP client cancels the call. */
+  signal?: AbortSignal;
   log: (msg: string) => void;
   warn: (msg: string) => void;
 }
@@ -53,6 +55,10 @@ export interface ToolDefinition {
   options?: ToolOptionDef[];
   inputSchema: Record<string, unknown>;
   pack?: string;
+  /** Never writes files or changes state. Tools without this flag count as writing. */
+  readOnly?: boolean;
+  /** Talks to the network or to other processes. */
+  openWorld?: boolean;
   load: () => Promise<ToolHandler>;
 }
 

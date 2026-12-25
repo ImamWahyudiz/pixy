@@ -34,6 +34,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     summary: tool.summary,
     description: tool.description,
     pack: tool.pack ?? null,
+    readOnly: Boolean(tool.readOnly),
     args: tool.args ?? [],
     options: tool.options ?? [],
     examples: tool.examples,

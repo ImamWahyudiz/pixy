@@ -236,7 +236,7 @@ export const handler: ToolHandler = async (args, ctx) => {
   }
 
   ffArgs.push(outPath);
-  await execFileAsync(ffmpeg, ffArgs);
+  await execFileAsync(ffmpeg, ffArgs, { signal: ctx.signal });
   const stat = await fs.stat(outPath);
 
   return {

@@ -216,6 +216,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     const results: { input: string; output: string; format: ImageTargetFormat; bytes: number }[] = [];
     const failed: { file: string; error: string }[] = [];
     for (const file of files) {
+      ctx.signal?.throwIfAborted();
       const targetName = `${path.parse(file).name}.${to}`;
       try {
         const outFile = explicitOut ? nameOutput(outDir, targetName) : await getAvailableOutputPath(outDir, targetName);

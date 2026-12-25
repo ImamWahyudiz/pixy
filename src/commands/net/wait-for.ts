@@ -43,7 +43,7 @@ async function checkHttp(
   }
 }
 
-export const handler: ToolHandler = async (args) => {
+export const handler: ToolHandler = async (args, ctx) => {
   const rawTarget = String(args.target ?? '').trim();
   if (!rawTarget) {
     throw new PixyError('Missing required argument: target', {
@@ -61,6 +61,7 @@ export const handler: ToolHandler = async (args) => {
   let attempts = 0;
 
   while (true) {
+    ctx.signal?.throwIfAborted();
     attempts++;
     const remainingMs = Math.max(0, timeoutMs - (Date.now() - start));
     let ready = false;

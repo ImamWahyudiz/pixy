@@ -45,6 +45,7 @@ export function createToolContext(
     noClobber?: boolean;
     autoInstall?: boolean;
     warnings?: string[];
+    signal?: AbortSignal;
   } = {}
 ): ToolContext {
   const json = isJsonMode(opts.json);
@@ -58,6 +59,7 @@ export function createToolContext(
     autoInstall: Boolean(opts.autoInstall) || process.env.PIXY_AUTO_INSTALL === '1',
     isTTY,
     registry,
+    signal: opts.signal,
     log(msg: string) {
       if (json) {
         process.stderr.write(`${msg}\n`);

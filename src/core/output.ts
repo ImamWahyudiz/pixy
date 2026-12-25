@@ -25,20 +25,34 @@ export function getDefaultOutputDir(
   return path.join(root, 'pixy-out', domain);
 }
 
+// Names given out but possibly not written yet, so that two outputs never get the same one.
+const handedOut = new Set<string>();
+
+/** Call when no tool is running: every name handed out is on disk by then, or will not be used. */
+export function forgetHandedOutPaths(): void {
+  handedOut.clear();
+}
+
 export async function getAvailableOutputPath(outputDir: string, filename: string): Promise<string> {
   const resolvedDir = path.resolve(outputDir);
   const parsed = path.parse(filename);
   let candidate = path.join(resolvedDir, filename);
   let number = 1;
 
-  while (true) {
+  const isFree = async (file: string) => {
+    if (handedOut.has(file.toLowerCase())) return false;
     try {
-      await fs.access(candidate);
-      candidate = path.join(resolvedDir, `${parsed.name} (${number++})${parsed.ext}`);
+      await fs.access(file);
+      return false;
     } catch {
-      return candidate;
+      return !handedOut.has(file.toLowerCase());
     }
+  };
+  while (!(await isFree(candidate))) {
+    candidate = path.join(resolvedDir, `${parsed.name} (${number++})${parsed.ext}`);
   }
+  handedOut.add(candidate.toLowerCase());
+  return candidate;
 }
 
 /**

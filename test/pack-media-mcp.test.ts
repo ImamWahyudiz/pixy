@@ -61,7 +61,9 @@ async function runMcpSession(
         .split('\n')
         .map((l) => l.trim())
         .filter(Boolean)
-        .map((l) => JSON.parse(l) as Record<string, unknown>);
+        .map((l) => JSON.parse(l) as Record<string, unknown>)
+        // Answers may arrive in any order
+        .sort((a, b) => Number(a.id) - Number(b.id));
       resolve(lines);
     });
 

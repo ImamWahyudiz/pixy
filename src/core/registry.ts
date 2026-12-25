@@ -1,5 +1,76 @@
 import type { ToolDefinition, ToolRegistryLike } from './types.js';
 
+const STOP_WORDS = new Set(['a', 'an', 'the', 'to', 'into', 'from', 'of', 'in', 'for', 'my', 'and', 'or', 'with', 'file', 'files', 'tool']);
+
+// Words people use for something the registry calls by another name
+const SYNONYMS = new Map<string, string[]>(Object.entries({
+  photo: ['image'],
+  picture: ['image'],
+  screenshot: ['image'],
+  jpg: ['jpeg', 'image'],
+  icon: ['favicon'],
+  shrink: ['compress', 'optimize'],
+  smaller: ['compress', 'optimize'],
+  minify: ['optimize', 'compact'],
+  scale: ['resize'],
+  combine: ['stitch', 'merge'],
+  join: ['stitch', 'merge'],
+  compare: ['diff'],
+  mask: ['redact'],
+  hide: ['redact'],
+  censor: ['redact'],
+  secret: ['redact'],
+  password: ['redact'],
+  zip: ['archive'],
+  unzip: ['archive'],
+  excel: ['xlsx'],
+  spreadsheet: ['xlsx'],
+  word: ['docx'],
+  powerpoint: ['pptx', 'office'],
+  markdown: ['md'],
+  flowchart: ['mermaid', 'diagram'],
+  schedule: ['cron'],
+  contrast: ['wcag'],
+  movie: ['video'],
+  bibliography: ['bibtex', 'bib'],
+  citation: ['bibtex', 'bib'],
+}));
+
+/**
+ * Ranks tools by the words of the query, in any order. Tools that match every word win; when none
+ * does, tools that match some of the words are returned.
+ */
+function searchTools(tools: ToolDefinition[], query: string): ToolDefinition[] {
+  const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !STOP_WORDS.has(w));
+  if (words.length === 0) return tools.filter((t) => t.id.includes(query.toLowerCase().trim()));
+
+  const ranked = tools.map((tool) => {
+    const fields: [string, number][] = [
+      [tool.id.toLowerCase(), 4],
+      [tool.summary.toLowerCase(), 2],
+      [tool.description.toLowerCase(), 1],
+    ];
+    const weigh = (term: string) => Math.max(...fields.map(([text, weight]) => (text.includes(term) ? weight : 0)));
+    const examples = tool.examples.join(' ').toLowerCase();
+    let matched = 0;
+    // "csv to json" asks for a conversion without saying so
+    let score = /\bto\b/i.test(query) ? weigh('convert') : 0;
+    for (const word of words) {
+      const stem = word.length > 3 ? word.replace(/(?<!s)s$/, '') : word;
+      const best = Math.max(weigh(stem) * 2, ...(SYNONYMS.get(stem) ?? []).map(weigh));
+      if (best > 0) matched++;
+      score += best + (examples.includes(stem) ? 1 : 0);
+    }
+    return { tool, matched, score };
+  });
+  const most = Math.max(...ranked.map((r) => r.matched));
+  if (most === 0) return [];
+  return ranked
+    .filter((r) => r.matched === most)
+    .sort((a, b) => b.score - a.score)
+    .map((r) => r.tool);
+}
+
 export class ToolRegistry implements ToolRegistryLike {
   private readonly tools = new Map<string, ToolDefinition>();
 
@@ -21,15 +92,7 @@ export class ToolRegistry implements ToolRegistryLike {
       const dom = filter.domain.toLowerCase();
       items = items.filter((t) => t.domain.toLowerCase() === dom);
     }
-    if (filter?.search) {
-      const q = filter.search.toLowerCase();
-      items = items.filter(
-        (t) =>
-          t.id.toLowerCase().includes(q) ||
-          t.summary.toLowerCase().includes(q) ||
-          t.description.toLowerCase().includes(q)
-      );
-    }
+    if (filter?.search) items = searchTools(items, filter.search);
     return items;
   }
 
@@ -50,6 +113,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'meta.catalog',
     domain: 'meta',
     action: 'catalog',
+    readOnly: true,
     summary: 'List all available Pixy tools with optional domain or keyword filter',
     description: 'Lists registered tools from the single Tool Registry so agents and humans can discover capabilities without guessing flags.',
     examples: ['pixy catalog', 'pixy catalog --domain img --json', 'pixy catalog --search favicon'],
@@ -72,6 +136,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'meta.describe',
     domain: 'meta',
     action: 'describe',
+    readOnly: true,
     summary: 'Show full JSON schema, options, and examples for a specific tool',
     description: 'Inspects a tool definition by id (e.g. img.diff) or domain.action.',
     examples: ['pixy describe img.diff', 'pixy describe svg.optimize --json'],
@@ -91,6 +156,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'meta.agent-docs',
     domain: 'meta',
     action: 'agent-docs',
+    readOnly: true,
     summary: 'Print a concise AGENTS.md snippet documenting Pixy CLI usage for AI agents',
     description: 'Outputs ready-to-paste documentation covering discovery, JSON envelope contract, exit codes, and core commands.',
     examples: ['pixy agent-docs', 'pixy agent-docs --format json'],
@@ -203,6 +269,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'img.inspect',
     domain: 'img',
     action: 'inspect',
+    readOnly: true,
     summary: 'Inspect image dimensions, format, EXIF/ICC flags, and dominant color palette',
     description: 'Reads binary image headers via Sharp and computes top-N dominant palette swatches using Median-Cut quantization.',
     examples: ['pixy img inspect hero.png --json', 'pixy img inspect photo.jpg --colors 8'],
@@ -452,6 +519,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'svg.inspect',
     domain: 'svg',
     action: 'inspect',
+    readOnly: true,
     summary: 'Inspect SVG viewBox, dimensions, element/path counts, and embedded scripts/images',
     description: 'Audits an SVG using saxes XML streaming parser without modifying the file.',
     examples: ['pixy svg inspect icon.svg --json'],
@@ -517,6 +585,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'diagram.validate',
     domain: 'diagram',
     action: 'validate',
+    readOnly: true,
     summary: 'Validate Mermaid or Graphviz DOT syntax with line numbers and hints',
     description: 'Lints Mermaid syntax (detecting unsupported diagram types with exit code 3) or validates Graphviz DOT via WASM.',
     examples: ['pixy diagram validate flow.mmd --json', 'pixy diagram validate graph.dot -t dot'],
@@ -601,6 +670,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'env.check',
     domain: 'env',
     action: 'check',
+    readOnly: true,
     summary: 'Validate .env keys against .env.example without ever printing secret values',
     description: 'Compares key presence and non-empty status between a .env file and a template (defaults to sibling .env.example). Secret values are never logged or returned.',
     examples: [
@@ -632,6 +702,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'net.port',
     domain: 'net',
     action: 'port',
+    openWorld: true,
     summary: 'Find a free port, inspect listening TCP port owners, or kill a stuck port process',
     description: 'Cross-platform port inspection and cleanup (uses fast netstat/tasklist on Windows, ss/lsof on Unix).',
     examples: [
@@ -666,6 +737,8 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'net.wait-for',
     domain: 'net',
     action: 'wait-for',
+    readOnly: true,
+    openWorld: true,
     summary: 'Wait for a TCP port, HTTP 2xx endpoint, or file path to become ready',
     description: 'Replaces brittle sleep calls when starting local dev servers or background tasks.',
     examples: [
@@ -733,6 +806,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'doc.pdf-info',
     domain: 'doc',
     action: 'pdf-info',
+    readOnly: true,
     summary: 'Inspect PDF metadata, page count, outline, and scanned-vs-text page counts',
     description: 'Reads binary PDF structure using serverless PDF.js (unpdf) without Chromium.',
     examples: ['pixy doc pdf-info report.pdf --json'],
@@ -1054,6 +1128,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'data.query',
     domain: 'data',
     action: 'query',
+    readOnly: true,
     summary: 'Query JSON, YAML, or TOML using safe zero-eval RFC 9535 JSONPath',
     description: 'Filters large structured files locally before loading results into agent context.',
     examples: [
@@ -1086,6 +1161,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'data.get',
     domain: 'data',
     action: 'get',
+    readOnly: true,
     summary: 'Read a key path (dot or JSON Pointer) from JSON, YAML, or TOML',
     description: 'Retrieves a nested value reliably across JSON, YAML, and TOML.',
     examples: ['pixy data get config.yaml server.port --json'],
@@ -1179,6 +1255,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'data.diff',
     domain: 'data',
     action: 'diff',
+    readOnly: true,
     summary: 'Compute structural RFC 6902 diff between two JSON, YAML, or TOML files',
     description: 'Ignores key ordering and formatting differences.',
     examples: ['pixy data diff config.dev.yaml config.prod.yaml --json'],
@@ -1206,6 +1283,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'data.schema',
     domain: 'data',
     action: 'schema',
+    readOnly: true,
     summary: 'Validate JSON/YAML/TOML against a JSON Schema with line and column diagnostics',
     description: 'Supports Draft-04, Draft-07, Draft 2019-09, and Draft 2020-12 without eval.',
     examples: ['pixy data schema config.yaml config.schema.json --json'],
@@ -1234,6 +1312,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'web.color',
     domain: 'web',
     action: 'color',
+    readOnly: true,
     summary: 'Convert HEX/RGB/HSL/OKLCH, check WCAG 2.1 contrast, auto-fix accessible colors, and generate palettes',
     description: 'Deterministic color math using Oklab/OKLCH and WCAG 2.1 luminance.',
     examples: [
@@ -1267,6 +1346,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'crypto.cron',
     domain: 'crypto',
     action: 'cron',
+    readOnly: true,
     summary: 'Explain a cron expression in English and compute next N runs with IANA timezone',
     description: 'Supports 5-field, 6-field (seconds), and standard aliases (@daily, @hourly, etc.).',
     examples: [
@@ -1298,6 +1378,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'pack.list',
     domain: 'pack',
     action: 'list',
+    readOnly: true,
     summary: 'List optional on-demand packs and their installation status',
     description: 'Shows packs stored in ~/.pixy/packs/ (pdf-render, video, ocr, diagram-full).',
     examples: ['pixy pack list', 'pixy pack list --json'],
@@ -1313,6 +1394,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'pack.install',
     domain: 'pack',
     action: 'install',
+    openWorld: true,
     summary: 'Download and install an optional on-demand pack with SHA256 manifest',
     description: 'Installs pdf-render, video, ocr, or diagram-full into ~/.pixy/packs/.',
     examples: ['pixy pack install pdf-render', 'pixy pack install ocr --lang eng'],
@@ -1353,6 +1435,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'pack.verify',
     domain: 'pack',
     action: 'verify',
+    readOnly: true,
     summary: 'Verify SHA256 integrity of an installed pack against its manifest',
     description: 'Checks all tracked files in pack.manifest.json and fails with exit code 1 on mismatch.',
     examples: ['pixy pack verify video --json'],

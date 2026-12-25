@@ -176,6 +176,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     );
     const nameOutput = createBatchNamer(entries.map((e) => path.join(inputPath, e.name)));
     for (const entry of entries) {
+      ctx.signal?.throwIfAborted();
       const filePath = path.join(inputPath, entry.name);
       const target = defaultTarget(entry.name, format);
       const defaultName = `${path.parse(entry.name).name}${target.ext}`;
