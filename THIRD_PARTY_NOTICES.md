@@ -29,3 +29,13 @@
 - `commander` — MIT
 - `@clack/prompts` — MIT
 - `picocolors` — ISC
+
+## Web App Dependencies (`web/`, in addition to the above)
+
+- `@fontsource-variable/inter` — OFL-1.1
+- `@fontsource-variable/jetbrains-mono` — OFL-1.1
+- `lucide-react` — ISC
+- `marked` — MIT
+- `qrcode` — MIT
+- `react` — MIT
+- `react-dom` — MIT
