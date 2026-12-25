@@ -574,8 +574,8 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'env.redact',
     domain: 'env',
     action: 'redact',
-    summary: 'Redact API keys, JWTs, PEM keys, DB passwords, and high-entropy secrets from text/logs',
-    description: 'Scans files or stdin using Gitleaks-style patterns and Shannon entropy filtering.',
+    summary: 'Redact passwords, API keys, JWTs, PEM keys, URL credentials, and high-entropy secrets from text/logs',
+    description: 'Scans files or stdin for known token formats, credentials in URLs and Authorization headers, and values assigned to secret-looking names (PASSWORD=..., "apiKey": "..."). Review the result before sharing it: a secret with no known format and no telling name is not detected.',
     examples: ['pixy env redact server.log -o server.safe.log', 'cat .env | pixy env redact - --json'],
     args: [{ name: 'inputPath', description: 'File path or - for stdin', required: true, type: 'path' }],
     options: [

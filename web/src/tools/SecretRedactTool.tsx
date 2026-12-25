@@ -1,8 +1,8 @@
+import { redactSecrets } from '@pixy-lib/redact';
 import { useMemo, useState } from 'react';
 import { CopyButton } from '../components/CopyButton';
 import { SplitPane } from '../components/SplitPane';
 import { useI18n } from '../i18n/context';
-import { redactSecretsBrowser } from '../lib/redact';
 
 const SAMPLE_ENV = `PORT=3000
 DATABASE_URL=postgres://admin:super_secret_pw@db.internal:5432/app
@@ -16,7 +16,7 @@ export default function SecretRedactTool() {
   const [useEntropy, setUseEntropy] = useState(true);
 
   const result = useMemo(
-    () => redactSecretsBrowser(input, replacement || '[REDACTED]', useEntropy),
+    () => redactSecrets(input, { replacement: replacement || '[REDACTED]', entropy: useEntropy, bareTokens: useEntropy }),
     [input, replacement, useEntropy]
   );
 
