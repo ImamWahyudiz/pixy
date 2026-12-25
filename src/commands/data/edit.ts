@@ -6,8 +6,8 @@ import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath, readInputText, writeOutputText } from '../../core/io.js';
 import { resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
-import { isRawNumber, parseJsonLossless, rawNumber } from '../../lib/lossless-json.js';
-import { detectDataFormat } from './convert.js';
+import { isRawNumber, parseJsonText, rawNumber } from '../../lib/lossless-json.js';
+import { createYamlNode, detectDataFormat, keepNumberSource, parseStructuredData, toTomlValue } from './convert.js';
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -58,7 +58,7 @@ function getAtPath(obj: unknown, segments: string[]): unknown {
       if (!/^\d+$/.test(seg)) return undefined;
       cur = cur[Number(seg)];
     } else {
-      cur = cur[seg];
+      cur = Object.hasOwn(cur, seg) ? cur[seg] : undefined;
     }
   }
   return cur;
@@ -155,7 +155,7 @@ function parseValueArg(rawVal: string, forceString: boolean): unknown {
   if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(t)) return rawNumber(t);
   if ((t.startsWith('{') && t.endsWith('}')) || (t.startsWith('[') && t.endsWith(']')) || (t.startsWith('"') && t.endsWith('"'))) {
     try {
-      return parseJsonLossless(t);
+      return parseJsonText(t, 'verbatim').value;
     } catch {
       return rawVal;
     }
@@ -193,29 +193,6 @@ async function writeEdited(
   return null;
 }
 
-// By default the yaml package re-renders every number in the document from its float value.
-// Writing the source text back keeps large IDs, 1.10, and 0x1F intact.
-function keepNumberSource(tags: YAML.Tags): YAML.Tags {
-  return tags.map((tag) =>
-    typeof tag === 'object' && !tag.collection && /:(?:int|float)$/.test(tag.tag)
-      ? {
-          ...tag,
-          stringify: (item, ...rest) => item.source ?? tag.stringify?.(item, ...rest) ?? String(item.value),
-        }
-      : tag
-  );
-}
-
-function createYamlNode(doc: YAML.Document, value: unknown): YAML.Node {
-  const toNode = (_key: unknown, val: unknown): unknown => {
-    if (!isRawNumber(val)) return val;
-    const node = new YAML.Scalar(Number(val.rawJSON));
-    node.source = val.rawJSON;
-    return node;
-  };
-  return doc.createNode(toNode('', value), toNode);
-}
-
 function setYamlValue(doc: YAML.Document, segments: (string | number)[], value: unknown): void {
   const existing = doc.getIn(segments, true);
   const node = createYamlNode(doc, value);
@@ -234,33 +211,6 @@ function setYamlValue(doc: YAML.Document, segments: (string | number)[], value: 
   }
 }
 
-function toTomlValue(value: unknown): unknown {
-  if (isRawNumber(value)) {
-    if (!/^-?\d+$/.test(value.rawJSON)) return Number(value.rawJSON);
-    const int = BigInt(value.rawJSON);
-    if (BigInt.asIntN(64, int) !== int) {
-      throw new PixyError(`TOML integers are limited to 64 bits: ${value.rawJSON}`, {
-        code: 'INVALID_OPTION',
-        exitCode: ExitCode.INPUT_ERROR,
-        hint: 'Pass --string to store the value as text.',
-      });
-    }
-    return int;
-  }
-  if (Array.isArray(value)) return value.map(toTomlValue);
-  if (isContainer(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toTomlValue(v)]));
-  return value;
-}
-
-function fromTomlValue(value: unknown): unknown {
-  if (typeof value === 'bigint') return rawNumber(String(value));
-  if (Array.isArray(value)) return value.map(fromTomlValue);
-  if (isContainer(value) && !(value instanceof Date)) {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fromTomlValue(v)]));
-  }
-  return value;
-}
-
 function parseYamlForEdit(rawText: string): YAML.Document {
   const doc = YAML.parseDocument(rawText, { customTags: keepNumberSource });
   if (doc.errors.length > 0) {
@@ -274,8 +224,9 @@ function parseYamlForEdit(rawText: string): YAML.Document {
 }
 
 function parseJsonForEdit(rawText: string): unknown {
+  let parsed: { value: unknown; hasComments: boolean };
   try {
-    return parseJsonLossless(rawText);
+    parsed = parseJsonText(rawText, 'verbatim');
   } catch (err) {
     throw new PixyError(`Failed to parse JSON: ${err instanceof Error ? err.message : String(err)}`, {
       code: 'PARSE_ERROR',
@@ -283,6 +234,14 @@ function parseJsonForEdit(rawText: string): unknown {
       cause: err,
     });
   }
+  if (parsed.hasComments) {
+    throw new PixyError('This JSON file has comments, and editing it would delete them.', {
+      code: 'UNSUPPORTED_FORMAT',
+      exitCode: ExitCode.INPUT_ERROR,
+      hint: 'Edit the file by hand. "pixy data get" and "pixy data query" can still read it.',
+    });
+  }
+  return parsed.value;
 }
 
 function parseTomlForEdit(rawText: string): Record<string, unknown> {
@@ -311,24 +270,13 @@ export const getHandler: ToolHandler = async (args) => {
   const format = detectDataFormat(rawInput, rawText, typeof args.from === 'string' ? args.from : 'auto');
   const segments = parsePathSegments(keyPath);
 
-  let value: unknown;
-  if (format === 'yaml') {
-    const doc = parseYamlForEdit(rawText);
-    const yamlSegs = resolveYamlSegments(doc, segments);
-    const node = doc.getIn(yamlSegs, true);
-    value = node && typeof (node as { toJSON?: () => unknown }).toJSON === 'function'
-      ? (node as { toJSON: () => unknown }).toJSON()
-      : node;
-  } else if (format === 'toml') {
-    value = fromTomlValue(getAtPath(parseTomlForEdit(rawText), segments));
-  } else if (format === 'json') {
-    value = getAtPath(parseJsonForEdit(rawText), segments);
-  } else {
+  if (format !== 'yaml' && format !== 'toml' && format !== 'json') {
     throw new PixyError(`data.get supports json, yaml, and toml (got ${format}).`, {
       code: 'UNSUPPORTED_FORMAT',
       exitCode: ExitCode.INPUT_ERROR,
     });
   }
+  const value = getAtPath(parseStructuredData(rawText, format, { exactIntegers: true }), segments);
 
   if (value === undefined) {
     throw new PixyError(`Path not found: ${keyPath}`, {

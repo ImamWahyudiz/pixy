@@ -1,17 +1,42 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { ExitCode, PixyError } from '../../core/errors.js';
+import { ExitCode, PixyError, reportBatchFailures } from '../../core/errors.js';
 import { cleanPath } from '../../core/io.js';
-import { createBatchNamer, getAvailableOutputPath, getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
+import {
+  assertNotInput,
+  chooseImageFormat,
+  createBatchNamer,
+  getAvailableOutputPath,
+  getDefaultOutputDir,
+  resolveFileOutput,
+} from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 
-export type CompressFormat = 'webp' | 'avif' | 'original';
+type OutputFormat = 'webp' | 'avif' | 'png' | 'jpeg' | 'gif';
+const OUTPUT_FORMATS: readonly OutputFormat[] = ['webp', 'avif', 'png', 'jpeg', 'gif'];
 
-const SUPPORTED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.jfif', '.heic', '.webp', '.avif', '.gif']);
+const INPUT_FORMATS: Record<string, OutputFormat | null> = {
+  '.jpg': 'jpeg',
+  '.jpeg': 'jpeg',
+  '.jfif': 'jpeg',
+  '.png': 'png',
+  '.webp': 'webp',
+  '.avif': 'avif',
+  '.gif': 'gif',
+  '.heic': null,
+};
 
-function isSupportedImage(filename: string): boolean {
-  return SUPPORTED_EXTENSIONS.has(path.extname(filename).toLowerCase());
+const extensionOf = (filename: string) => path.extname(filename).toLowerCase();
+const isSupportedImage = (filename: string) => extensionOf(filename) in INPUT_FORMATS;
+
+/** GIFs stay GIFs, and "original" keeps the input format where it can be written. */
+function defaultTarget(filename: string, format: string): { format: OutputFormat; ext: string } {
+  const ext = extensionOf(filename);
+  const inputFormat = INPUT_FORMATS[ext];
+  if (inputFormat && (inputFormat === 'gif' || format === 'original')) return { format: inputFormat, ext };
+  const target = format === 'avif' ? 'avif' : 'webp';
+  return { format: target, ext: `.${target}` };
 }
 
 export interface CompressedFileSummary {
@@ -21,61 +46,64 @@ export interface CompressedFileSummary {
   outputBytes: number;
   savedBytes: number;
   savedPercent: number;
+  /** True when compressing made the file larger, so the original bytes were copied instead. */
+  keptOriginal: boolean;
 }
 
 async function compressSingleFile(
   inputFilePath: string,
   outputFilePath: string,
-  options: { quality: number; colors?: number; format: CompressFormat }
+  options: { quality: number; colors?: number; format: OutputFormat },
+  warn: (msg: string) => void
 ): Promise<CompressedFileSummary> {
-  const inputStat = await fs.stat(inputFilePath);
-  const ext = path.extname(inputFilePath).toLowerCase();
-  const isGif = ext === '.gif';
-  const preserveOriginal =
-    options.format === 'original' && ['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(ext);
-  const fallbackFormat = options.format === 'original' ? 'webp' : options.format;
-  const outputExt = isGif ? '.gif' : preserveOriginal ? ext : `.${fallbackFormat}`;
-
-  if (isGif) {
-    const colours =
-      options.colors !== undefined
-        ? Math.max(2, Math.min(256, options.colors))
-        : Math.max(2, Math.min(256, Math.round((options.quality / 100) * 240 + 16)));
-    const interFrameMaxError = Math.max(0, Math.min(32, Math.round((100 - options.quality) * 0.32)));
-
-    await sharp(inputFilePath, { animated: true })
-      .gif({
-        colours,
-        effort: 7,
-        interFrameMaxError,
-        dither: 1.0,
-      })
-      .toFile(outputFilePath);
-  } else if (outputExt === '.png') {
-    await sharp(inputFilePath).autoOrient().png({ compressionLevel: 8, effort: 8 }).toFile(outputFilePath);
-  } else if (outputExt === '.jpg' || outputExt === '.jpeg') {
-    await sharp(inputFilePath).autoOrient().jpeg({ quality: options.quality, mozjpeg: true }).toFile(outputFilePath);
-  } else if (outputExt === '.avif') {
-    await sharp(inputFilePath).autoOrient().avif({ quality: options.quality, effort: 4 }).toFile(outputFilePath);
-  } else {
-    await sharp(inputFilePath)
-      .autoOrient()
-      .webp({ quality: options.quality, effort: 6 })
-      .toFile(outputFilePath);
+  assertNotInput(inputFilePath, outputFilePath);
+  const { format, quality } = options;
+  const original = await fs.readFile(inputFilePath);
+  const { pages = 1 } = await sharp(original).metadata();
+  const animated = pages > 1 && (format === 'gif' || format === 'webp');
+  const name = path.basename(inputFilePath);
+  if (pages > 1 && !animated) {
+    warn(`${name} is animated; only its first frame was kept because ${format} output is a still image.`);
   }
 
-  const outputStat = await fs.stat(outputFilePath);
-  const savedBytes = inputStat.size - outputStat.size;
-  const savedPercent =
-    inputStat.size > 0 ? Math.round((savedBytes / inputStat.size) * 1000) / 10 : 0;
+  let pipeline = sharp(original, { animated }).autoOrient();
+  if (format === 'gif') {
+    const colours = Math.round(options.colors ?? Math.min(256, (quality / 100) * 240 + 16));
+    const interFrameMaxError = Math.min(32, Math.round((100 - quality) * 0.32));
+    pipeline = pipeline.gif({ colours, effort: 7, interFrameMaxError, dither: 1.0 });
+  } else if (format === 'png') {
+    pipeline = pipeline.png({ compressionLevel: 8, effort: 8 });
+  } else if (format === 'jpeg') {
+    // JPEG has no transparency; without a background it turns black.
+    pipeline = pipeline.flatten({ background: '#ffffff' }).jpeg({ quality, mozjpeg: true });
+  } else if (format === 'avif') {
+    pipeline = pipeline.avif({ quality, effort: 4 });
+  } else {
+    pipeline = pipeline.webp({ quality, effort: 6 });
+  }
 
+  let output = await pipeline.toBuffer();
+  let keptOriginal = false;
+  if (output.length >= original.length) {
+    if (INPUT_FORMATS[extensionOf(inputFilePath)] === format) {
+      output = original;
+      keptOriginal = true;
+      warn(`${name} is already smaller than the compressed version; the original was copied unchanged, metadata included.`);
+    } else {
+      warn(`${name} grew from ${original.length} to ${output.length} bytes as ${format}. Try a lower --quality or --format original.`);
+    }
+  }
+  await fs.writeFile(outputFilePath, output);
+
+  const savedBytes = original.length - output.length;
   return {
     input: path.resolve(inputFilePath),
     output: path.resolve(outputFilePath),
-    inputBytes: inputStat.size,
-    outputBytes: outputStat.size,
+    inputBytes: original.length,
+    outputBytes: output.length,
     savedBytes,
-    savedPercent,
+    savedPercent: original.length > 0 ? Math.round((savedBytes / original.length) * 1000) / 10 : 0,
+    keptOriginal,
   };
 }
 
@@ -108,7 +136,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     }
   }
 
-  const format = (typeof args.format === 'string' ? args.format : 'webp') as CompressFormat;
+  const format = typeof args.format === 'string' ? args.format : 'webp';
   if (!['webp', 'avif', 'original'].includes(format)) {
     throw new PixyError('Format must be webp, avif, or original.', {
       code: 'INVALID_OPTION',
@@ -149,13 +177,8 @@ export const handler: ToolHandler = async (args, ctx) => {
     const nameOutput = createBatchNamer(entries.map((e) => path.join(inputPath, e.name)));
     for (const entry of entries) {
       const filePath = path.join(inputPath, entry.name);
-      const ext = path.extname(entry.name).toLowerCase();
-      const isGif = ext === '.gif';
-      const preserveOriginal =
-        format === 'original' && ['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(ext);
-      const fallbackFormat = format === 'original' ? 'webp' : format;
-      const outExt = isGif ? '.gif' : preserveOriginal ? ext : `.${fallbackFormat}`;
-      const defaultName = `${path.parse(entry.name).name}${outExt}`;
+      const target = defaultTarget(entry.name, format);
+      const defaultName = `${path.parse(entry.name).name}${target.ext}`;
 
       try {
         const outPath = explicitOutput
@@ -170,7 +193,7 @@ export const handler: ToolHandler = async (args, ctx) => {
           : await getAvailableOutputPath(outputDir, defaultName);
 
         ctx.log(`Compressing ${filePath} -> ${outPath}`);
-        succeeded.push(await compressSingleFile(filePath, outPath, { quality, colors, format }));
+        succeeded.push(await compressSingleFile(filePath, outPath, { quality, colors, format: target.format }, ctx.warn));
       } catch (err) {
         failed.push({ file: filePath, error: err instanceof Error ? err.message : String(err) });
       }
@@ -178,18 +201,20 @@ export const handler: ToolHandler = async (args, ctx) => {
   } else {
     if (!isSupportedImage(inputPath)) {
       throw new PixyError(
-        `Unsupported image format. Supported: ${Array.from(SUPPORTED_EXTENSIONS).join(', ')}`,
+        `Unsupported image format. Supported: ${Object.keys(INPUT_FORMATS).join(', ')}`,
         { code: 'UNSUPPORTED_FORMAT', exitCode: ExitCode.INPUT_ERROR }
       );
     }
 
-    const ext = path.extname(inputPath).toLowerCase();
-    const isGif = ext === '.gif';
-    const preserveOriginal =
-      format === 'original' && ['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(ext);
-    const fallbackFormat = format === 'original' ? 'webp' : format;
-    const outExt = isGif ? '.gif' : preserveOriginal ? ext : `.${fallbackFormat}`;
-    const defaultName = `${path.parse(inputPath).name}${outExt}`;
+    const target = defaultTarget(inputPath, format);
+    const requested = typeof args.format === 'string' && args.format !== 'original' ? target.format : undefined;
+    const outputFormat = chooseImageFormat({
+      output: explicitOutput,
+      requested,
+      fallback: target.format,
+      supported: OUTPUT_FORMATS,
+    });
+    const defaultName = `${path.parse(inputPath).name}${target.ext}`;
 
     const outPath = await resolveFileOutput({
       inputPath,
@@ -202,8 +227,10 @@ export const handler: ToolHandler = async (args, ctx) => {
     });
 
     ctx.log(`Compressing ${inputPath} -> ${outPath}`);
-    succeeded.push(await compressSingleFile(inputPath, outPath, { quality, colors, format }));
+    succeeded.push(await compressSingleFile(inputPath, outPath, { quality, colors, format: outputFormat }, ctx.warn));
   }
+
+  reportBatchFailures(failed, succeeded.length, ctx.warn);
 
   const totalInputBytes = succeeded.reduce((s, f) => s + f.inputBytes, 0);
   const totalOutputBytes = succeeded.reduce((s, f) => s + f.outputBytes, 0);
@@ -214,7 +241,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     lines.push(`Compressed ${succeeded.length} file(s):`);
     for (const item of succeeded) {
       lines.push(
-        ` - ${item.output} (${item.inputBytes} -> ${item.outputBytes} bytes, ${item.savedPercent}% saved)`
+        ` - ${item.output} (${item.inputBytes} -> ${item.outputBytes} bytes, ${item.keptOriginal ? 'original kept' : `${item.savedPercent}% saved`})`
       );
     }
   } else if (failed.length === 0) {

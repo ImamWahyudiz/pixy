@@ -22,8 +22,48 @@ export function rawNumber(source: string): number | RawNumber {
   return String(num) === source ? num : RawJson.rawJSON(source);
 }
 
-export function parseJsonLossless(text: string): unknown {
-  return RawJson.parse(text, (_key, value, context) =>
-    typeof value === 'number' && context.source !== undefined ? rawNumber(context.source) : value
-  );
+/** Like rawNumber, but only for integers a float cannot hold. 1.10 becomes the number 1.1. */
+export function exactInteger(source: string): number | RawNumber {
+  const num = Number(source);
+  return /^-?\d+$/.test(source) && !Number.isSafeInteger(num) ? RawJson.rawJSON(source) : num;
+}
+
+export type NumberMode = 'plain' | 'exact-integers' | 'verbatim';
+
+/**
+ * JSON.parse that also accepts what editors allow in config files such as tsconfig.json: comments
+ * and trailing commas. The error for text that is not JSON either way is the one for plain JSON.
+ */
+export function parseJsonText(text: string, numbers: NumberMode = 'plain'): { value: unknown; hasComments: boolean } {
+  const parse = (source: string): unknown => {
+    if (numbers === 'plain') return JSON.parse(source);
+    const read = numbers === 'verbatim' ? rawNumber : exactInteger;
+    return RawJson.parse(source, (_key, value, context) =>
+      typeof value === 'number' && context.source !== undefined ? read(context.source) : value
+    );
+  };
+  try {
+    return { value: parse(text), hasComments: false };
+  } catch (err) {
+    const { json, hasComments } = stripJsonComments(text);
+    try {
+      return { value: parse(json), hasComments };
+    } catch {
+      throw err;
+    }
+  }
+}
+
+/** Blanks out comments and trailing commas with spaces, so positions stay the same. */
+function stripJsonComments(text: string): { json: string; hasComments: boolean } {
+  let hasComments = false;
+  const blank = (s: string) => s.replace(/[^\r\n]/g, ' ');
+  const tokens = /"(?:[^"\\]|\\.)*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
+  const withoutComments = text.replace(tokens, (token) => {
+    if (token[0] === '"') return token;
+    hasComments = true;
+    return blank(token);
+  });
+  const json = withoutComments.replace(/"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])/g, (token) => (token === ',' ? ' ' : token));
+  return { json, hasComments };
 }

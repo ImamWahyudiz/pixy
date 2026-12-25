@@ -3,6 +3,7 @@ import { find as jsonPathFind } from 'padvinder';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { readInputText } from '../../core/io.js';
 import { ToolHandler } from '../../core/types.js';
+import { parseJsonText } from '../../lib/lossless-json.js';
 import { detectDataFormat, type DataFormat } from './detect.js';
 
 /**
@@ -12,7 +13,7 @@ import { detectDataFormat, type DataFormat } from './detect.js';
 async function parseInput(raw: string, format: DataFormat): Promise<unknown> {
   if (format === 'json') {
     try {
-      return JSON.parse(raw);
+      return parseJsonText(raw, 'exact-integers').value;
     } catch (err) {
       throw new PixyError(`Failed to parse JSON: ${err instanceof Error ? err.message : String(err)}`, {
         code: 'PARSE_ERROR',
@@ -22,7 +23,7 @@ async function parseInput(raw: string, format: DataFormat): Promise<unknown> {
     }
   }
   const { parseStructuredData } = await import('./convert.js');
-  return parseStructuredData(raw, format);
+  return parseStructuredData(raw, format, { exactIntegers: true });
 }
 
 export const handler: ToolHandler = async (args) => {

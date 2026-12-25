@@ -2,7 +2,7 @@ import path from 'node:path';
 import sharp, { type OverlayOptions } from 'sharp';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath } from '../../core/io.js';
-import { resolveFileOutput } from '../../core/output.js';
+import { chooseImageFormat, resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 
 function normalizeInputs(raw: unknown): string[] {
@@ -123,7 +123,12 @@ export const handler: ToolHandler = async (args, ctx) => {
     yCursor += rowHeights[r] + gap;
   }
 
-  const format = typeof args.format === 'string' ? args.format : 'png';
+  const format = chooseImageFormat({
+    output: args.output,
+    requested: typeof args.format === 'string' ? args.format : undefined,
+    fallback: 'png',
+    supported: ['png', 'webp', 'jpeg'],
+  });
   const quality = args.quality !== undefined ? Number(args.quality) : 90;
   const outExt = format === 'jpeg' ? '.jpg' : `.${format}`;
 

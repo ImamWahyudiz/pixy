@@ -20,8 +20,8 @@ export const handler: ToolHandler = async (args) => {
   const fmtA = detectDataFormat(rawA, textA, fmtArg);
   const fmtB = detectDataFormat(rawB, textB, fmtArg);
 
-  const objA = parseStructuredData(textA, fmtA);
-  const objB = parseStructuredData(textB, fmtB);
+  const objA = parseStructuredData(textA, fmtA, { exactIntegers: true });
+  const objB = parseStructuredData(textB, fmtB, { exactIntegers: true });
   const ops = structuralDiff(objA, objB);
 
   const lines =

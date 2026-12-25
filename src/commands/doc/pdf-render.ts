@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath } from '../../core/io.js';
-import { getDefaultOutputDir } from '../../core/output.js';
+import { assertWritable, getDefaultOutputDir } from '../../core/output.js';
 import { ensurePackInstalled, resolvePackPackageEntry } from '../../core/packs.js';
 import { ToolHandler } from '../../core/types.js';
 import { parsePageSelection } from './pdf-extract.js';
@@ -64,6 +64,7 @@ export const handler: ToolHandler = async (args, ctx) => {
       const page = doc.getPage(pageNum - 1);
       const rendered = await page.render({ scale, render: 'bitmap' });
       const target = path.join(outDir, `${baseName}_page_${pageNum}.${format}`);
+      await assertWritable(target, ctx.noClobber);
       let pipeline = sharp(Buffer.from(rendered.data), {
         raw: { width: rendered.width, height: rendered.height, channels: 4 },
       });

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { ExitCode, PixyError } from '../../core/errors.js';
-import { parseCsv } from '../../lib/csv.js';
+import { detectCsvDelimiter, parseCsv } from '../../lib/csv.js';
 
 export type DataFormat = 'json' | 'yaml' | 'toml' | 'csv' | 'xml';
 
@@ -21,10 +21,10 @@ export function detectDataFormat(filePath: string, raw: string, explicit?: strin
   }
 
   const ext = path.extname(filePath).toLowerCase();
-  if (ext === '.json') return 'json';
+  if (ext === '.json' || ext === '.jsonc') return 'json';
   if (ext === '.yaml' || ext === '.yml') return 'yaml';
   if (ext === '.toml') return 'toml';
-  if (ext === '.csv') return 'csv';
+  if (ext === '.csv' || ext === '.tsv') return 'csv';
   if (ext === '.xml') return 'xml';
 
   const trimmed = raw.trimStart();
@@ -42,14 +42,14 @@ export function detectDataFormat(filePath: string, raw: string, explicit?: strin
     }
   }
 
-  if (trimmed.startsWith('{') || trimmed.startsWith('[')) return 'json';
+  if (/^(?:[{[]|\/\/|\/\*)/.test(trimmed)) return 'json';
   if (trimmed.startsWith('<')) return 'xml';
 
   if (lines.length >= 2) {
     const hasYamlColon = lines.some((l) => /^[A-Za-z0-9_.-]+\s*:\s/.test(l) || /^[A-Za-z0-9_.-]+:$/.test(l));
     if (!hasYamlColon) {
       try {
-        const rows = parseCsv(trimmed);
+        const rows = parseCsv(trimmed, { delimiter: detectCsvDelimiter(trimmed) });
         if (rows.length >= 2 && rows[0].length >= 2 && rows.slice(1, 5).every((r) => r.length === rows[0].length)) {
           return 'csv';
         }

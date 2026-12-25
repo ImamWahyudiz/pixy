@@ -4,6 +4,7 @@ import zlib from 'node:zlib';
 import { unzipSync, zipSync } from 'fflate';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath } from '../../core/io.js';
+import { assertWritable } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 import { ArchiveEntry, assertSafeExtractPath, packTar, unpackTar } from '../../lib/tar.js';
 
@@ -34,12 +35,13 @@ function detectArchiveKind(archivePath: string): 'zip' | 'targz' {
   });
 }
 
-async function collectEntriesForCreate(sourcePath: string): Promise<ArchiveEntry[]> {
+async function collectEntriesForCreate(sourcePath: string, archivePath: string): Promise<ArchiveEntry[]> {
   const stat = await fs.stat(sourcePath);
   if (stat.isFile()) {
     return [{ name: path.basename(sourcePath), data: await fs.readFile(sourcePath) }];
   }
-  const files = await collectFilesRecursive(sourcePath);
+  // An archive written inside its own source folder must not contain an older copy of itself.
+  const files = (await collectFilesRecursive(sourcePath)).filter((f) => path.resolve(f.absPath) !== archivePath);
   const result: ArchiveEntry[] = [];
   for (const f of files) {
     result.push({ name: f.relPath, data: await fs.readFile(f.absPath) });
@@ -47,7 +49,7 @@ async function collectEntriesForCreate(sourcePath: string): Promise<ArchiveEntry
   return result;
 }
 
-export const handler: ToolHandler = async (args) => {
+export const handler: ToolHandler = async (args, ctx) => {
   const action = String(args.action ?? '').trim().toLowerCase();
   const rawArchive = String(args.archivePath ?? '').trim();
   if (!action || !rawArchive) {
@@ -70,7 +72,8 @@ export const handler: ToolHandler = async (args) => {
       });
     }
     const targetPath = path.resolve(cleanPath(rawTarget));
-    const entries = await collectEntriesForCreate(targetPath);
+    await assertWritable(archivePath, ctx.noClobber);
+    const entries = await collectEntriesForCreate(targetPath, archivePath);
     await fs.mkdir(path.dirname(archivePath), { recursive: true });
 
     let outBuf: Buffer;
@@ -182,6 +185,7 @@ export const handler: ToolHandler = async (args) => {
     const plan: { target: string; entry: ArchiveEntry }[] = [];
     for (const entry of entries) {
       const target = assertSafeExtractPath(destRoot, entry.name);
+      if (!entry.isDir) await assertWritable(target, ctx.noClobber);
       plan.push({ target, entry });
     }
 
