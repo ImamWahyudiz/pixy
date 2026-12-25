@@ -3,7 +3,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath } from '../../core/io.js';
-import { resolveFileOutput } from '../../core/output.js';
+import { assertNotInput, chooseImageFormat, resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 
 function parseQuad(raw: string, flagName: string): [number, number, number, number] {
@@ -45,7 +45,24 @@ export const handler: ToolHandler = async (args, ctx) => {
     });
   }
 
-  let pipeline = sharp(inputPath);
+  // Orient first so crop, zoom, and resize use the coordinates the user sees.
+  const format = chooseImageFormat({
+    output: args.output,
+    requested: typeof args.format === 'string' && args.format !== 'original' ? args.format : undefined,
+    fallback: meta.compression === 'av1' ? 'avif' : ['jpeg', 'webp', 'gif'].includes(meta.format) ? meta.format : 'png',
+    supported: ['png', 'webp', 'jpeg', 'avif', 'gif'],
+  });
+  const pages = meta.pages ?? 1;
+  // sharp stacks the frames vertically, so it cannot trim or rotate them and a flip reverses their order
+  const canAnimate = (meta.format === 'gif' || meta.format === 'webp') && (format === 'gif' || format === 'webp');
+  const animated = pages > 1 && canAnimate && !args.trim && !args.flip && args.rotate === undefined;
+  if (pages > 1 && !animated) {
+    ctx.warn(
+      `The image has ${pages} frames or pages; only the first was used${canAnimate ? ' because --trim, --rotate, and --flip work on still images' : ''}.`
+    );
+  }
+
+  let pipeline = sharp(inputPath, { animated }).autoOrient();
   if (args.keepMetadata) {
     pipeline = pipeline.keepMetadata();
   }
@@ -134,26 +151,22 @@ export const handler: ToolHandler = async (args, ctx) => {
   }
 
   // 6. Output format
-  const inputExt = path.extname(inputPath).toLowerCase();
-  const targetFormat = typeof args.format === 'string' ? args.format : 'original';
   const quality = args.quality !== undefined ? Number(args.quality) : 90;
+  const inputExt = path.extname(inputPath).toLowerCase();
+  const outExt = format === 'jpeg' ? (inputExt === '.jpeg' ? '.jpeg' : '.jpg') : `.${format}`;
 
-  let outExt = inputExt || '.png';
-  if (targetFormat !== 'original') {
-    outExt = targetFormat === 'jpeg' ? '.jpg' : `.${targetFormat}`;
-  } else if (!['.png', '.webp', '.avif', '.jpg', '.jpeg'].includes(outExt)) {
-    outExt = '.png';
-  }
-
-  if (outExt === '.png') {
+  if (format === 'png') {
     pipeline = pipeline.png({ compressionLevel: 8 });
-  } else if (outExt === '.webp') {
+  } else if (format === 'webp') {
     pipeline = pipeline.webp({ quality, effort: 6 });
-  } else if (outExt === '.avif') {
+  } else if (format === 'avif') {
     pipeline = pipeline.avif({ quality, effort: 4 });
+  } else if (format === 'gif') {
+    pipeline = pipeline.gif();
   } else {
-    outExt = '.jpg';
-    pipeline = pipeline.jpeg({ quality, mozjpeg: true });
+    // JPEG has no transparency; without a background it turns black.
+    const solid = typeof args.bg === 'string' && args.bg !== 'transparent' ? args.bg : '#ffffff';
+    pipeline = pipeline.flatten({ background: solid }).jpeg({ quality, mozjpeg: true });
   }
 
   const baseName = path.parse(inputPath).name;
@@ -168,6 +181,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     allowStdout: false,
   });
 
+  assertNotInput(inputPath, outPath);
   const info = await pipeline.toFile(outPath);
 
   return {
@@ -175,10 +189,10 @@ export const handler: ToolHandler = async (args, ctx) => {
       input: inputPath,
       output: outPath,
       width: info.width,
-      height: info.height,
+      height: info.pageHeight ?? info.height,
       format: info.format,
       sizeBytes: info.size,
     },
-    text: `Saved transformed image: ${outPath} (${info.width}x${info.height}, ${info.size} bytes)`,
+    text: `Saved transformed image: ${outPath} (${info.width}x${info.pageHeight ?? info.height}, ${info.size} bytes)`,
   };
 };

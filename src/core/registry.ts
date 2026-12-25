@@ -1,5 +1,76 @@
 import type { ToolDefinition, ToolRegistryLike } from './types.js';
 
+const STOP_WORDS = new Set(['a', 'an', 'the', 'to', 'into', 'from', 'of', 'in', 'for', 'my', 'and', 'or', 'with', 'file', 'files', 'tool']);
+
+// Words people use for something the registry calls by another name
+const SYNONYMS = new Map<string, string[]>(Object.entries({
+  photo: ['image'],
+  picture: ['image'],
+  screenshot: ['image'],
+  jpg: ['jpeg', 'image'],
+  icon: ['favicon'],
+  shrink: ['compress', 'optimize'],
+  smaller: ['compress', 'optimize'],
+  minify: ['optimize', 'compact'],
+  scale: ['resize'],
+  combine: ['stitch', 'merge'],
+  join: ['stitch', 'merge'],
+  compare: ['diff'],
+  mask: ['redact'],
+  hide: ['redact'],
+  censor: ['redact'],
+  secret: ['redact'],
+  password: ['redact'],
+  zip: ['archive'],
+  unzip: ['archive'],
+  excel: ['xlsx'],
+  spreadsheet: ['xlsx'],
+  word: ['docx'],
+  powerpoint: ['pptx', 'office'],
+  markdown: ['md'],
+  flowchart: ['mermaid', 'diagram'],
+  schedule: ['cron'],
+  contrast: ['wcag'],
+  movie: ['video'],
+  bibliography: ['bibtex', 'bib'],
+  citation: ['bibtex', 'bib'],
+}));
+
+/**
+ * Ranks tools by the words of the query, in any order. Tools that match every word win; when none
+ * does, tools that match some of the words are returned.
+ */
+function searchTools(tools: ToolDefinition[], query: string): ToolDefinition[] {
+  const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !STOP_WORDS.has(w));
+  if (words.length === 0) return tools.filter((t) => t.id.includes(query.toLowerCase().trim()));
+
+  const ranked = tools.map((tool) => {
+    const fields: [string, number][] = [
+      [tool.id.toLowerCase(), 4],
+      [tool.summary.toLowerCase(), 2],
+      [tool.description.toLowerCase(), 1],
+    ];
+    const weigh = (term: string) => Math.max(...fields.map(([text, weight]) => (text.includes(term) ? weight : 0)));
+    const examples = tool.examples.join(' ').toLowerCase();
+    let matched = 0;
+    // "csv to json" asks for a conversion without saying so
+    let score = /\bto\b/i.test(query) ? weigh('convert') : 0;
+    for (const word of words) {
+      const stem = word.length > 3 ? word.replace(/(?<!s)s$/, '') : word;
+      const best = Math.max(weigh(stem) * 2, ...(SYNONYMS.get(stem) ?? []).map(weigh));
+      if (best > 0) matched++;
+      score += best + (examples.includes(stem) ? 1 : 0);
+    }
+    return { tool, matched, score };
+  });
+  const most = Math.max(...ranked.map((r) => r.matched));
+  if (most === 0) return [];
+  return ranked
+    .filter((r) => r.matched === most)
+    .sort((a, b) => b.score - a.score)
+    .map((r) => r.tool);
+}
+
 export class ToolRegistry implements ToolRegistryLike {
   private readonly tools = new Map<string, ToolDefinition>();
 
@@ -21,15 +92,7 @@ export class ToolRegistry implements ToolRegistryLike {
       const dom = filter.domain.toLowerCase();
       items = items.filter((t) => t.domain.toLowerCase() === dom);
     }
-    if (filter?.search) {
-      const q = filter.search.toLowerCase();
-      items = items.filter(
-        (t) =>
-          t.id.toLowerCase().includes(q) ||
-          t.summary.toLowerCase().includes(q) ||
-          t.description.toLowerCase().includes(q)
-      );
-    }
+    if (filter?.search) items = searchTools(items, filter.search);
     return items;
   }
 
@@ -50,6 +113,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'meta.catalog',
     domain: 'meta',
     action: 'catalog',
+    readOnly: true,
     summary: 'List all available Pixy tools with optional domain or keyword filter',
     description: 'Lists registered tools from the single Tool Registry so agents and humans can discover capabilities without guessing flags.',
     examples: ['pixy catalog', 'pixy catalog --domain img --json', 'pixy catalog --search favicon'],
@@ -72,6 +136,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'meta.describe',
     domain: 'meta',
     action: 'describe',
+    readOnly: true,
     summary: 'Show full JSON schema, options, and examples for a specific tool',
     description: 'Inspects a tool definition by id (e.g. img.diff) or domain.action.',
     examples: ['pixy describe img.diff', 'pixy describe svg.optimize --json'],
@@ -91,6 +156,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'meta.agent-docs',
     domain: 'meta',
     action: 'agent-docs',
+    readOnly: true,
     summary: 'Print a concise AGENTS.md snippet documenting Pixy CLI usage for AI agents',
     description: 'Outputs ready-to-paste documentation covering discovery, JSON envelope contract, exit codes, and core commands.',
     examples: ['pixy agent-docs', 'pixy agent-docs --format json'],
@@ -124,7 +190,7 @@ export function createDefaultRegistry(): ToolRegistry {
     options: [
       { flags: '-q, --quality <number>', key: 'quality', description: 'Compression quality (1-100)', type: 'number', defaultValue: 80 },
       { flags: '-c, --colors <number>', key: 'colors', description: 'Palette colors for GIF compression (2-256)', type: 'number' },
-      { flags: '-f, --format <type>', key: 'format', description: 'Output format: webp, avif, or original', type: 'string', defaultValue: 'webp', choices: ['webp', 'avif', 'original'] },
+      { flags: '-f, --format <type>', key: 'format', description: 'Output format: webp, avif, or original (default: the -o extension, else webp)', type: 'string', choices: ['webp', 'avif', 'original'] },
       { flags: '-o, --output <path>', key: 'output', description: 'Output root directory or target file path', type: 'string' },
     ],
     inputSchema: {
@@ -134,7 +200,7 @@ export function createDefaultRegistry(): ToolRegistry {
         inputPath: { type: 'string' },
         quality: { type: 'number', minimum: 1, maximum: 100, default: 80 },
         colors: { type: 'number', minimum: 2, maximum: 256 },
-        format: { type: 'string', enum: ['webp', 'avif', 'original'], default: 'webp' },
+        format: { type: 'string', enum: ['webp', 'avif', 'original'], description: 'Default: the output extension, else webp' },
         output: { type: 'string' },
       },
       additionalProperties: false,
@@ -158,7 +224,7 @@ export function createDefaultRegistry(): ToolRegistry {
       { flags: '-w, --width <number>', key: 'width', description: 'Target width in pixels', type: 'number' },
       { flags: '--height <number>', key: 'height', description: 'Target height in pixels', type: 'number' },
       { flags: '--fit <mode>', key: 'fit', description: 'Resize fit: cover, contain, fill, inside, outside', type: 'string', defaultValue: 'inside', choices: ['cover', 'contain', 'fill', 'inside', 'outside'] },
-      { flags: '--crop <x,y,w,h>', key: 'crop', description: 'Extract region x,y,width,height', type: 'string' },
+      { flags: '--crop <x,y,w,h>', key: 'crop', description: 'Extract region x,y,width,height of the upright image', type: 'string' },
       { flags: '--zoom <x,y,w,h>', key: 'zoom', description: 'Crop region and upscale with Lanczos3 + mild sharpen', type: 'string' },
       { flags: '-s, --scale <number>', key: 'scale', description: 'Zoom upscale factor (1-4)', type: 'number', defaultValue: 2 },
       { flags: '--trim', key: 'trim', description: 'Trim uniform border pixels', type: 'boolean', defaultValue: false },
@@ -168,7 +234,7 @@ export function createDefaultRegistry(): ToolRegistry {
       { flags: '--flip', key: 'flip', description: 'Flip vertically', type: 'boolean', defaultValue: false },
       { flags: '--flop', key: 'flop', description: 'Flip horizontally', type: 'boolean', defaultValue: false },
       { flags: '--keep-metadata', key: 'keepMetadata', description: 'Preserve EXIF/ICC metadata (stripped by default)', type: 'boolean', defaultValue: false },
-      { flags: '-f, --format <type>', key: 'format', description: 'Output format: original, png, webp, jpeg, avif', type: 'string', defaultValue: 'original', choices: ['original', 'png', 'webp', 'jpeg', 'avif'] },
+      { flags: '-f, --format <type>', key: 'format', description: 'Output format: original, png, webp, jpeg, avif, gif (default: the -o extension, else original)', type: 'string', choices: ['original', 'png', 'webp', 'jpeg', 'avif', 'gif'] },
       { flags: '-q, --quality <number>', key: 'quality', description: 'Output quality (1-100)', type: 'number', defaultValue: 90 },
       { flags: '-o, --output <path>', key: 'output', description: 'Output file or directory path', type: 'string' },
     ],
@@ -190,7 +256,7 @@ export function createDefaultRegistry(): ToolRegistry {
         flip: { type: 'boolean', default: false },
         flop: { type: 'boolean', default: false },
         keepMetadata: { type: 'boolean', default: false },
-        format: { type: 'string', enum: ['original', 'png', 'webp', 'jpeg', 'avif'], default: 'original' },
+        format: { type: 'string', enum: ['original', 'png', 'webp', 'jpeg', 'avif', 'gif'], description: 'Default: the output extension, else original' },
         quality: { type: 'number', minimum: 1, maximum: 100, default: 90 },
         output: { type: 'string' },
       },
@@ -203,6 +269,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'img.inspect',
     domain: 'img',
     action: 'inspect',
+    readOnly: true,
     summary: 'Inspect image dimensions, format, EXIF/ICC flags, and dominant color palette',
     description: 'Reads binary image headers via Sharp and computes top-N dominant palette swatches using Median-Cut quantization.',
     examples: ['pixy img inspect hero.png --json', 'pixy img inspect photo.jpg --colors 8'],
@@ -314,7 +381,7 @@ export function createDefaultRegistry(): ToolRegistry {
       { flags: '-w, --width <px>', key: 'width', description: 'Uniform tile width in pixels', type: 'number' },
       { flags: '--height <px>', key: 'height', description: 'Uniform tile height in pixels', type: 'number' },
       { flags: '--labels <spec>', key: 'labels', description: 'Tile labels: "auto" (filenames) or comma-separated list', type: 'string' },
-      { flags: '-f, --format <type>', key: 'format', description: 'Output format: png, webp, or jpeg', type: 'string', defaultValue: 'png', choices: ['png', 'webp', 'jpeg'] },
+      { flags: '-f, --format <type>', key: 'format', description: 'Output format: png, webp, or jpeg (default: the -o extension, else png)', type: 'string', choices: ['png', 'webp', 'jpeg'] },
       { flags: '-q, --quality <number>', key: 'quality', description: 'Output quality (1-100)', type: 'number', defaultValue: 90 },
       { flags: '-o, --output <path>', key: 'output', description: 'Output image file path', type: 'string' },
     ],
@@ -335,7 +402,7 @@ export function createDefaultRegistry(): ToolRegistry {
         width: { type: 'number', minimum: 1 },
         height: { type: 'number', minimum: 1 },
         labels: { type: 'string' },
-        format: { type: 'string', enum: ['png', 'webp', 'jpeg'], default: 'png' },
+        format: { type: 'string', enum: ['png', 'webp', 'jpeg'], description: 'Default: the output extension, else png' },
         quality: { type: 'number', minimum: 1, maximum: 100, default: 90 },
         output: { type: 'string' },
       },
@@ -397,7 +464,7 @@ export function createDefaultRegistry(): ToolRegistry {
       { flags: '--density <number>', key: 'density', description: 'Rasterization DPI', type: 'number', defaultValue: 144 },
       { flags: '--bg <color>', key: 'bg', description: 'Optional background color to flatten onto', type: 'string' },
       { flags: '--no-flatten', key: 'noFlatten', description: 'Skip CSS custom property / color-mix flattening', type: 'boolean', defaultValue: false },
-      { flags: '-f, --format <type>', key: 'format', description: 'Output format: png or webp', type: 'string', defaultValue: 'png', choices: ['png', 'webp'] },
+      { flags: '-f, --format <type>', key: 'format', description: 'Output format: png or webp (default: the -o extension, else png)', type: 'string', choices: ['png', 'webp'] },
       { flags: '-o, --output <path>', key: 'output', description: 'Output file path', type: 'string' },
     ],
     inputSchema: {
@@ -410,7 +477,7 @@ export function createDefaultRegistry(): ToolRegistry {
         density: { type: 'number', minimum: 1, default: 144 },
         bg: { type: 'string' },
         noFlatten: { type: 'boolean', default: false },
-        format: { type: 'string', enum: ['png', 'webp'], default: 'png' },
+        format: { type: 'string', enum: ['png', 'webp'], description: 'Default: the output extension, else png' },
         output: { type: 'string' },
       },
       additionalProperties: false,
@@ -452,6 +519,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'svg.inspect',
     domain: 'svg',
     action: 'inspect',
+    readOnly: true,
     summary: 'Inspect SVG viewBox, dimensions, element/path counts, and embedded scripts/images',
     description: 'Audits an SVG using saxes XML streaming parser without modifying the file.',
     examples: ['pixy svg inspect icon.svg --json'],
@@ -482,7 +550,7 @@ export function createDefaultRegistry(): ToolRegistry {
     args: [{ name: 'inputPath', description: 'Diagram file path (.mmd, .dot) or - for stdin', required: true, type: 'path' }],
     options: [
       { flags: '-t, --type <mode>', key: 'type', description: 'Diagram type: auto, mermaid, or dot', type: 'string', defaultValue: 'auto', choices: ['auto', 'mermaid', 'dot'] },
-      { flags: '-f, --format <type>', key: 'format', description: 'Output format: svg, png, or webp', type: 'string', defaultValue: 'svg', choices: ['svg', 'png', 'webp'] },
+      { flags: '-f, --format <type>', key: 'format', description: 'Output format: svg, png, or webp (default: the -o extension, else svg)', type: 'string', choices: ['svg', 'png', 'webp'] },
       { flags: '--theme <name>', key: 'theme', description: 'Mermaid theme name (e.g. github-dark, tokyo-night, zinc-light)', type: 'string' },
       { flags: '--engine <name>', key: 'engine', description: 'Graphviz layout engine: dot, neato, fdp, sfdp, circo, twopi', type: 'string', defaultValue: 'dot', choices: ['dot', 'neato', 'fdp', 'sfdp', 'circo', 'twopi'] },
       { flags: '--bg <color>', key: 'bg', description: 'Optional background color when rasterizing', type: 'string' },
@@ -498,7 +566,7 @@ export function createDefaultRegistry(): ToolRegistry {
       properties: {
         inputPath: { type: 'string' },
         type: { type: 'string', enum: ['auto', 'mermaid', 'dot'], default: 'auto' },
-        format: { type: 'string', enum: ['svg', 'png', 'webp'], default: 'svg' },
+        format: { type: 'string', enum: ['svg', 'png', 'webp'], description: 'Default: the output extension, else svg' },
         theme: { type: 'string' },
         engine: { type: 'string', enum: ['dot', 'neato', 'fdp', 'sfdp', 'circo', 'twopi'], default: 'dot' },
         bg: { type: 'string' },
@@ -517,6 +585,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'diagram.validate',
     domain: 'diagram',
     action: 'validate',
+    readOnly: true,
     summary: 'Validate Mermaid or Graphviz DOT syntax with line numbers and hints',
     description: 'Lints Mermaid syntax (detecting unsupported diagram types with exit code 3) or validates Graphviz DOT via WASM.',
     examples: ['pixy diagram validate flow.mmd --json', 'pixy diagram validate graph.dot -t dot'],
@@ -574,8 +643,8 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'env.redact',
     domain: 'env',
     action: 'redact',
-    summary: 'Redact API keys, JWTs, PEM keys, DB passwords, and high-entropy secrets from text/logs',
-    description: 'Scans files or stdin using Gitleaks-style patterns and Shannon entropy filtering.',
+    summary: 'Redact passwords, API keys, JWTs, PEM keys, URL credentials, and high-entropy secrets from text/logs',
+    description: 'Scans files or stdin for known token formats, credentials in URLs and Authorization headers, and values assigned to secret-looking names (PASSWORD=..., "apiKey": "..."). Review the result before sharing it: a secret with no known format and no telling name is not detected.',
     examples: ['pixy env redact server.log -o server.safe.log', 'cat .env | pixy env redact - --json'],
     args: [{ name: 'inputPath', description: 'File path or - for stdin', required: true, type: 'path' }],
     options: [
@@ -601,6 +670,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'env.check',
     domain: 'env',
     action: 'check',
+    readOnly: true,
     summary: 'Validate .env keys against .env.example without ever printing secret values',
     description: 'Compares key presence and non-empty status between a .env file and a template (defaults to sibling .env.example). Secret values are never logged or returned.',
     examples: [
@@ -632,6 +702,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'net.port',
     domain: 'net',
     action: 'port',
+    openWorld: true,
     summary: 'Find a free port, inspect listening TCP port owners, or kill a stuck port process',
     description: 'Cross-platform port inspection and cleanup (uses fast netstat/tasklist on Windows, ss/lsof on Unix).',
     examples: [
@@ -666,6 +737,8 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'net.wait-for',
     domain: 'net',
     action: 'wait-for',
+    readOnly: true,
+    openWorld: true,
     summary: 'Wait for a TCP port, HTTP 2xx endpoint, or file path to become ready',
     description: 'Replaces brittle sleep calls when starting local dev servers or background tasks.',
     examples: [
@@ -733,6 +806,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'doc.pdf-info',
     domain: 'doc',
     action: 'pdf-info',
+    readOnly: true,
     summary: 'Inspect PDF metadata, page count, outline, and scanned-vs-text page counts',
     description: 'Reads binary PDF structure using serverless PDF.js (unpdf) without Chromium.',
     examples: ['pixy doc pdf-info report.pdf --json'],
@@ -952,7 +1026,7 @@ export function createDefaultRegistry(): ToolRegistry {
     args: [{ name: 'inputs', description: 'One or more .csv, .tsv, or .json file paths', required: true, type: 'path', variadic: true }],
     options: [
       { flags: '--sheet-name <name>', key: 'sheetName', description: 'Sheet name override (single-file mode)', type: 'string' },
-      { flags: '--delimiter <char>', key: 'delimiter', description: 'CSV delimiter character', type: 'string', defaultValue: ',' },
+      { flags: '--delimiter <char>', key: 'delimiter', description: 'CSV delimiter: one character or "tab" (default: detected)', type: 'string' },
       { flags: '--no-freeze', key: 'noFreeze', description: 'Disable freezing the top header row', type: 'boolean', defaultValue: false },
       { flags: '--no-filter', key: 'noFilter', description: 'Disable Excel auto-filter on the header row', type: 'boolean', defaultValue: false },
       { flags: '-o, --output <path>', key: 'output', description: 'Output .xlsx file path', type: 'string' },
@@ -968,7 +1042,7 @@ export function createDefaultRegistry(): ToolRegistry {
           ],
         },
         sheetName: { type: 'string' },
-        delimiter: { type: 'string', default: ',' },
+        delimiter: { type: 'string', description: 'One character or "tab". Default: detected' },
         noFreeze: { type: 'boolean', default: false },
         noFilter: { type: 'boolean', default: false },
         output: { type: 'string' },
@@ -1030,7 +1104,7 @@ export function createDefaultRegistry(): ToolRegistry {
     options: [
       { flags: '--from <format>', key: 'from', description: 'Source format: auto, json, yaml, toml, csv, xml', type: 'string', defaultValue: 'auto', choices: ['auto', 'json', 'yaml', 'toml', 'csv', 'xml'] },
       { flags: '--to <format>', key: 'to', description: 'Target format: json, yaml, toml, csv, xml', type: 'string', required: true, choices: ['json', 'yaml', 'toml', 'csv', 'xml'] },
-      { flags: '--delimiter <char>', key: 'delimiter', description: 'CSV delimiter character', type: 'string', defaultValue: ',' },
+      { flags: '--delimiter <char>', key: 'delimiter', description: 'CSV delimiter: one character or "tab" (default: detected when reading, comma when writing)', type: 'string' },
       { flags: '--compact', key: 'compact', description: 'Minify JSON/XML output', type: 'boolean', defaultValue: false },
       { flags: '-o, --output <path>', key: 'output', description: 'Output file path or - for stdout', type: 'string' },
     ],
@@ -1041,7 +1115,7 @@ export function createDefaultRegistry(): ToolRegistry {
         inputPath: { type: 'string' },
         from: { type: 'string', enum: ['auto', 'json', 'yaml', 'toml', 'csv', 'xml'], default: 'auto' },
         to: { type: 'string', enum: ['json', 'yaml', 'toml', 'csv', 'xml'] },
-        delimiter: { type: 'string', default: ',' },
+        delimiter: { type: 'string', description: 'One character or "tab". Default: detected when reading, comma when writing' },
         compact: { type: 'boolean', default: false },
         output: { type: 'string' },
       },
@@ -1054,6 +1128,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'data.query',
     domain: 'data',
     action: 'query',
+    readOnly: true,
     summary: 'Query JSON, YAML, or TOML using safe zero-eval RFC 9535 JSONPath',
     description: 'Filters large structured files locally before loading results into agent context.',
     examples: [
@@ -1086,6 +1161,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'data.get',
     domain: 'data',
     action: 'get',
+    readOnly: true,
     summary: 'Read a key path (dot or JSON Pointer) from JSON, YAML, or TOML',
     description: 'Retrieves a nested value reliably across JSON, YAML, and TOML.',
     examples: ['pixy data get config.yaml server.port --json'],
@@ -1179,6 +1255,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'data.diff',
     domain: 'data',
     action: 'diff',
+    readOnly: true,
     summary: 'Compute structural RFC 6902 diff between two JSON, YAML, or TOML files',
     description: 'Ignores key ordering and formatting differences.',
     examples: ['pixy data diff config.dev.yaml config.prod.yaml --json'],
@@ -1206,6 +1283,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'data.schema',
     domain: 'data',
     action: 'schema',
+    readOnly: true,
     summary: 'Validate JSON/YAML/TOML against a JSON Schema with line and column diagnostics',
     description: 'Supports Draft-04, Draft-07, Draft 2019-09, and Draft 2020-12 without eval.',
     examples: ['pixy data schema config.yaml config.schema.json --json'],
@@ -1234,6 +1312,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'web.color',
     domain: 'web',
     action: 'color',
+    readOnly: true,
     summary: 'Convert HEX/RGB/HSL/OKLCH, check WCAG 2.1 contrast, auto-fix accessible colors, and generate palettes',
     description: 'Deterministic color math using Oklab/OKLCH and WCAG 2.1 luminance.',
     examples: [
@@ -1267,6 +1346,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'crypto.cron',
     domain: 'crypto',
     action: 'cron',
+    readOnly: true,
     summary: 'Explain a cron expression in English and compute next N runs with IANA timezone',
     description: 'Supports 5-field, 6-field (seconds), and standard aliases (@daily, @hourly, etc.).',
     examples: [
@@ -1298,6 +1378,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'pack.list',
     domain: 'pack',
     action: 'list',
+    readOnly: true,
     summary: 'List optional on-demand packs and their installation status',
     description: 'Shows packs stored in ~/.pixy/packs/ (pdf-render, video, ocr, diagram-full).',
     examples: ['pixy pack list', 'pixy pack list --json'],
@@ -1313,6 +1394,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'pack.install',
     domain: 'pack',
     action: 'install',
+    openWorld: true,
     summary: 'Download and install an optional on-demand pack with SHA256 manifest',
     description: 'Installs pdf-render, video, ocr, or diagram-full into ~/.pixy/packs/.',
     examples: ['pixy pack install pdf-render', 'pixy pack install ocr --lang eng'],
@@ -1353,6 +1435,7 @@ export function createDefaultRegistry(): ToolRegistry {
     id: 'pack.verify',
     domain: 'pack',
     action: 'verify',
+    readOnly: true,
     summary: 'Verify SHA256 integrity of an installed pack against its manifest',
     description: 'Checks all tracked files in pack.manifest.json and fails with exit code 1 on mismatch.',
     examples: ['pixy pack verify video --json'],

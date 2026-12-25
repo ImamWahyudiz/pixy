@@ -1,30 +1,26 @@
-import { Validator } from '@cfworker/json-schema';
-import { query as jsonPathQuery } from 'padvinder';
-import { useEffect, useMemo, useState } from 'react';
+import { type Schema, Validator } from '@cfworker/json-schema';
+import { queryJson } from '@pixy-lib/json-query';
+import { parseJsonText } from '@pixy-lib/lossless-json';
+import { useMemo, useState } from 'react';
 import { CopyButton } from '../components/CopyButton';
 import { SplitPane } from '../components/SplitPane';
-import { useWorkbench } from '../context/WorkbenchContext';
+import { useTextHandoff } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
 
 export default function JsonQueryTool() {
   const { lang } = useI18n();
-  const { consumeHandoff } = useWorkbench();
 
   const [tab, setTab] = useState<'path' | 'schema'>('path');
   const [jsonIn, setJsonIn] = useState('{\n  "users": [\n    { "name": "Adi", "role": "admin" },\n    { "name": "Budi", "role": "user" }\n  ]\n}');
   const [expr, setExpr] = useState('$.users[*].name');
   const [schemaIn, setSchemaIn] = useState('{\n  "type": "object",\n  "required": ["users"],\n  "properties": {\n    "users": { "type": "array" }\n  }\n}');
 
-  useEffect(() => {
-    const h = consumeHandoff();
-    if (h?.text) setJsonIn(h.text);
-  }, [consumeHandoff]);
+  useTextHandoff(setJsonIn);
 
   const pathResult = useMemo(() => {
     if (tab !== 'path') return { out: '', error: '' };
     try {
-      const data = JSON.parse(jsonIn);
-      const matches = jsonPathQuery(expr, data);
+      const matches = queryJson(expr, parseJsonText(jsonIn, 'exact-integers').value);
       return { out: JSON.stringify(matches, null, 2), error: '' };
     } catch (e) {
       return { out: '', error: e instanceof Error ? e.message : String(e) };
@@ -34,8 +30,8 @@ export default function JsonQueryTool() {
   const schemaResult = useMemo(() => {
     if (tab !== 'schema') return null;
     try {
-      const data = JSON.parse(jsonIn);
-      const schema = JSON.parse(schemaIn);
+      const data = parseJsonText(jsonIn).value;
+      const schema = parseJsonText(schemaIn).value as Schema;
       const validator = new Validator(schema);
       const res = validator.validate(data);
       return { valid: res.valid, errors: res.errors, parseError: '' };
@@ -70,6 +66,7 @@ export default function JsonQueryTool() {
           </div>
           <textarea
             rows={13}
+            aria-label="JSON"
             value={jsonIn}
             onChange={(e) => setJsonIn(e.target.value)}
             spellCheck={false}
@@ -81,8 +78,8 @@ export default function JsonQueryTool() {
         tab === 'path' ? (
           <>
             <div>
-              <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">JSONPath</label>
-              <input
+              <label htmlFor="json-query-field-1" className="text-xs font-medium text-[var(--text-muted)] block mb-1">JSONPath</label>
+              <input id="json-query-field-1"
                 value={expr}
                 onChange={(e) => setExpr(e.target.value)}
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-xs font-mono outline-none focus:border-[var(--accent)]"
@@ -103,8 +100,8 @@ export default function JsonQueryTool() {
         ) : (
           <>
             <div>
-              <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">JSON Schema</label>
-              <textarea
+              <label htmlFor="json-query-field-2" className="text-xs font-medium text-[var(--text-muted)] block mb-1">JSON Schema</label>
+              <textarea id="json-query-field-2"
                 rows={8}
                 value={schemaIn}
                 onChange={(e) => setSchemaIn(e.target.value)}

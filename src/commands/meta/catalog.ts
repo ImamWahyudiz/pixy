@@ -1,9 +1,19 @@
+import { ExitCode, PixyError } from '../../core/errors.js';
 import { ToolHandler } from '../../core/types.js';
 
 export const handler: ToolHandler = async (args, ctx) => {
   const domain = typeof args.domain === 'string' ? args.domain : undefined;
   const search = typeof args.search === 'string' ? args.search : undefined;
+  const domains = ctx.registry.domains();
+  if (domain && !domains.includes(domain.toLowerCase())) {
+    throw new PixyError(`Unknown domain "${domain}".`, {
+      code: 'INVALID_OPTION',
+      exitCode: ExitCode.INPUT_ERROR,
+      hint: `Available domains: ${domains.join(', ')}.`,
+    });
+  }
   const tools = ctx.registry.list({ domain, search });
+  if (tools.length === 0) ctx.warn('No tool matches this search. Try fewer words, or list everything without a filter.');
 
   const items = tools.map((t) => ({
     id: t.id,
@@ -27,7 +37,7 @@ export const handler: ToolHandler = async (args, ctx) => {
   return {
     data: {
       count: items.length,
-      domains: ctx.registry.domains(),
+      domains,
       tools: items,
     },
     text,

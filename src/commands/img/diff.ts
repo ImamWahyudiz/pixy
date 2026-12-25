@@ -26,9 +26,9 @@ export const handler: ToolHandler = async (args, ctx) => {
     });
   }
 
-  const bufA = await sharp(pathA).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  let sharpB = sharp(pathB);
-  const metaB = await sharpB.metadata();
+  const bufA = await sharp(pathA).autoOrient().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let sharpB = sharp(pathB).autoOrient();
+  const { autoOrient: metaB } = await sharpB.metadata();
 
   if (
     (metaB.width !== bufA.info.width || metaB.height !== bufA.info.height) &&

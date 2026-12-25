@@ -46,8 +46,9 @@ export const handler: ToolHandler = async (args) => {
   const data = {
     path: inputPath,
     format: meta.format ?? null,
-    width: meta.width ?? null,
-    height: meta.height ?? null,
+    // As displayed (EXIF orientation applied), matching --crop/--zoom coordinates and every output.
+    width: meta.autoOrient.width ?? null,
+    height: meta.autoOrient.height ?? null,
     channels: meta.channels ?? null,
     hasAlpha: Boolean(meta.hasAlpha),
     space: meta.space ?? null,

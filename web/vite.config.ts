@@ -10,6 +10,8 @@ export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss()],
   resolve: {
+    // Packages that ../src/lib imports. The root node_modules may not exist when the site is deployed.
+    dedupe: ['padvinder', 'smol-toml', 'yaml'],
     alias: {
       '@pixy-lib': path.resolve(__dirname, '../src/lib'),
       '@pixy-core': path.resolve(__dirname, '../src/core'),

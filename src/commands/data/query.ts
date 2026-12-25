@@ -1,9 +1,10 @@
 import path from 'node:path';
-import { find as jsonPathFind } from 'padvinder';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { readInputText } from '../../core/io.js';
 import { ToolHandler } from '../../core/types.js';
-import { detectDataFormat, type DataFormat } from './detect.js';
+import { parseJsonText } from '../../lib/lossless-json.js';
+import { detectDataFormat, type DataFormat } from '../../lib/data-format.js';
+import { queryJson } from '../../lib/json-query.js';
 
 /**
  * Parse without importing the YAML/TOML/XML parsers when the input is JSON.
@@ -12,7 +13,7 @@ import { detectDataFormat, type DataFormat } from './detect.js';
 async function parseInput(raw: string, format: DataFormat): Promise<unknown> {
   if (format === 'json') {
     try {
-      return JSON.parse(raw);
+      return parseJsonText(raw, 'exact-integers').value;
     } catch (err) {
       throw new PixyError(`Failed to parse JSON: ${err instanceof Error ? err.message : String(err)}`, {
         code: 'PARSE_ERROR',
@@ -21,8 +22,8 @@ async function parseInput(raw: string, format: DataFormat): Promise<unknown> {
       });
     }
   }
-  const { parseStructuredData } = await import('./convert.js');
-  return parseStructuredData(raw, format);
+  const { parseStructuredData } = await import('../../lib/structured-data.js');
+  return parseStructuredData(raw, format, { exactIntegers: true });
 }
 
 export const handler: ToolHandler = async (args) => {
@@ -41,7 +42,7 @@ export const handler: ToolHandler = async (args) => {
 
   let matches: unknown[];
   try {
-    matches = jsonPathFind(expr, parsed);
+    matches = queryJson(expr, parsed);
   } catch (err) {
     throw new PixyError(
       `Invalid RFC 9535 JSONPath expression: ${err instanceof Error ? err.message : String(err)}`,

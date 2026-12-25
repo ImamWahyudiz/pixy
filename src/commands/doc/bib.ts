@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ExitCode, PixyError } from '../../core/errors.js';
-import { cleanPath, writeOutputText } from '../../core/io.js';
+import { cleanPath, decodeText, writeOutputText } from '../../core/io.js';
 import { resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 import {
@@ -11,6 +11,7 @@ import {
   parseBibtex,
   parseRis,
 } from '../../lib/bib.js';
+import { parseDelimiter } from '../../lib/structured-data.js';
 import { stringifyCsv } from '../../lib/csv.js';
 
 function detectBibFormat(filePath: string, content: string): 'bib' | 'ris' {
@@ -51,7 +52,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     });
   }
 
-  const delimiter = typeof args.delimiter === 'string' && args.delimiter.length > 0 ? args.delimiter : ',';
+  const delimiter = parseDelimiter(args.delimiter) ?? ',';
   const allRecords: BibRecord[] = [];
   const resolvedInputs: string[] = [];
 
@@ -59,7 +60,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     const absPath = path.resolve(cleanPath(rawInput));
     let content: string;
     try {
-      content = await fs.readFile(absPath, 'utf8');
+      content = decodeText(await fs.readFile(absPath));
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
         throw new PixyError(`Input file not found: ${absPath}`, {

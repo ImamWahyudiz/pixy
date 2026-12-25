@@ -31,16 +31,80 @@ export function normalizeDoi(raw: string): string {
     .toLowerCase();
 }
 
-function cleanBibValue(raw: string): string {
+const LATEX_ACCENTS: Record<string, string> = {
+  '`': '\u0300',
+  "'": '\u0301',
+  '^': '\u0302',
+  '~': '\u0303',
+  '=': '\u0304',
+  u: '\u0306',
+  '.': '\u0307',
+  '"': '\u0308',
+  r: '\u030A',
+  H: '\u030B',
+  v: '\u030C',
+  d: '\u0323',
+  c: '\u0327',
+  k: '\u0328',
+  b: '\u0331',
+};
+const LATEX_SYMBOLS: Record<string, string> = {
+  ss: '\u00DF',
+  ae: '\u00E6',
+  AE: '\u00C6',
+  oe: '\u0153',
+  OE: '\u0152',
+  aa: '\u00E5',
+  AA: '\u00C5',
+  o: '\u00F8',
+  O: '\u00D8',
+  l: '\u0142',
+  L: '\u0141',
+  dh: '\u00F0',
+  DH: '\u00D0',
+  th: '\u00FE',
+  TH: '\u00DE',
+  i: '\u0131',
+  j: '\u0237',
+  textendash: '\u2013',
+  textemdash: '\u2014',
+  textquoteright: '\u2019',
+  textquoteleft: '\u2018',
+  ldots: '\u2026',
+  dots: '\u2026',
+};
+
+/** Turns LaTeX accents and symbols such as {\"o}, \'{e}, \v{c}, \ss and --- into Unicode text. */
+function decodeLatex(raw: string): string {
+  return (
+    raw
+      // \'e, \'{e}, \'{\i}, \"\i
+      .replace(/\\([`'^~=."])\s*(?:\{\s*(?:\\([ij])|(\p{L}))\s*\}|\\([ij])(?![A-Za-z])|(\p{L}))/gu, (_m, mark, dotless, braced, bareDotless, bare) =>
+        ((dotless ?? braced ?? bareDotless ?? bare) + LATEX_ACCENTS[mark]).normalize('NFC')
+      )
+      // \v{c}, \c c
+      .replace(/\\([urHvdckb])(?:\s*\{\s*(?:\\([ij])|(\p{L}))\s*\}|\s+(\p{L}))/gu, (_m, mark, dotless, braced, bare) =>
+        ((dotless ?? braced ?? bare) + LATEX_ACCENTS[mark]).normalize('NFC')
+      )
+      .replace(/\\([A-Za-z]+)(?:\{\}|\s+|(?![A-Za-z]))/g, (match, name) => LATEX_SYMBOLS[name] ?? match)
+      // Formatting commands keep their argument
+      .replace(/\\(?:emph|textit|textbf|textsc|textrm|texttt|textsuperscript|textsubscript|mathrm|url)\s*\{/g, '{')
+      .replace(/\\([&%_$#{}])/g, (_m, ch) => (ch === '{' ? '\u0001' : ch === '}' ? '\u0002' : ch))
+      .replace(/---/g, '\u2014')
+      .replace(/(?<!-)--(?!-)/g, '\u2013')
+      .replace(/(?<!\\)~/g, ' ')
+  );
+}
+
+function cleanBibValue(raw: string, isLiteral = false): string {
   let s = raw.trim();
   if ((s.startsWith('{') && s.endsWith('}')) || (s.startsWith('"') && s.endsWith('"'))) {
     s = s.slice(1, -1);
   }
-  return s
-    .replace(/\\&/g, '&')
-    .replace(/\\%/g, '%')
-    .replace(/\\_/g, '_')
+  return (isLiteral ? s.replace(/\\([&%_$#~])/g, '$1') : decodeLatex(s))
     .replace(/[{}]/g, '')
+    .replace(/\u0001/g, '{')
+    .replace(/\u0002/g, '}')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -187,10 +251,18 @@ export function parseBibtex(text: string, sourceFile = ''): BibRecord[] {
       const rawField = part.slice(eqIdx + 1).trim();
       if (!rawField) continue;
 
-      // Support simple # concatenation or macro lookup
-      const { value } = extractBalancedValue(rawField, 0);
-      const macroHit = macros.get(value.toLowerCase());
-      fields.set(fieldName, cleanBibValue(macroHit ?? value));
+      // A value is one or more parts joined with "#"; a bare word may be an @string macro
+      const isLiteral = fieldName === 'url' || fieldName === 'doi';
+      let joined = '';
+      let next = 0;
+      do {
+        const { value, nextIdx } = extractBalancedValue(rawField, next);
+        const isQuoted = /^[{"]/.test(value);
+        const part = isQuoted ? value.slice(1, -1) : (macros.get(value.toLowerCase()) ?? value);
+        joined += part;
+        next = nextIdx + (/^\s*#/.exec(rawField.slice(nextIdx))?.[0].length ?? rawField.length);
+      } while (next < rawField.length);
+      fields.set(fieldName, cleanBibValue(`{${joined}}`, isLiteral));
     }
 
     records.push({
@@ -198,12 +270,15 @@ export function parseBibtex(text: string, sourceFile = ''): BibRecord[] {
       type: entryType,
       title: fields.get('title') ?? '',
       authors: fields.get('author') ?? fields.get('editor') ?? '',
-      year: fields.get('year') ?? '',
+      year: fields.get('year') || (/\b\d{4}\b/.exec(fields.get('date') ?? '')?.[0] ?? ''),
       venue:
         fields.get('journal') ??
+        fields.get('journaltitle') ??
         fields.get('booktitle') ??
         fields.get('publisher') ??
         fields.get('institution') ??
+        fields.get('school') ??
+        fields.get('organization') ??
         '',
       doi: normalizeDoi(fields.get('doi') ?? ''),
       url: fields.get('url') ?? '',
@@ -325,31 +400,31 @@ export function dedupeBibRecords(records: BibRecord[], mode: DedupeMode): Dedupe
   }
 
   const seenDois = new Set<string>();
-  const seenTitleYears = new Set<string>();
+  const byTitleYear = new Map<string, BibRecord>();
   const duplicateDois = new Set<string>();
   const unique: BibRecord[] = [];
 
   for (const rec of records) {
-    if (rec.doi) {
-      if (seenDois.has(rec.doi)) {
-        duplicateDois.add(rec.doi);
-        continue;
-      }
-      seenDois.add(rec.doi);
-      unique.push(rec);
+    if (rec.doi && seenDois.has(rec.doi)) {
+      duplicateDois.add(rec.doi);
       continue;
     }
 
-    if (mode === 'doi-title' && rec.title) {
-      const normTitle = rec.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-      const sig = `${normTitle}::${rec.year.trim()}`;
-      if (seenTitleYears.has(sig)) {
-        continue;
-      }
-      seenTitleYears.add(sig);
+    const normTitle = rec.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const sig = mode === 'doi-title' && normTitle ? `${normTitle}::${rec.year.trim()}` : '';
+    const match = sig ? byTitleYear.get(sig) : undefined;
+    // Two different DOIs are two publications, such as a preprint and its journal version
+    if (match && !(rec.doi && match.doi)) {
+      if (rec.doi) seenDois.add(rec.doi);
+      // Exports from different databases often miss different fields, so the kept record takes what it lacks
+      for (const field of Object.keys(match) as (keyof BibRecord)[]) match[field] ||= rec[field];
+      continue;
     }
 
-    unique.push(rec);
+    if (rec.doi) seenDois.add(rec.doi);
+    const kept = { ...rec };
+    if (sig && !match) byTitleYear.set(sig, kept);
+    unique.push(kept);
   }
 
   return {

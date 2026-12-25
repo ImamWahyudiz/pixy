@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import sharp, { type OverlayOptions } from 'sharp';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath } from '../../core/io.js';
-import { getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
+import { assertWritable, getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
 import { ensurePackInstalled } from '../../core/packs.js';
 import { ToolHandler } from '../../core/types.js';
 
@@ -116,6 +116,7 @@ export const handler: ToolHandler = async (args, ctx) => {
       for (let i = 0; i < count; i++) {
         const t = duration > 0 ? ((i + 0.5) / count) * duration : i;
         const frameFile = path.join(workDir, `${baseName}_frame_${String(i + 1).padStart(2, '0')}.png`);
+        await assertWritable(frameFile, ctx.noClobber);
         await execFileAsync(ffmpeg, [
           '-y',
           '-ss', t.toFixed(3),
@@ -235,7 +236,7 @@ export const handler: ToolHandler = async (args, ctx) => {
   }
 
   ffArgs.push(outPath);
-  await execFileAsync(ffmpeg, ffArgs);
+  await execFileAsync(ffmpeg, ffArgs, { signal: ctx.signal });
   const stat = await fs.stat(outPath);
 
   return {

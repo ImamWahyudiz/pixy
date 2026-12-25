@@ -23,7 +23,7 @@ const toolsSrc = fs.readFileSync(toolsFile, 'utf8');
 const toolsSection = toolsSrc.split('export const CLI_ONLY_TOOLS')[0];
 const toolMatches = [];
 const entryRe =
-  /id:\s*'([^']+)'[\s\S]*?name:\s*\{\s*en:\s*'([^']+)'[\s\S]*?description:\s*\{\s*en:\s*\n?\s*'([^']+)'/g;
+  /^ {4}id: '([a-z0-9-]+)'[\s\S]*?name:\s*\{\s*en:\s*'([^']+)'[\s\S]*?description:\s*\{\s*en:\s*\n?\s*'([^']+)'/gm;
 let m;
 while ((m = entryRe.exec(toolsSection)) !== null) {
   toolMatches.push({
@@ -35,8 +35,9 @@ while ((m = entryRe.exec(toolsSection)) !== null) {
   });
 }
 
-if (toolMatches.length === 0) {
-  throw new Error('postbuild-seo: failed to extract tools from src/registry/tools.ts');
+const toolCount = toolsSection.split('component: lazy(').length - 1;
+if (toolMatches.length === 0 || toolMatches.length !== toolCount) {
+  throw new Error(`postbuild-seo: found ${toolMatches.length} of ${toolCount} tools in src/registry/tools.ts`);
 }
 
 const baseHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
@@ -101,4 +102,21 @@ ${sitemapUrls
 `;
 
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+// Service worker: the page and small tools are saved on the first visit, larger ones when first used
+const PRECACHE_MAX_BYTES = 200 * 1024;
+const assets = fs.readdirSync(path.join(distDir, 'assets')).map((name) => `/assets/${name}`);
+const shell = [...baseHtml.matchAll(/\/assets\/[^"]+/g)].map(([url]) => url);
+const isPrecached = (url) =>
+  shell.includes(url) ||
+  (url.endsWith('.js') && !url.includes('/pdfjs-') && fs.statSync(path.join(distDir, url)).size <= PRECACHE_MAX_BYTES) ||
+  /(?:inter|jetbrains-mono)-latin-wght-normal/.test(url);
+const template = fs.readFileSync(path.join(webDir, 'scripts', 'sw.template.js'), 'utf8');
+fs.writeFileSync(
+  path.join(distDir, 'sw.js'),
+  template
+    .replace("['PRECACHE']", JSON.stringify(['/', '/favicon.ico', ...assets.filter(isPrecached)]))
+    .replace("['ASSETS']", JSON.stringify(assets)),
+  'utf8'
+);
+
 console.log(`postbuild-seo: generated ${routes.length} route pages, 404.html, and sitemap.xml (${sitemapUrls.length} URLs).`);

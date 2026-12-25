@@ -1,5 +1,6 @@
 import { ArrowLeft, Terminal } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
+import { Link } from '../components/Link';
 import { useI18n } from '../i18n/context';
 import { CLI_ONLY_TOOLS } from '../registry/tools';
 
@@ -9,14 +10,14 @@ export function CliPage({ onNavigate }: { onNavigate: (hash: string) => void }) 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
       <div>
-        <button
-          type="button"
-          onClick={() => onNavigate('/')}
+        <Link
+          to="/"
+          onNavigate={onNavigate}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer mb-4"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{t('backHome')}</span>
-        </button>
+        </Link>
 
         <div className="flex items-center gap-2.5">
           <Terminal className="w-6 h-6 text-[var(--accent)]" />

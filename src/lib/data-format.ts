@@ -1,8 +1,18 @@
-import path from 'node:path';
-import { ExitCode, PixyError } from '../../core/errors.js';
-import { parseCsv } from '../../lib/csv.js';
+import { ExitCode, PixyError } from '../core/errors.js';
+import { detectCsvDelimiter, parseCsv } from './csv.js';
 
 export type DataFormat = 'json' | 'yaml' | 'toml' | 'csv' | 'xml';
+
+/** `[1]` on a line of its own is a JSON array, but also looks like a TOML table header. */
+function isJsonArray(text: string): boolean {
+  if (!text.startsWith('[')) return false;
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Light module on purpose: no YAML/TOML/XML parser imports.
@@ -20,14 +30,16 @@ export function detectDataFormat(filePath: string, raw: string, explicit?: strin
     });
   }
 
-  const ext = path.extname(filePath).toLowerCase();
-  if (ext === '.json') return 'json';
+  const ext = /\.[^./\\]+$/.exec(filePath)?.[0].toLowerCase();
+  if (ext === '.json' || ext === '.jsonc') return 'json';
   if (ext === '.yaml' || ext === '.yml') return 'yaml';
   if (ext === '.toml') return 'toml';
-  if (ext === '.csv') return 'csv';
+  if (ext === '.csv' || ext === '.tsv') return 'csv';
   if (ext === '.xml') return 'xml';
 
   const trimmed = raw.trimStart();
+  if (trimmed.startsWith('<')) return 'xml';
+  if (/^(?:\{|\/\/|\/\*)/.test(trimmed)) return 'json';
   const lines = trimmed
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -38,18 +50,17 @@ export function detectDataFormat(filePath: string, raw: string, explicit?: strin
     const hasTomlAssign = lines.some((l) => /^[A-Za-z0-9_.-]+\s*=\s*.+$/.test(l));
     const hasYamlColon = lines.some((l) => /^[A-Za-z0-9_.-]+\s*:\s/.test(l) || /^[A-Za-z0-9_.-]+:$/.test(l));
     if (hasTomlHeader || (hasTomlAssign && !hasYamlColon)) {
-      return 'toml';
+      return isJsonArray(trimmed) ? 'json' : 'toml';
     }
   }
 
-  if (trimmed.startsWith('{') || trimmed.startsWith('[')) return 'json';
-  if (trimmed.startsWith('<')) return 'xml';
+  if (trimmed.startsWith('[')) return 'json';
 
   if (lines.length >= 2) {
     const hasYamlColon = lines.some((l) => /^[A-Za-z0-9_.-]+\s*:\s/.test(l) || /^[A-Za-z0-9_.-]+:$/.test(l));
     if (!hasYamlColon) {
       try {
-        const rows = parseCsv(trimmed);
+        const rows = parseCsv(trimmed, { delimiter: detectCsvDelimiter(trimmed) });
         if (rows.length >= 2 && rows[0].length >= 2 && rows.slice(1, 5).every((r) => r.length === rows[0].length)) {
           return 'csv';
         }

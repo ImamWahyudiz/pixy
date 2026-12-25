@@ -124,10 +124,10 @@ export default function FaviconGenTool() {
           />
 
           <div>
-            <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">
+            <label htmlFor="favicon-gen-field-1" className="text-xs font-medium text-[var(--text-muted)] block mb-1">
               {lang === 'id' ? 'Lengkungan Sudut' : 'Corner Radius'} ({radius}%)
             </label>
-            <input
+            <input id="favicon-gen-field-1"
               type="range"
               min={0}
               max={50}

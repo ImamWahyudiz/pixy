@@ -1,4 +1,5 @@
-import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { readTextFile } from '../lib/download';
 import type { HandoffPayload } from '../lib/smart-detect';
 
 interface WorkbenchContextValue {
@@ -58,4 +59,18 @@ export function useWorkbench(): WorkbenchContextValue {
   const ctx = useContext(WorkbenchContext);
   if (!ctx) throw new Error('useWorkbench must be used within WorkbenchProvider');
   return ctx;
+}
+
+/** Passes text that was pasted or dropped on the home page to a tool. `name` is the file name, if any. */
+export function useTextHandoff(onText: (text: string, name?: string) => void): void {
+  const { consumeHandoff } = useWorkbench();
+  const callback = useRef(onText);
+  callback.current = onText;
+
+  useEffect(() => {
+    const handoff = consumeHandoff();
+    const file = handoff?.files?.[0];
+    if (handoff?.text) callback.current(handoff.text);
+    else if (file) void readTextFile(file).then((text) => callback.current(text, file.name));
+  }, [consumeHandoff]);
 }

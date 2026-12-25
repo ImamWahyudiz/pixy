@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CopyButton } from '../components/CopyButton';
 import { DropZone } from '../components/DropZone';
 import { SplitPane } from '../components/SplitPane';
+import { useTextHandoff } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
 import { extractDocxBrowser } from '../lib/ooxml';
 
@@ -17,6 +18,7 @@ function toWords(s: string): string[] {
 export default function TextUtilsTool() {
   const { lang } = useI18n();
   const [text, setText] = useState('Hello world from Pixy tools!\nMake everyday text tasks fast.');
+  useTextHandoff(setText);
   const [fileName, setFileName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -129,6 +131,7 @@ export default function TextUtilsTool() {
           </div>
           <textarea
             rows={10}
+            aria-label={lang === 'id' ? 'Teks' : 'Text'}
             value={text}
             onChange={(e) => setText(e.target.value)}
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-sm outline-none focus:border-[var(--accent)]"

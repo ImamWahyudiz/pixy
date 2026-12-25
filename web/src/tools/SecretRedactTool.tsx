@@ -1,8 +1,9 @@
+import { redactSecrets } from '@pixy-lib/redact';
 import { useMemo, useState } from 'react';
 import { CopyButton } from '../components/CopyButton';
 import { SplitPane } from '../components/SplitPane';
+import { useTextHandoff } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
-import { redactSecretsBrowser } from '../lib/redact';
 
 const SAMPLE_ENV = `PORT=3000
 DATABASE_URL=postgres://admin:super_secret_pw@db.internal:5432/app
@@ -15,8 +16,10 @@ export default function SecretRedactTool() {
   const [replacement, setReplacement] = useState('[REDACTED]');
   const [useEntropy, setUseEntropy] = useState(true);
 
+  useTextHandoff(setInput);
+
   const result = useMemo(
-    () => redactSecretsBrowser(input, replacement || '[REDACTED]', useEntropy),
+    () => redactSecrets(input, { replacement: replacement || '[REDACTED]', entropy: useEntropy, bareTokens: useEntropy }),
     [input, replacement, useEntropy]
   );
 
@@ -32,6 +35,7 @@ export default function SecretRedactTool() {
             <div className="flex items-center gap-1.5">
               <span className="text-[var(--text-muted)]">{lang === 'id' ? 'Pengganti:' : 'Mask:'}</span>
               <input
+                aria-label={lang === 'id' ? 'Teks pengganti' : 'Replacement text'}
                 value={replacement}
                 onChange={(e) => setReplacement(e.target.value)}
                 className="w-28 rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1 text-xs font-mono"
@@ -40,6 +44,7 @@ export default function SecretRedactTool() {
           </div>
           <textarea
             rows={12}
+            aria-label={t('inputLabel')}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             spellCheck={false}

@@ -45,6 +45,7 @@ export function createToolContext(
     noClobber?: boolean;
     autoInstall?: boolean;
     warnings?: string[];
+    signal?: AbortSignal;
   } = {}
 ): ToolContext {
   const json = isJsonMode(opts.json);
@@ -58,6 +59,7 @@ export function createToolContext(
     autoInstall: Boolean(opts.autoInstall) || process.env.PIXY_AUTO_INSTALL === '1',
     isTTY,
     registry,
+    signal: opts.signal,
     log(msg: string) {
       if (json) {
         process.stderr.write(`${msg}\n`);
@@ -111,8 +113,13 @@ export async function readInputBuffer(inputPath: string): Promise<Buffer> {
 }
 
 export async function readInputText(inputPath: string): Promise<string> {
-  const buf = await readInputBuffer(inputPath);
-  return buf.toString('utf8');
+  return decodeText(await readInputBuffer(inputPath));
+}
+
+/** Decodes UTF-8, or UTF-16 with a byte order mark (what "> file" writes in Windows PowerShell). */
+export function decodeText(buf: Buffer): string {
+  const encoding = buf[0] === 0xff && buf[1] === 0xfe ? 'utf-16le' : buf[0] === 0xfe && buf[1] === 0xff ? 'utf-16be' : 'utf-8';
+  return new TextDecoder(encoding).decode(buf);
 }
 
 export function normalizeUtf8Lf(text: string): string {

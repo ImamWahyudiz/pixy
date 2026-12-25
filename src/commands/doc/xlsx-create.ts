@@ -1,14 +1,18 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ExitCode, PixyError } from '../../core/errors.js';
-import { cleanPath, writeOutputBuffer } from '../../core/io.js';
+import { cleanPath, decodeText, writeOutputBuffer } from '../../core/io.js';
 import { resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
-import { parseCsv } from '../../lib/csv.js';
+import { mapValues, parseDelimiter } from '../../lib/structured-data.js';
+import { detectCsvDelimiter, parseCsv } from '../../lib/csv.js';
+import { isRawNumber, parseJsonText } from '../../lib/lossless-json.js';
 import { buildXlsx, type XlsxCellValue, type XlsxSheetInput } from '../../lib/xlsx-writer.js';
 
 function normalizeCell(val: unknown): XlsxCellValue {
   if (val === null || val === undefined) return null;
+  // Excel keeps 15 digits of a number, so a longer ID has to be stored as text
+  if (typeof val === 'number' && Number.isInteger(val) && Math.abs(val) >= 1e15) return String(val);
   if (typeof val === 'number' || typeof val === 'boolean' || typeof val === 'string') return val;
   return JSON.stringify(val);
 }
@@ -20,7 +24,7 @@ function coerceCsvCell(raw: string): XlsxCellValue {
   if (trimmed === 'false') return false;
   if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
     const n = Number(trimmed);
-    if (Number.isFinite(n) && String(n) === trimmed) return n;
+    if (Number.isFinite(n) && String(n) === trimmed && trimmed.replace(/\D/g, '').length <= 15) return n;
   }
   return raw;
 }
@@ -53,23 +57,30 @@ function jsonValueToRows(val: unknown, sourceLabel: string): XlsxCellValue[][] {
 function parseInputToSheets(
   rawText: string,
   filePath: string,
-  opts: { delimiter: string; sheetNameOverride?: string }
+  opts: { delimiter?: string; sheetNameOverride?: string }
 ): XlsxSheetInput[] {
   const ext = path.extname(filePath).toLowerCase();
   const baseName = opts.sheetNameOverride || path.parse(filePath).name;
 
   if (ext === '.csv' || ext === '.tsv') {
-    const delimiter = ext === '.tsv' && opts.delimiter === ',' ? '\t' : opts.delimiter;
-    const rows = parseCsv(rawText, { delimiter }).map((r, rIdx) =>
-      rIdx === 0 ? r : r.map(coerceCsvCell)
-    );
-    return [{ name: baseName, rows }];
+    const delimiter = opts.delimiter ?? (ext === '.tsv' ? '\t' : detectCsvDelimiter(rawText));
+    let rows: string[][];
+    try {
+      rows = parseCsv(rawText, { delimiter });
+    } catch (err) {
+      throw new PixyError(`Invalid CSV in ${filePath}: ${err instanceof Error ? err.message : String(err)}`, {
+        code: 'PARSE_ERROR',
+        exitCode: ExitCode.INPUT_ERROR,
+        cause: err,
+      });
+    }
+    return [{ name: baseName, rows: rows.map((r, i) => (i === 0 ? r : r.map(coerceCsvCell))) }];
   }
 
   if (ext === '.json') {
     let parsed: unknown;
     try {
-      parsed = JSON.parse(rawText);
+      parsed = mapValues(parseJsonText(rawText, 'exact-integers').value, (leaf) => (isRawNumber(leaf) ? leaf.rawJSON : leaf));
     } catch (err) {
       throw new PixyError(`Invalid JSON in ${filePath}: ${err instanceof Error ? err.message : String(err)}`, {
         code: 'PARSE_ERROR',
@@ -116,7 +127,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     });
   }
 
-  const delimiter = typeof args.delimiter === 'string' && args.delimiter.length > 0 ? args.delimiter : ',';
+  const delimiter = parseDelimiter(args.delimiter);
   const sheetNameOverride =
     typeof args.sheetName === 'string' && args.sheetName.trim() ? args.sheetName.trim() : undefined;
 
@@ -127,7 +138,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     const absPath = path.resolve(cleanPath(rawInputs[i]));
     let text: string;
     try {
-      text = await fs.readFile(absPath, 'utf8');
+      text = decodeText(await fs.readFile(absPath));
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
         throw new PixyError(`Input file not found: ${absPath}`, {

@@ -96,7 +96,7 @@ export default function ImageDiffTool() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-xs">
             <span className="text-[var(--text-muted)]">Threshold ({threshold}):</span>
-            <input type="range" min={0} max={0.5} step={0.05} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="accent-[var(--accent)]" />
+            <input type="range" min={0} max={0.5} step={0.05} aria-label={lang === 'id' ? 'Batas toleransi' : 'Threshold'} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="accent-[var(--accent)]" />
           </div>
           {stats && (
             <div className="flex items-center gap-3 text-xs">

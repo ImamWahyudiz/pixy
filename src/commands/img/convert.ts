@@ -1,8 +1,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { ExitCode, PixyError } from '../../core/errors.js';
+import { ExitCode, PixyError, reportBatchFailures } from '../../core/errors.js';
 import { cleanPath } from '../../core/io.js';
-import { getAvailableOutputPath, getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
+import {
+  assertNotInput,
+  assertWritable,
+  chooseImageFormat,
+  createBatchNamer,
+  getAvailableOutputPath,
+  getDefaultOutputDir,
+  resolveFileOutput,
+} from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 import { packIco } from '../../lib/ico.js';
 
@@ -53,12 +61,21 @@ async function convertSingleImage(
   sharp: typeof import('sharp').default,
   inputFile: string,
   outputFile: string,
-  opts: { to: ImageTargetFormat; quality: number; bg: string; sizes: number[] }
+  opts: { to: ImageTargetFormat; quality: number; bg: string; sizes: number[] },
+  warn: (msg: string) => void
 ): Promise<{ input: string; output: string; format: ImageTargetFormat; bytes: number }> {
+  assertNotInput(inputFile, outputFile);
+  const meta = await sharp(inputFile).metadata();
+  const pages = meta.pages ?? 1;
+  const animated = pages > 1 && (meta.format === 'gif' || meta.format === 'webp') && (opts.to === 'gif' || opts.to === 'webp');
+  if (pages > 1 && !animated) {
+    warn(`${path.basename(inputFile)} has ${pages} frames or pages; only the first was converted.`);
+  }
   if (opts.to === 'ico') {
     const frames = await Promise.all(
       opts.sizes.map(async (size) => {
         const png = await sharp(inputFile)
+          .autoOrient()
           .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
           .png()
           .toBuffer();
@@ -76,7 +93,7 @@ async function convertSingleImage(
     };
   }
 
-  let pipeline = sharp(inputFile);
+  let pipeline = sharp(inputFile, { animated }).autoOrient();
   if (opts.to === 'jpg' || opts.to === 'jpeg' || opts.to === 'jfif') {
     pipeline = pipeline.flatten({ background: opts.bg }).jpeg({ quality: opts.quality, mozjpeg: true });
   } else if (opts.to === 'png') {
@@ -146,6 +163,8 @@ export const handler: ToolHandler = async (args, ctx) => {
   const { default: sharp } = await import('sharp');
 
   if (stat.isFile()) {
+    const canonical = { jpg: 'jpeg', jfif: 'jpeg' }[to as string] ?? to;
+    chooseImageFormat({ output: args.output, requested: canonical, fallback: canonical, supported: ['jpeg', 'png', 'webp', 'avif', 'ico', 'tiff', 'gif'] });
     const defaultFilename = `${path.parse(inputPath).name}.${to}`;
     const outPath = await resolveFileOutput({
       inputPath,
@@ -156,7 +175,7 @@ export const handler: ToolHandler = async (args, ctx) => {
       noClobber: ctx.noClobber,
       allowStdout: false,
     });
-    const converted = await convertSingleImage(sharp, inputPath, outPath, { to, quality, bg, sizes });
+    const converted = await convertSingleImage(sharp, inputPath, outPath, { to, quality, bg, sizes }, ctx.warn);
     return {
       data: {
         format: to,
@@ -193,28 +212,21 @@ export const handler: ToolHandler = async (args, ctx) => {
       : getDefaultOutputDir(inputPath, true, 'img', 'convert');
     await fs.mkdir(outDir, { recursive: true });
 
+    const nameOutput = createBatchNamer(files);
     const results: { input: string; output: string; format: ImageTargetFormat; bytes: number }[] = [];
+    const failed: { file: string; error: string }[] = [];
     for (const file of files) {
+      ctx.signal?.throwIfAborted();
       const targetName = `${path.parse(file).name}.${to}`;
-      let outFile: string;
-      if (explicitOut) {
-        outFile = path.join(outDir, targetName);
-        if (ctx.noClobber) {
-          try {
-            await fs.access(outFile);
-            throw new PixyError(`Output file already exists (--no-clobber): ${outFile}`, {
-              code: 'OUTPUT_EXISTS',
-              exitCode: ExitCode.INPUT_ERROR,
-            });
-          } catch (err) {
-            if (err instanceof PixyError) throw err;
-          }
-        }
-      } else {
-        outFile = await getAvailableOutputPath(outDir, targetName);
+      try {
+        const outFile = explicitOut ? nameOutput(outDir, targetName) : await getAvailableOutputPath(outDir, targetName);
+        if (explicitOut) await assertWritable(outFile, ctx.noClobber);
+        results.push(await convertSingleImage(sharp, file, outFile, { to, quality, bg, sizes }, ctx.warn));
+      } catch (err) {
+        failed.push({ file, error: err instanceof Error ? err.message : String(err) });
       }
-      results.push(await convertSingleImage(sharp, file, outFile, { to, quality, bg, sizes }));
     }
+    reportBatchFailures(failed, results.length, ctx.warn);
 
     return {
       data: {
@@ -222,8 +234,12 @@ export const handler: ToolHandler = async (args, ctx) => {
         count: results.length,
         outputDir: outDir,
         files: results,
+        failed,
       },
-      text: `Converted ${results.length} image(s) to ${to} in ${outDir}`,
+      text: [
+        `Converted ${results.length} image(s) to ${to} in ${outDir}`,
+        ...failed.map((item) => ` - failed: ${item.file}: ${item.error}`),
+      ].join('\n'),
     };
   }
 

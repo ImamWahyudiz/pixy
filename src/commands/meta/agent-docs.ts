@@ -17,7 +17,7 @@ export const handler: ToolHandler = async (args, ctx) => {
     '### Discovery & Contracts',
     '- List tools: `pixy catalog --json`',
     '- Inspect schema: `pixy describe <tool-id> --json`',
-    '- MCP server (stdio JSON-RPC 2.0): `pixy mcp` (exposes 3 progressive tools: `pixy_catalog`, `pixy_describe`, `pixy_run`; or `--expose <domain,...>`)',
+    '- MCP server (stdio JSON-RPC 2.0): `pixy mcp` (exposes 3 progressive tools: `pixy_catalog`, `pixy_describe`, `pixy_run`; or `--expose <domain,...>`; also `--cwd <dir>`, `--no-clobber`, `--max-output <chars>`)',
     '- Prefer MCP for multi-step work: keep one `pixy mcp` process alive and call `pixy_run`. One discovery call per tool pays off across commands; each separate CLI call pays ~150 ms of process startup.',
     '- Optional packs: `pixy pack list|install|remove|verify` (`pdf-render`, `video`, `ocr`, `diagram-full`)',
     '- Structured output: pass `--json` (or `PIXY_OUTPUT=json`) for `{ ok, tool, data, warnings, error, meta }` on `stdout`; logs go to `stderr`.',

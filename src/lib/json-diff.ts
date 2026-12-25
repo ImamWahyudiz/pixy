@@ -14,11 +14,20 @@ function escapePointerToken(token: string): string {
 }
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
-  return typeof val === 'object' && val !== null && !Array.isArray(val);
+  return typeof val === 'object' && val !== null && !Array.isArray(val) && scalarText(val) === null;
+}
+
+/** Text of an object that stands for one value: a date, or an integer too large for a float. */
+function scalarText(val: unknown): string | null {
+  if (val instanceof Date) return Number.isNaN(val.getTime()) ? String(val) : val.toISOString();
+  const raw = (val as { rawJSON?: unknown } | null)?.rawJSON;
+  return typeof raw === 'string' && Object.isFrozen(val) ? raw : null;
 }
 
 export function structuralDiff(a: unknown, b: unknown, basePath = ''): DiffOp[] {
   if (Object.is(a, b)) return [];
+  const textA = scalarText(a);
+  if (textA !== null && textA === scalarText(b)) return [];
 
   if (Array.isArray(a) && Array.isArray(b)) {
     const ops: DiffOp[] = [];

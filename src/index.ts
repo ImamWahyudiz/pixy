@@ -244,9 +244,18 @@ async function main(): Promise<void> {
     .description('Start progressive MCP stdio JSON-RPC 2.0 server (default: 3 low-context meta-tools)')
     .exitOverride()
     .option('--expose <domains>', 'Comma-separated domains to expose directly (or "all")')
-    .action(async (opts: { expose?: string }) => {
+    .option('--cwd <dir>', 'Folder that relative paths in tool arguments start from')
+    .option('--max-output <chars>', 'Longest tool result to return in full; larger ones are previewed and saved to a file', '40000')
+    .action(async (opts: { expose?: string; cwd?: string; maxOutput: string }) => {
+      const maxOutput = Number(opts.maxOutput);
+      if (!Number.isInteger(maxOutput) || maxOutput < 1000) {
+        throw new PixyError(`--max-output must be a whole number of at least 1000 (got "${opts.maxOutput}").`, {
+          code: 'INVALID_OPTION',
+        });
+      }
+      if (opts.cwd) process.chdir(cleanPath(opts.cwd));
       const { startMcpServer } = await import('./mcp/server.js');
-      await startMcpServer(registry, { expose: opts.expose });
+      await startMcpServer(registry, { expose: opts.expose, maxOutput, noClobber: program.opts().clobber === false });
     });
   if (jsonFlag) {
     mcpCmd.configureOutput({ writeErr: () => {}, outputError: () => {} });

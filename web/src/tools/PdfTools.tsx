@@ -262,10 +262,10 @@ export default function PdfTools() {
                 {splitFile.name} — <span className="text-[var(--text-muted)]">{splitPageCount} {lang === 'id' ? 'halaman' : 'pages'}</span>
               </div>
               <div>
-                <label className="text-xs text-[var(--text-muted)] block mb-1">
+                <label htmlFor="pdf-field-1" className="text-xs text-[var(--text-muted)] block mb-1">
                   {lang === 'id' ? 'Halaman yang diambil (contoh: 1-3, 5)' : 'Pages to extract (e.g. 1-3, 5)'}
                 </label>
-                <input
+                <input id="pdf-field-1"
                   value={pageRange}
                   onChange={(e) => setPageRange(e.target.value)}
                   className="w-full max-w-xs rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-mono outline-none focus:border-[var(--accent)]"
@@ -298,6 +298,7 @@ export default function PdfTools() {
               <div className="flex items-center gap-3 text-xs">
                 <span className="text-[var(--text-muted)]">{lang === 'id' ? 'Ukuran halaman:' : 'Page size:'}</span>
                 <select
+                  aria-label={lang === 'id' ? 'Ukuran halaman' : 'Page size'}
                   value={pageFit}
                   onChange={(e) => setPageFit(e.target.value as 'image' | 'a4')}
                   className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs outline-none"

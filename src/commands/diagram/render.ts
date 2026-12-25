@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { readInputText, writeOutputText } from '../../core/io.js';
-import { resolveFileOutput } from '../../core/output.js';
+import { chooseImageFormat, resolveFileOutput } from '../../core/output.js';
 import { ensurePackInstalled, findSystemBrowser, resolvePackPackageEntry } from '../../core/packs.js';
 import { ToolHandler } from '../../core/types.js';
 import { lintMermaid, stripMermaidFrontmatter } from '../../lib/mermaid-lint.js';
@@ -42,7 +42,12 @@ export const handler: ToolHandler = async (args, ctx) => {
     });
   }
 
-  const format = typeof args.format === 'string' ? args.format : 'svg';
+  const format = chooseImageFormat({
+    output: args.output,
+    requested: typeof args.format === 'string' ? args.format : undefined,
+    fallback: 'svg',
+    supported: ['svg', 'png', 'webp'],
+  });
   if (!['svg', 'png', 'webp'].includes(format)) {
     throw new PixyError('--format must be svg, png, or webp.', {
       code: 'INVALID_OPTION',

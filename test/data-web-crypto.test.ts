@@ -262,4 +262,87 @@ describe('data, web, and crypto domain commands', () => {
     assert.equal(bad.code, 1);
     assert.equal(JSON.parse(bad.stdout).error.code, 'INVALID_CRON');
   });
+
+  it('data set and delete leave every other number exactly as written', async () => {
+    const dir = await makeTempDir();
+    const cases: { file: string; before: string; after: string }[] = [
+      {
+        file: 'n.json',
+        before: '{\n  "id": 12345678901234567890,\n  "ratio": 1.10,\n  "port": 1,\n  "old": 0\n}\n',
+        after: '{\n  "id": 12345678901234567890,\n  "ratio": 1.10,\n  "port": 2\n}\n',
+      },
+      {
+        file: 'n.yaml',
+        before: 'id: 12345678901234567890\nratio: 1.10\nmode: 0o17\nmask: 0x1F\nport: 1\nold: 0\n',
+        after: 'id: 12345678901234567890\nratio: 1.10\nmode: 0o17\nmask: 0x1F\nport: 2\n',
+      },
+      {
+        file: 'n.toml',
+        before: 'id = 9007199254740993\nratio = 1.10\nport = 1\nold = 0\n',
+        after: 'id = 9007199254740993\nratio = 1.10\nport = 2\n',
+      },
+    ];
+    for (const c of cases) {
+      const file = path.join(dir, c.file);
+      await fs.writeFile(file, c.before, 'utf8');
+      const set = await runCli(['data', 'set', file, 'port', '2', '--in-place', '--json']);
+      assert.equal(set.code, 0, set.stdout);
+      const del = await runCli(['data', 'delete', file, 'old', '--in-place', '--json']);
+      assert.equal(del.code, 0, del.stdout);
+      assert.equal(await fs.readFile(file, 'utf8'), c.after);
+    }
+  });
+
+  it('data set writes numeric-looking values as typed', async () => {
+    const dir = await makeTempDir();
+    const setAndRead = async (name: string, before: string, key: string, value: string) => {
+      const file = path.join(dir, name);
+      await fs.writeFile(file, before, 'utf8');
+      const res = await runCli(['data', 'set', file, key, value, '--in-place', '--json']);
+      assert.equal(res.code, 0, res.stdout);
+      return fs.readFile(file, 'utf8');
+    };
+
+    assert.equal(await setAndRead('a.yaml', 'v: 1.50 # pin\n', 'v', '1.10'), 'v: 1.10 # pin\n');
+    assert.equal(await setAndRead('b.yaml', 'v: 1.50\n', 'v', '2'), 'v: 2\n');
+    assert.equal(await setAndRead('c.yaml', 'a: 1\n', 'zip', '00123'), 'a: 1\nzip: "00123"\n');
+    assert.equal(await setAndRead('d.yaml', 'a: 1\n', 'b.id', '12345678901234567890'), 'a: 1\nb:\n  id: 12345678901234567890\n');
+    assert.equal(
+      await setAndRead('e.yaml', 'a: 1\n', 'b', '{"id":12345678901234567890,"l":[1.10]}'),
+      'a: 1\nb:\n  id: 12345678901234567890\n  l:\n    - 1.10\n'
+    );
+    assert.equal(await setAndRead('a.json', '{\n  "v": 1\n}\n', 'v', '1.10'), '{\n  "v": 1.10\n}\n');
+    assert.equal(await setAndRead('b.json', '{\n  "v": 1\n}\n', 'v', '00123'), '{\n  "v": "00123"\n}\n');
+    // A number in the way of a deeper path is replaced by an object, as before.
+    assert.equal(await setAndRead('c.json', '{\n  "v": 1.10\n}\n', 'v.x', '1'), '{\n  "v": {\n    "x": 1\n  }\n}\n');
+    assert.equal(await setAndRead('a.toml', 'v = 1\n', 'v', '9007199254740993'), 'v = 9007199254740993\n');
+    assert.equal(await setAndRead('b.toml', 'v = 1\n', 'v', '00123'), 'v = "00123"\n');
+    assert.match(await setAndRead('c.toml', 'v = 1\n', 'v', '[1e30]'), /^v = \[ ?1(?:\.0)?e\+?30 ?\]\n$/);
+  });
+
+  it('data get reads large integers exactly and rejects invalid targets cleanly', async () => {
+    const dir = await makeTempDir();
+    const run = async (name: string, content: string, args: string[]) => {
+      const file = path.join(dir, name);
+      await fs.writeFile(file, content, 'utf8');
+      return runCli(['data', args[0], file, ...args.slice(1), '--json']);
+    };
+    const errorCode = (stdout: string) => JSON.parse(stdout).error?.code;
+
+    const toml = 'id = 9007199254740993\nn = 1\nlist = [9007199254740993]\nday = 2024-01-01\n';
+    assert.match((await run('g.toml', toml, ['get', 'id'])).stdout, /"value": 9007199254740993\b/);
+    assert.match((await run('g.toml', toml, ['get', 'list'])).stdout, /9007199254740993\b/);
+    assert.equal(JSON.parse((await run('g.toml', toml, ['get', 'n'])).stdout).data.value, 1);
+    assert.match((await run('g.toml', toml, ['get', 'day'])).stdout, /2024-01-01/);
+
+    // TOML integers are signed 64-bit; other tools could not read anything larger.
+    const tooBig = await run('b.toml', 'v = 1\n', ['set', 'v', '12345678901234567890']);
+    assert.equal(tooBig.code, 1);
+    assert.equal(errorCode(tooBig.stdout), 'INVALID_OPTION');
+
+    const scalarRoot = await run('s.json', '1.10', ['set', 'a', '5']);
+    assert.equal(scalarRoot.code, 1);
+    assert.equal(errorCode(scalarRoot.stdout), 'INVALID_DOCUMENT');
+    assert.equal(errorCode((await run('w.json', '{"id":1.10}', ['get', 'id.rawJSON'])).stdout), 'PATH_NOT_FOUND');
+  });
 });

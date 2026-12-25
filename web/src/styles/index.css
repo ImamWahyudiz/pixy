@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 :root {
   --bg: #fafafa;
@@ -54,7 +56,7 @@ body {
   padding: 0;
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -62,7 +64,22 @@ body {
 code,
 pre,
 .font-mono {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Buttons and fields large enough for a finger, without changing the compact desktop layout */
+@media (pointer: coarse) {
+  button,
+  select,
+  header a,
+  aside a,
+  input:not([type='checkbox'], [type='radio'], [type='file']) {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  label:has(> input[type='checkbox']) {
+    min-height: 40px;
+  }
 }
 
 /* Crisp subtle scrollbars */

@@ -21,18 +21,17 @@ interface RunStyle {
 }
 
 function renderRunXml(text: string, style: RunStyle = {}): string {
+  // Element order follows the OOXML schema, which strict readers enforce
   const rPrParts: string[] = [];
+  if (style.code) rPrParts.push('<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>');
   if (style.bold) rPrParts.push('<w:b/>');
   if (style.italic) rPrParts.push('<w:i/>');
   if (style.strike) rPrParts.push('<w:strike/>');
-  if (style.code) {
-    rPrParts.push('<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>');
-    rPrParts.push('<w:shd w:val="clear" w:color="auto" w:fill="F1F5F9"/>');
-  }
   if (style.linkColor) {
     rPrParts.push('<w:color w:val="0369A1"/>');
     rPrParts.push('<w:u w:val="single"/>');
   }
+  if (style.code) rPrParts.push('<w:shd w:val="clear" w:color="auto" w:fill="F1F5F9"/>');
   const rPr = rPrParts.length > 0 ? `<w:rPr>${rPrParts.join('')}</w:rPr>` : '';
   return `<w:r>${rPr}<w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r>`;
 }
@@ -102,7 +101,7 @@ function renderTableXml(
     })
     .join('');
 
-  return `<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/></w:tblBorders></w:tblPr>${trXml}</w:tbl>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/></w:tblBorders></w:tblPr><w:tblGrid>${'<w:gridCol/>'.repeat(headers.length)}</w:tblGrid>${trXml}</w:tbl>`;
 }
 
 function renderBlockXml(block: BlockNode, rels: HyperlinkRel[]): string {
@@ -117,15 +116,14 @@ function renderBlockXml(block: BlockNode, rels: HyperlinkRel[]): string {
   if (block.type === 'blockquote') {
     return renderParagraphXml(
       renderInlinesXml(block.inlines, rels, { italic: true }),
-      '<w:ind w:left="480"/><w:pBdr><w:left w:val="single" w:sz="12" w:space="12" w:color="94A3B8"/></w:pBdr><w:spacing w:after="120"/>'
+      '<w:pBdr><w:left w:val="single" w:sz="12" w:space="12" w:color="94A3B8"/></w:pBdr><w:spacing w:after="120"/><w:ind w:left="480"/>'
     );
   }
   if (block.type === 'list') {
     return block.items
-      .map((item, idx) => {
-        const prefix = block.ordered ? `${idx + 1}. ` : '• ';
-        const inner = renderRunXml(prefix) + renderInlinesXml(item, rels);
-        return renderParagraphXml(inner, '<w:ind w:left="360"/><w:spacing w:after="60"/>');
+      .map((item) => {
+        const inner = renderRunXml(`${item.marker} `) + renderInlinesXml(item.inlines, rels);
+        return renderParagraphXml(inner, `<w:spacing w:after="60"/><w:ind w:left="${360 * (item.level + 1)}"/>`);
       })
       .join('');
   }
@@ -139,7 +137,7 @@ function renderBlockXml(block: BlockNode, rels: HyperlinkRel[]): string {
       .join('');
     return renderParagraphXml(
       runs,
-      '<w:shd w:val="clear" w:color="auto" w:fill="F1F5F9"/><w:ind w:left="240" w:right="240"/><w:spacing w:before="80" w:after="120"/>'
+      '<w:shd w:val="clear" w:color="auto" w:fill="F1F5F9"/><w:spacing w:before="80" w:after="120"/><w:ind w:left="240" w:right="240"/>'
     );
   }
   if (block.type === 'table') {

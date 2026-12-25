@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { ToolLayout } from './components/ToolLayout';
 import { ThemeProvider } from './context/ThemeContext';
@@ -7,6 +8,7 @@ import { WorkbenchProvider, useWorkbench } from './context/WorkbenchContext';
 import { I18nProvider, useI18n } from './i18n/context';
 import { CliPage } from './pages/CliPage';
 import { HomePage } from './pages/HomePage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { getToolById } from './registry/tools';
 
 const SITE_ORIGIN = 'https://pixy.imamwahyudiz.my.id';
@@ -40,7 +42,7 @@ function AppInner() {
   const [route, setRoute] = useState<string>(getInitialRoute);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { recordRecent } = useWorkbench();
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
 
   const navigate = (path: string) => {
     const next = normalizePath(path);
@@ -70,6 +72,7 @@ function AppInner() {
 
   const toolMatch = /^\/tools\/([^/?]+)/.exec(route);
   const activeTool = toolMatch ? getToolById(toolMatch[1]) : undefined;
+  const notFound = !activeTool && route !== '/' && route !== '/index.html' && route !== '/cli';
 
   useEffect(() => {
     if (activeTool) {
@@ -98,6 +101,8 @@ function AppInner() {
       title = `${activeTool.name[lang]} — Pixy`;
       desc = activeTool.description[lang];
       canonicalPath = `/tools/${activeTool.id}`;
+    } else if (notFound) {
+      title = `${t('notFoundTitle')} — Pixy`;
     }
 
     const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
@@ -117,7 +122,7 @@ function AppInner() {
       document.head.appendChild(canonicalEl);
     }
     canonicalEl.setAttribute('href', canonicalUrl);
-  }, [route, activeTool, lang]);
+  }, [route, activeTool, notFound, lang, t]);
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -127,16 +132,20 @@ function AppInner() {
         <CliPage onNavigate={navigate} />
       ) : activeTool ? (
         <ToolLayout tool={activeTool} onNavigate={navigate}>
-          <Suspense
-            fallback={
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center text-sm text-[var(--text-muted)]">
-                Loading...
-              </div>
-            }
-          >
-            <activeTool.component />
-          </Suspense>
+          <ErrorBoundary key={activeTool.id} title={t('toolFailed')} retryLabel={t('reload')}>
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center text-sm text-[var(--text-muted)]">
+                  Loading...
+                </div>
+              }
+            >
+              <activeTool.component />
+            </Suspense>
+          </ErrorBoundary>
         </ToolLayout>
+      ) : notFound ? (
+        <NotFoundPage route={route} onNavigate={navigate} />
       ) : (
         <HomePage onNavigate={navigate} />
       )}

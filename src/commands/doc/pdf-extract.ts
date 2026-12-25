@@ -3,7 +3,7 @@ import path from 'node:path';
 import { extractImages, extractText, getDocumentProxy, registerImageDecoders } from 'unpdf';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath, writeOutputText } from '../../core/io.js';
-import { getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
+import { assertWritable, getDefaultOutputDir, resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 
 export function parsePageSelection(spec: string | undefined, maxPages: number): number[] {
@@ -100,6 +100,7 @@ export const handler: ToolHandler = async (args, ctx) => {
           const im = imgs[i];
           const filename = `${base}_p${pageNum}_img${i + 1}.${imgFormat}`;
           const target = path.join(imgDir, filename);
+          await assertWritable(target, ctx.noClobber);
           let pipeline = sharp(Buffer.from(im.data), {
             raw: { width: im.width, height: im.height, channels: 4 },
           });

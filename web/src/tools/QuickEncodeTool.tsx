@@ -165,6 +165,7 @@ export default function QuickEncodeTool() {
           </div>
           <textarea
             rows={4}
+            aria-label={lang === 'id' ? 'Teks atau Base64' : 'Text or Base64'}
             value={b64In}
             onChange={(e) => setB64In(e.target.value)}
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-xs font-mono outline-none focus:border-[var(--accent)]"
@@ -197,6 +198,7 @@ export default function QuickEncodeTool() {
           </div>
           <textarea
             rows={3}
+            aria-label="URL"
             value={urlIn}
             onChange={(e) => setUrlIn(e.target.value)}
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-xs font-mono outline-none focus:border-[var(--accent)]"
@@ -215,6 +217,7 @@ export default function QuickEncodeTool() {
         <div className="flex flex-col gap-3">
           <textarea
             rows={3}
+            aria-label="JWT"
             value={jwtIn}
             onChange={(e) => setJwtIn(e.target.value)}
             placeholder="eyJhbGciOi..."
@@ -257,6 +260,7 @@ export default function QuickEncodeTool() {
                   type="number"
                   min={1}
                   max={50}
+                  aria-label={lang === 'id' ? 'Jumlah UUID' : 'Number of UUIDs'}
                   value={uuidCount}
                   onChange={(e) => setUuidCount(Math.max(1, Math.min(50, Number(e.target.value))))}
                   className="w-14 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs"
@@ -297,7 +301,7 @@ export default function QuickEncodeTool() {
             </div>
             <div className="flex items-center justify-between text-xs">
               <span>{lang === 'id' ? 'Panjang' : 'Length'}: {pwLen}</span>
-              <input type="range" min={8} max={64} value={pwLen} onChange={(e) => setPwLen(Number(e.target.value))} className="w-36 accent-[var(--accent)]" />
+              <input type="range" min={8} max={64} aria-label={lang === 'id' ? 'Panjang password' : 'Password length'} value={pwLen} onChange={(e) => setPwLen(Number(e.target.value))} className="w-36 accent-[var(--accent)]" />
             </div>
             <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
               <input type="checkbox" checked={pwSymbols} onChange={(e) => setPwSymbols(e.target.checked)} />
@@ -311,6 +315,7 @@ export default function QuickEncodeTool() {
         <div className="flex flex-col gap-3">
           <textarea
             rows={3}
+            aria-label={lang === 'id' ? 'Teks untuk di-hash' : 'Text to hash'}
             value={hashIn}
             onChange={(e) => setHashIn(e.target.value)}
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-xs font-mono outline-none focus:border-[var(--accent)]"

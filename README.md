@@ -152,7 +152,7 @@ process (~150 ms here), so a long chain of `pixy` commands is the slow path.
 - **Non-TTY Safe**: Never hangs on prompts when `stdin`/`stdout` are non-interactive; exits `1` immediately if called with no args.
 - **Pipes & Paths**: Supports `-` for stdin/stdout in CLI text mode, accepts Windows drag-and-drop quoted paths, and normalizes UTF-8 (no BOM) + LF on every platform.
 - **Contextual Outputs**: Omitting `-o` writes safely with `name (1).ext` numbering (`<root>/compress` for `img compress`, `<root>/pixy-out/<domain>` for others); explicit `-o <file>` overwrites deterministically unless `--no-clobber`.
-- **Progressive MCP Server**: `pixy mcp` exposes 3 low-context meta-tools (`pixy_catalog`, `pixy_describe`, `pixy_run`) over stdio JSON-RPC 2.0 with `inputSchema` validation and inline PNG/WebP image blocks, or pass `--expose img,diagram` to expose domain tools directly.
+- **Progressive MCP Server**: `pixy mcp` exposes 3 low-context meta-tools (`pixy_catalog`, `pixy_describe`, `pixy_run`) over stdio JSON-RPC 2.0 with `inputSchema` validation and inline PNG/WebP/JPEG image blocks. `--expose img,diagram` exposes domain tools directly, `--cwd <dir>` sets where relative paths start, `--no-clobber` refuses to replace existing files, and results over `--max-output` characters (40000) come back as a preview with the full data in a temporary file.
 
 ---
 

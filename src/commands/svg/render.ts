@@ -2,7 +2,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { readInputText } from '../../core/io.js';
-import { resolveFileOutput } from '../../core/output.js';
+import { chooseImageFormat, resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 import { flattenSvgCss } from '../../lib/svg-flatten.js';
 
@@ -21,7 +21,12 @@ export const handler: ToolHandler = async (args, ctx) => {
   }
 
   const density = args.density !== undefined ? Number(args.density) : 144;
-  const format = typeof args.format === 'string' ? args.format : 'png';
+  const format = chooseImageFormat({
+    output: args.output,
+    requested: typeof args.format === 'string' ? args.format : undefined,
+    fallback: 'png',
+    supported: ['png', 'webp'],
+  });
   if (!['png', 'webp'].includes(format)) {
     throw new PixyError('--format must be png or webp.', {
       code: 'INVALID_OPTION',

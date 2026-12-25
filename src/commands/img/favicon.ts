@@ -9,6 +9,7 @@ import { IcoFrame, packIco } from '../../lib/ico.js';
 
 async function renderSquarePng(inputPath: string, size: number): Promise<Buffer> {
   return sharp(inputPath)
+    .autoOrient()
     .resize(size, size, {
       fit: 'contain',
       background: { r: 0, g: 0, b: 0, alpha: 0 },

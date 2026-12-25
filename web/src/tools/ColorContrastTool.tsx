@@ -44,17 +44,18 @@ export default function ColorContrastTool() {
         <>
           <div className="flex flex-col gap-3">
             <div>
-              <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">
+              <label htmlFor="color-contrast-field-1" className="text-xs font-medium text-[var(--text-muted)] block mb-1">
                 {lang === 'id' ? 'Warna Utama / Teks (HEX, RGB, HSL, OKLCH)' : 'Foreground Color (HEX, RGB, HSL, OKLCH)'}
               </label>
               <div className="flex items-center gap-2">
-                <input
+                <input id="color-contrast-field-1"
                   type="color"
                   value={formats?.hex.slice(0, 7) ?? '#000000'}
                   onChange={(e) => setFgInput(e.target.value)}
                   className="w-10 h-10 rounded-lg cursor-pointer border border-[var(--border)] bg-transparent shrink-0"
                 />
                 <input
+                  aria-label={lang === 'id' ? 'Kode warna teks' : 'Text color code'}
                   value={fgInput}
                   onChange={(e) => setFgInput(e.target.value)}
                   className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm font-mono outline-none focus:border-[var(--accent)]"
@@ -63,17 +64,18 @@ export default function ColorContrastTool() {
             </div>
 
             <div>
-              <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">
+              <label htmlFor="color-contrast-field-2" className="text-xs font-medium text-[var(--text-muted)] block mb-1">
                 {lang === 'id' ? 'Warna Latar (untuk cek kontras)' : 'Background Color (for contrast check)'}
               </label>
               <div className="flex items-center gap-2">
-                <input
+                <input id="color-contrast-field-2"
                   type="color"
                   value={bgFormats?.hex.slice(0, 7) ?? '#ffffff'}
                   onChange={(e) => setBgInput(e.target.value)}
                   className="w-10 h-10 rounded-lg cursor-pointer border border-[var(--border)] bg-transparent shrink-0"
                 />
                 <input
+                  aria-label={lang === 'id' ? 'Kode warna latar' : 'Background color code'}
                   value={bgInput}
                   onChange={(e) => setBgInput(e.target.value)}
                   className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm font-mono outline-none focus:border-[var(--accent)]"

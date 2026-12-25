@@ -1,5 +1,6 @@
 import { ArrowRight, Search, Sparkles, Terminal, Upload, X } from 'lucide-react';
 import React, { useMemo, useRef, useState } from 'react';
+import { Link } from '../components/Link';
 import { ToolIcon } from '../components/ToolIcon';
 import { useWorkbench } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
@@ -89,6 +90,7 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('searchPlaceholder')}
+              aria-label={t('searchPlaceholder')}
               className="flex-1 bg-transparent text-sm text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]"
             />
             {isSearching && (
@@ -100,6 +102,7 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
                 }}
                 className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
                 title={t('clearInput')}
+                aria-label={t('clearInput')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -107,6 +110,7 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
+              aria-label={t('dropHintMulti')}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
@@ -124,6 +128,12 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
               }}
             />
           </div>
+
+          {droppedFiles.length > 0 && smartSuggestions.length === 0 && (
+            <p role="status" className="px-3.5 py-2.5 border-t border-[var(--border)] text-left text-xs text-[var(--text-muted)]">
+              {t('noFileAction')} {droppedFiles.map((f) => f.name).join(', ')}
+            </p>
+          )}
 
           {smartSuggestions.length > 0 && (
             <div className="px-3.5 py-2.5 border-t border-[var(--border)] bg-[var(--accent-soft)]/50 text-left flex flex-col gap-2">
@@ -162,17 +172,17 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {recentTools.map((tool) => (
-              <button
+              <Link
                 key={tool.id}
-                type="button"
-                onClick={() => onNavigate(`/tools/${tool.id}`)}
+                to={`/tools/${tool.id}`}
+                onNavigate={onNavigate}
                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] hover:bg-[var(--surface-hover)] text-left cursor-pointer transition-colors"
               >
                 <span className="w-7 h-7 rounded-lg bg-[var(--surface-subtle)] flex items-center justify-center shrink-0">
                   <ToolIcon name={tool.icon} className="w-4 h-4 text-[var(--accent)]" />
                 </span>
                 <span className="text-xs font-medium text-[var(--text)] truncate">{tool.name[lang]}</span>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
@@ -186,10 +196,10 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {featuredTools.map((tool) => (
-              <button
+              <Link
                 key={tool.id}
-                type="button"
-                onClick={() => onNavigate(`/tools/${tool.id}`)}
+                to={`/tools/${tool.id}`}
+                onNavigate={onNavigate}
                 className="group rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left hover:border-[var(--accent)] hover:shadow-sm cursor-pointer transition-all flex flex-col gap-2.5"
               >
                 <div className="flex items-center justify-between">
@@ -202,7 +212,7 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
                   <div className="text-sm font-semibold text-[var(--text)]">{tool.name[lang]}</div>
                   <p className="text-xs text-[var(--text-muted)] mt-1 line-clamp-2">{tool.description[lang]}</p>
                 </div>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
@@ -217,6 +227,7 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={category === cat.id}
                 onClick={() => setCategory(cat.id)}
                 className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
                   category === cat.id
@@ -227,14 +238,14 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
                 {cat.label}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => onNavigate('/cli')}
+            <Link
+              to="/cli"
+              onNavigate={onNavigate}
               className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
             >
               <Terminal className="w-3 h-3" />
               <span>{t('cliOnlyBadge')}</span>
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -245,10 +256,10 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredTools.map((tool) => (
-              <button
+              <Link
                 key={tool.id}
-                type="button"
-                onClick={() => onNavigate(`/tools/${tool.id}`)}
+                to={`/tools/${tool.id}`}
+                onNavigate={onNavigate}
                 className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-left hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]/40 cursor-pointer transition-colors"
               >
                 <span className="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] flex items-center justify-center shrink-0 mt-0.5">
@@ -258,7 +269,7 @@ export function HomePage({ onNavigate }: { onNavigate: (hash: string) => void })
                   <div className="text-sm font-medium text-[var(--text)]">{tool.name[lang]}</div>
                   <p className="text-xs text-[var(--text-muted)] mt-0.5 line-clamp-2">{tool.description[lang]}</p>
                 </div>
-              </button>
+              </Link>
             ))}
           </div>
         )}
