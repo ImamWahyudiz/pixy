@@ -180,12 +180,29 @@ function preview(value: unknown, limit: number): unknown {
 let overflowDir: Promise<string> | undefined;
 let overflowCount = 0;
 
+/** Removes the result files of servers that were killed before they could clean up. */
+async function removeStaleOverflow(): Promise<void> {
+  const isRunning = (pid: number) => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch (err) {
+      return (err as NodeJS.ErrnoException).code !== 'ESRCH';
+    }
+  };
+  for (const name of await fs.readdir(os.tmpdir())) {
+    const pid = /^pixy-mcp-(\d+)-[A-Za-z0-9]{6}$/.exec(name)?.[1];
+    if (!pid || isRunning(Number(pid))) continue;
+    await fs.rm(path.join(os.tmpdir(), name), { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 /** Returns `data` when it fits. Otherwise returns a preview and saves the full value to a file. */
 async function limitData(tool: string, data: unknown, maxOutput: number, warnings: string[]) {
   const full = JSON.stringify(data) ?? 'null';
   if (full.length <= maxOutput) return { data, truncated: false };
 
-  overflowDir ??= fs.mkdtemp(path.join(os.tmpdir(), 'pixy-mcp-'));
+  overflowDir ??= fs.mkdtemp(path.join(os.tmpdir(), `pixy-mcp-${process.pid}-`));
   const file = path.join(await overflowDir, `${tool}-${++overflowCount}.json`);
   await fs.writeFile(file, full, { mode: 0o600 });
   warnings.push(
@@ -303,6 +320,7 @@ export async function startMcpServer(
   registry: ToolRegistryLike,
   options: { expose?: string; noClobber?: boolean; maxOutput?: number } = {}
 ): Promise<void> {
+  removeStaleOverflow().catch(() => {});
   setStdioGuard({ blockStdin: true, blockStdout: true });
   const exposedMap = buildExposedToolsMap(registry, options.expose);
   const metaTools = buildMetaTools(registry);

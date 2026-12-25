@@ -71,6 +71,34 @@ describe('redactSecrets', () => {
     assert.deepEqual(res.findings, []);
   });
 
+  it('masks tokens and passwords that look like code', () => {
+    const dotted = 'aB3xYz9QwErTyUi.k7LmN0p.QrStUv4wXyZ1';
+    for (const text of [
+      `BOT_TOKEN=${dotted}`,
+      `token: ${dotted}`,
+      `token = ${dotted}`,
+      `run?token=${dotted}`,
+      'API_KEY=aB3xYz9QwErTy.kLmN0pQrStUv',
+      'PASSWORD=Xk9(fT7qLmZ2pW8vRb4)',
+      'PASSWORD=correct.horse',
+      'password: correct.horse',
+    ]) {
+      const { redactedText } = redactSecrets(text);
+      assert.ok(redactedText.endsWith(R) && !/horse|QrSt|kLmN|fT7q/.test(redactedText), redactedText);
+    }
+    const code = 'token = getToken(req)\n  password=config.password,\n  token: req.headers.auth,\n  apiKey: loadKey(),';
+    assert.equal(redactSecrets(code).redactedText, code);
+  });
+
+  it('handles one long line quickly', () => {
+    const parts = ['aZ3-x_', 'a-', 'token-', 'a.', 'password', 'token=', 'eyJ-', 'https://a:'];
+    for (const part of parts) {
+      const start = Date.now();
+      redactSecrets(`{"payload":"${part.repeat(200_000 / part.length)}"}`, { bareTokens: true });
+      assert.ok(Date.now() - start < 3000, `${part}: ${Date.now() - start} ms`);
+    }
+  });
+
   it('keeps line numbers, a "$" in the mask, and an empty mask exact', () => {
     const text = 'a\n-----BEGIN PRIVATE KEY-----\nx\n-----END PRIVATE KEY-----\nPASSWORD=one\nb\nTOKEN=two';
     const res = redactSecrets(text, { replacement: '$&' });

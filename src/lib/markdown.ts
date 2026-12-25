@@ -47,12 +47,17 @@ function codeSpan(text: string, i: number): { content: string; end: number } | n
 /**
  * Finds the closing `*`, `_`, `**`, `__` or `~~` for an opener at `i`, or -1 when the marker is plain
  * text. An underscore inside a word (user_id) never opens or closes emphasis, and neither does a
- * marker next to a space (2 * 3).
+ * marker next to a space (2 * 3). `unclosed` remembers markers with no closer in the rest of the
+ * text, so that a long line full of them is searched once.
  */
-function findEmphasisEnd(text: string, i: number, size: 1 | 2): number {
+function findEmphasisEnd(text: string, i: number, size: 1 | 2, unclosed: Set<string>): number {
   const ch = text[i];
-  if (/\s/.test(text[i + size] ?? ' ')) return -1;
+  let next = i;
+  while (text[next] === ch) next++;
+  if (/\s/.test(text[next] ?? ' ')) return -1;
   if (ch === '_' && WORD_CHAR.test(text[i - 1] ?? ' ')) return -1;
+  const marker = ch.repeat(size);
+  if (unclosed.has(marker)) return -1;
   let j = i + size;
   while (j < text.length) {
     if (text[j] === '\\') {
@@ -65,7 +70,7 @@ function findEmphasisEnd(text: string, i: number, size: 1 | 2): number {
       while (text[j] === ch) j++;
       const run = j - start;
       const closes =
-        start > i + size - 1 &&
+        start > i + size &&
         !/\s/.test(text[start - 1]) &&
         !(ch === '_' && WORD_CHAR.test(text[j] ?? ' ')) &&
         (size === 2 ? run >= 2 : run % 2 === 1);
@@ -74,6 +79,7 @@ function findEmphasisEnd(text: string, i: number, size: 1 | 2): number {
       j++;
     }
   }
+  unclosed.add(marker);
   return -1;
 }
 
@@ -103,6 +109,7 @@ function parseLink(text: string, i: number): { label: string; url: string; end: 
 
 export function parseInlines(text: string): InlineNode[] {
   const nodes: InlineNode[] = [];
+  const unclosed = new Set<string>();
   let i = 0;
 
   const pushText = (chunk: string) => {
@@ -175,14 +182,14 @@ export function parseInlines(text: string): InlineNode[] {
     if (ch === '*' || ch === '_' || ch === '~') {
       const run = new RegExp(`^\\${ch}+`).exec(text.slice(i))![0].length;
       if (run >= 2) {
-        const end = findEmphasisEnd(text, i, 2);
+        const end = findEmphasisEnd(text, i, 2, unclosed);
         if (end !== -1) {
           nodes.push({ type: ch === '~' ? 'strike' : 'bold', children: parseInlines(text.slice(i + 2, end)) });
           i = end + 2;
           continue;
         }
       } else if (ch !== '~') {
-        const end = findEmphasisEnd(text, i, 1);
+        const end = findEmphasisEnd(text, i, 1, unclosed);
         if (end !== -1) {
           nodes.push({ type: 'italic', children: parseInlines(text.slice(i + 1, end)) });
           i = end + 1;
@@ -225,6 +232,7 @@ function isTableStart(lines: string[], i: number): boolean {
 }
 
 const LIST_ITEM = /^(\s*)([-*+]|\d{1,9}[.)])(\s+)(\S.*)$/;
+const EMPTY_LIST_ITEM = /^(\s*)([-*+]|\d{1,9}[.)])\s*$/;
 
 function startsBlock(lines: string[], i: number): boolean {
   const t = lines[i].trim();
@@ -324,12 +332,12 @@ export function parseMarkdown(markdown: string): BlockNode[] {
       const items: { marker: string; level: number; text: string }[] = [];
       const indents: number[] = [];
       while (i < lines.length) {
-        const match = lines[i].match(LIST_ITEM);
+        const match = lines[i].match(LIST_ITEM) ?? (items.length > 0 ? lines[i].match(EMPTY_LIST_ITEM) : null);
         if (match && !/^(-{3,}|\*{3,})$/.test(lines[i].trim())) {
           const indent = match[1].replace(/\t/g, '    ').length;
           while (indents.length > 0 && indent < indents[indents.length - 1]) indents.pop();
           if (indents.length === 0 || indent > indents[indents.length - 1] + 1) indents.push(indent);
-          items.push({ marker: /\d/.test(match[2]) ? match[2] : '\u2022', level: indents.length - 1, text: match[4] });
+          items.push({ marker: /\d/.test(match[2]) ? match[2] : '\u2022', level: indents.length - 1, text: match[4] ?? '' });
         } else if (items.length > 0 && !startsBlock(lines, i)) {
           items[items.length - 1].text += ` ${lines[i].trim()}`;
         } else {
@@ -347,9 +355,11 @@ export function parseMarkdown(markdown: string): BlockNode[] {
     // Paragraph
     const paraLines: string[] = [];
     do {
-      paraLines.push(lines[i].trim().replace(/\\$/, ''));
+      paraLines.push(lines[i].trim());
       i++;
     } while (i < lines.length && !startsBlock(lines, i));
+    // A backslash before a line break is markup; at the end of the paragraph it is text (C:\dir\)
+    for (let n = 0; n < paraLines.length - 1; n++) paraLines[n] = paraLines[n].replace(/\\$/, '');
     if (paraLines.length > 0) {
       blocks.push({ type: 'paragraph', inlines: parseInlines(paraLines.join(' ')) });
     }

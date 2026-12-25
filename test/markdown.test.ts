@@ -64,6 +64,23 @@ describe('markdown parser', () => {
     ]);
   });
 
+  it('keeps a final backslash and empty list items', () => {
+    const text = (md: string) => parseMarkdown(md).flatMap((b) => ('inlines' in b ? [inlinesToPlainText(b.inlines)] : []));
+    assert.deepEqual(text('see C:\\dir\\'), ['see C:\\dir\\']);
+    assert.deepEqual(text('one\\\ntwo'), ['one two']);
+    const [list] = parseMarkdown('- a\n-\n- b') as Extract<BlockNode, { type: 'list' }>[];
+    assert.deepEqual(list.items.map((i) => inlinesToPlainText(i.inlines)), ['a', '', 'b']);
+  });
+
+  it('parses a long line of unclosed markers quickly', () => {
+    for (const part of ['*a ', '**a ', '_a ', '~~a ']) {
+      const start = Date.now();
+      assert.equal(inlinesToPlainText(parseInlines(part.repeat(20_000))), part.repeat(20_000));
+      assert.ok(Date.now() - start < 2000, `${part}: ${Date.now() - start} ms`);
+    }
+    assert.equal(inlinesToPlainText(parseInlines('**** *a **b** c')), '**** *a b c');
+  });
+
   it('ends on any input', () => {
     for (const md of ['```', '*', '- ', '-', '| a |', '|a|\n|-|', '>', '1.', '#', '**', '[', '![', '<', '\\', '~~~', '    x', '- a\n---\n- b']) {
       assert.ok(Array.isArray(parseMarkdown(md)), md);

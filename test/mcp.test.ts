@@ -77,6 +77,25 @@ describe('MCP server', { concurrency: true, timeout: 60_000 }, () => {
     await assert.rejects(fs.access(saved));
   });
 
+  it('removes files that a killed server left behind', async () => {
+    const dead = spawn(process.execPath, ['-e', '']);
+    await new Promise((resolve) => dead.on('exit', resolve));
+    const stale = path.join(os.tmpdir(), `pixy-mcp-${dead.pid}-abcDEF`);
+    const active = path.join(os.tmpdir(), `pixy-mcp-${process.pid}-abcDEF`);
+    await fs.mkdir(stale);
+    await fs.mkdir(active);
+    try {
+      const client = new Client();
+      for (let n = 0; n < 100 && (await fs.stat(stale).catch(() => null)); n++) await new Promise((r) => setTimeout(r, 100));
+      await client.close();
+      await assert.rejects(fs.access(stale));
+      await fs.access(active);
+    } finally {
+      await fs.rm(active, { recursive: true, force: true });
+      await fs.rm(stale, { recursive: true, force: true });
+    }
+  });
+
   it('answers pings and other tools while a call waits, and cancels it', async () => {
     const client = new Client();
     const start = Date.now();

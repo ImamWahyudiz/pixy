@@ -236,7 +236,10 @@ describe('CLI output formats, batches and data fidelity', { concurrency: 4 }, ()
       { id: '6', id_3: '', col_3: '', id_2: '', col_5: '' },
     ]);
     assert.deepEqual(parseCsv('a,b\n5" pipe,"x, ""y"""\n'), [['a', 'b'], ['5" pipe', 'x, "y"']]);
+    assert.deepEqual(parseCsv('1, "Doe, Jane", "ok"\n'), [['1', 'Doe, Jane', 'ok']]);
     assert.throws(() => parseCsv('a\n"open\n'), /never closed/);
+    assert.equal(detectCsvDelimiter('Full name (first | last | middle),age\nBob,3\n'), ',');
+    assert.equal(detectCsvDelimiter('a;b\n1,5;2,5\n'), ';');
     assert.deepEqual(
       ['a,b', 'a;b;c', 'a\tb', '"x;y",b', 'a', 'a|b'].map(detectCsvDelimiter),
       [',', ';', '\t', ',', ',', '|']

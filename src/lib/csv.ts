@@ -27,8 +27,10 @@ export function parseCsv(text: string, options: { delimiter?: string } = {}): st
       continue;
     }
 
-    // A quote only opens a quoted field at its start; elsewhere (5" pipe) it is plain text.
-    if (ch === '"' && field === '') {
+    // A quote only opens a quoted field at its start, after optional spaces; elsewhere (5" pipe) it
+    // is plain text.
+    if (ch === '"' && /^ *$/.test(field)) {
+      field = '';
       inQuotes = true;
       quoteLine = rows.length + 1;
     } else if (ch === delimiter) {
@@ -60,17 +62,25 @@ export function parseCsv(text: string, options: { delimiter?: string } = {}): st
   return rows;
 }
 
-/** Finds the delimiter from the header row. A comma wins when nothing else splits it into more columns. */
+/**
+ * Finds the delimiter that splits the header into the most columns. One that also splits the next
+ * rows into the same number of columns comes first. A comma wins a tie.
+ */
 export function detectCsvDelimiter(text: string): string {
+  const lines: string[] = [];
+  for (const [line] of text.matchAll(/[^\r\n]+/g)) {
+    lines.push(line.replace(/"(?:[^"]|"")*"/g, ''));
+    if (lines.length === 6) break;
+  }
   let best = ',';
-  let bestCount = 1;
-  // Unquoted parts of the first non-empty line
-  const header = (/[^\r\n]+/.exec(text)?.[0] ?? '').replace(/"(?:[^"]|"")*"/g, '');
+  let bestScore = 0;
   for (const delimiter of [',', ';', '\t', '|']) {
-    const count = header.split(delimiter).length;
-    if (count > bestCount) {
+    const [columns = 1, ...rest] = lines.map((line) => line.split(delimiter).length);
+    if (columns === 1) continue;
+    const score = columns + (rest.every((n) => n === columns) ? 1e6 : 0);
+    if (score > bestScore) {
       best = delimiter;
-      bestCount = count;
+      bestScore = score;
     }
   }
   return best;

@@ -21,6 +21,19 @@ const VARIABLE_RE = /^(?:\$\{[^}]*\}|\$\([^)]*\)|\$[A-Za-z_]\w*|%[A-Za-z_]\w*%|\
 const PATH_RE = /^(?:\.{1,2}[\\/]|~[\\/]|[A-Za-z]:\\|\/(?:run|var|etc|home|root|usr|tmp|opt|mnt|app|srv|Users)\/)/;
 const CODE_RE = /^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)*\(|^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)+$/;
 
+const RANDOM_RE = /\d[A-Za-z]|[a-z][A-Z][a-z][A-Z]/;
+
+/**
+ * True for source code such as `token = req.headers.auth`. Many tokens also have dots between their
+ * parts, so anything that looks random counts as a secret, and so does a plain dotted value in a
+ * .env line (NAME=a.b) or a YAML line (name: a.b).
+ */
+function isCode(assignment: string, value: string): boolean {
+  if (!CODE_RE.test(value.replace(/[,;]$/, '')) || RANDOM_RE.test(value)) return false;
+  if (/[A-Z][^=]*=$/.test(assignment)) return false;
+  return !/:\s*$/.test(assignment) || /[(,;]/.test(value);
+}
+
 // A name that says its value is a secret, with an optional suffix such as DB_PASSWORD_PROD or API_KEY_2.
 const SECRET_NAME =
   '(?:(?:[A-Za-z0-9_.-]*(?:secret|token|password|passwd|passphrase|api[_-]?key|access[_-]?key|private[_-]?key|auth[_-]?key|secret[_-]?key|encryption[_-]?key)' +
@@ -48,7 +61,7 @@ const TOKEN_RULES: { rule: string; regex: RegExp }[] = [
   { rule: 'sendgrid-key', regex: /\bSG\.[A-Za-z0-9_-]{16,32}\.[A-Za-z0-9_-]{16,64}/g },
   { rule: 'digitalocean-token', regex: /\bdo[opr]_v1_[a-f0-9]{64}\b/g },
   { rule: 'telegram-bot-token', regex: /\b\d{8,10}:AA[A-Za-z0-9_-]{33}(?![A-Za-z0-9_-])/g },
-  { rule: 'jwt', regex: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g },
+  { rule: 'jwt', regex: /\beyJ[A-Za-z0-9_-]{10,2000}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g },
 ];
 
 const OLD = '\0old\0';
@@ -124,7 +137,7 @@ export function redactSecrets(
     /\b((?:postgres(?:ql)?|mysql2?|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|mssql|sqlserver|clickhouse)(?:\+\w+)?:\/\/[^\s:@/"'`]*:)([^\s"'`]+)@(?=[^\s"'`@])/gi,
     maskUrl
   );
-  replaceAll('url-password', /\b([a-z][a-z0-9+.-]*:\/\/[^\s:@/?#"'`]*:)([^\s/?#"'`]+)@(?=[^\s"'`@])/gi, maskUrl);
+  replaceAll('url-password', /\b([a-z][a-z0-9+.-]{0,30}:\/\/[^\s:@/?#"'`]*:)([^\s/?#"'`]+)@(?=[^\s"'`@])/gi, maskUrl);
 
   for (const { rule, regex } of TOKEN_RULES) replaceAll(rule, regex, () => MASK);
 
@@ -164,7 +177,7 @@ export function redactSecrets(
   replaceAll(
     'secret-assignment',
     new RegExp(`(^[ \\t]*(?:export[ \\t]+|set[ \\t]+)?${SECRET_NAME}=)([^\\s"'][^\\r\\n]*?)((?:[ \\t]+#[^\\r\\n]*)?[ \\t]*\\r?)$`, 'gim'),
-    (m) => (/^(?:old)?pwd=$/i.test(m[1].trim()) || CODE_RE.test(m[2]) ? null : maskAssignment(m))
+    (m) => (/^(?:old)?pwd=$/i.test(m[1].trim()) || isCode(m[1], m[2]) ? null : maskAssignment(m))
   );
   // name: value (YAML) or name = value (INI) on a line of its own
   replaceAll(
@@ -172,13 +185,13 @@ export function redactSecrets(
     new RegExp(`(^[ \\t]*(?:-[ \\t]+)?${SECRET_NAME}[ \\t]*(?::|[ \\t]=)[ \\t]+)([^\\s"'{\\[|>&*!][^\\s]*)([^\\r\\n]*)$`, 'gim'),
     (m) => {
       const value = m[2].replace(/[;,]$/, '');
-      if (isHarmless(value) || CODE_RE.test(value)) return null;
+      if (isHarmless(value) || isCode(m[1], m[2])) return null;
       return `${m[1]}${MASK}${m[2].slice(value.length)}${m[3]}`;
     }
   );
   // name=value in the middle of a line, such as a query string or a log message
   replaceAll('secret-assignment', new RegExp(`((?<![\\w.-])(?:--)?${SECRET_NAME}=)(\\$\\{[^}\\n]*\\}|[^\\s"'\`&,;<>)}\\]]+)`, 'gi'), (m) =>
-    /^(?:old)?pwd=$/i.test(m[1]) || CODE_RE.test(m[2]) ? null : maskAssignment(m)
+    /^(?:old)?pwd=$/i.test(m[1]) || isCode(m[1], m[2]) ? null : maskAssignment(m)
   );
   // --password value
   replaceAll('secret-assignment', new RegExp(`((?<!\\S)--${SECRET_NAME}[ \\t]+)([^\\s"'-][^\\s"']*)`, 'gi'), maskAssignment);
@@ -187,8 +200,8 @@ export function redactSecrets(
     // Names that only contain a secret word, or "name: value" inside prose, need a random-looking value.
     replaceAll(
       'generic-high-entropy-secret',
-      /(\b[\w-]*(?:secret|token|password|passwd|api[_-]?key|access[_-]?key|private[_-]?key)[\w-]*\\?["']?\s*[:=]\s*\\?["']?)([^\s"'`<>\\]{16,})/gi,
-      (m) => (isHarmless(m[2]) || UUID_RE.test(m[2]) || CODE_RE.test(m[2]) || shannonEntropy(m[2]) < 3.5 ? null : `${m[1]}${MASK}`)
+      /((?<![\w-])[\w-]*(?:secret|token|password|passwd|api[_-]?key|access[_-]?key|private[_-]?key)[\w-]{0,64}\\?["']?\s*[:=]\s*\\?["']?)([^\s"'`<>\\]{16,})/gi,
+      (m) => (isHarmless(m[2]) || UUID_RE.test(m[2]) || isCode(m[1], m[2]) || shannonEntropy(m[2]) < 3.5 ? null : `${m[1]}${MASK}`)
     );
   }
 
