@@ -91,7 +91,7 @@ export const handler: ToolHandler = async (args, ctx) => {
 
   let markdown: string;
   if (ext === '.md' || ext === '.markdown' || ext === '.txt') {
-    markdown = buf.toString('utf8');
+    markdown = buf.toString('utf8').replace(/^\uFEFF/, '');
   } else if (ext === '.html' || ext === '.htm') {
     markdown = htmlToMarkdown(buf.toString('utf8'));
   } else if (ext === '.docx') {
@@ -105,10 +105,19 @@ export const handler: ToolHandler = async (args, ctx) => {
     );
   }
 
-  const outBytes =
-    to === 'docx'
-      ? buildDocxFromMarkdown(markdown, { title })
-      : await buildPdfFromMarkdown(markdown, { title });
+  let outBytes: Buffer;
+  if (to === 'docx') {
+    outBytes = buildDocxFromMarkdown(markdown, { title });
+  } else {
+    const pdf = await buildPdfFromMarkdown(markdown, { title });
+    outBytes = pdf.bytes;
+    if (pdf.lostCharacters.length > 0) {
+      const sample = pdf.lostCharacters.slice(0, 10).join(' ');
+      ctx.warn(
+        `The PDF fonts cannot show ${pdf.lostCharacters.length} character(s) used in this document (${sample}); each was replaced with "?" or its unaccented letter. Use --to docx to keep them.`
+      );
+    }
+  }
 
   const outPath = await resolveFileOutput({
     inputPath,

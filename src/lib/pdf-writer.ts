@@ -1,5 +1,5 @@
 import { PDFDocument, type PDFFont, type PDFPage, StandardFonts, rgb } from 'pdf-lib';
-import { inlinesToPlainText, parseMarkdown } from './markdown.js';
+import { type InlineNode, inlinesToPlainText, parseMarkdown } from './markdown.js';
 
 const PAGE_WIDTH = 595.28; // A4
 const PAGE_HEIGHT = 841.89;
@@ -8,47 +8,50 @@ const MARGIN_TOP = 54;
 const MARGIN_BOTTOM = 54;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_X * 2;
 
-const WINANSI_MAP: Record<string, string> = {
-  '\u2014': '--',
-  '\u2013': '-',
-  '\u2018': "'",
-  '\u2019': "'",
-  '\u201C': '"',
-  '\u201D': '"',
-  '\u2022': '*',
-  '\u2026': '...',
+const LOOKALIKES: Record<string, string> = {
   '\u2192': '->',
   '\u2190': '<-',
   '\u2194': '<->',
-  '\u00A0': ' ',
+  '\u21D2': '=>',
   '\u2264': '<=',
   '\u2265': '>=',
   '\u2260': '!=',
-  '\u00D7': 'x',
+  '\u2212': '-',
+  '\u2010': '-',
+  '\u2011': '-',
+  '\u2713': 'v',
+  '\u2714': 'v',
 };
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Variation_Selector}]/u;
 
-export function sanitizeWinAnsi(raw: string): string {
+/**
+ * Rewrites text to what the built-in PDF fonts can draw (the Windows-1252 set). A letter with an
+ * unsupported accent loses the accent, and anything else becomes "?". Both are added to `lost`.
+ */
+export function toDrawableText(raw: string, supported: Set<number>, lost: Set<string>): string {
   let out = '';
-  for (const ch of raw) {
-    if (WINANSI_MAP[ch] !== undefined) {
-      out += WINANSI_MAP[ch];
-      continue;
+  for (const { segment } of new Intl.Segmenter().segment(raw.normalize('NFC'))) {
+    let drawn = '';
+    let missing = false;
+    for (const ch of segment) {
+      if (supported.has(ch.codePointAt(0)!)) drawn += ch;
+      else if (ch === '\t') drawn += '    ';
+      else if (LOOKALIKES[ch]) drawn += LOOKALIKES[ch];
+      else if (/\s/.test(ch)) drawn += ' ';
+      else if (!INVISIBLE.test(ch)) {
+        const base = ch.normalize('NFD')[0];
+        if (supported.has(base.codePointAt(0)!)) drawn += base;
+        missing = true;
+      }
     }
-    const code = ch.charCodeAt(0);
-    if (code === 0x09) {
-      out += '  ';
-    } else if (code >= 0x20 && code <= 0xff) {
-      out += ch;
-    } else if (code > 0xff) {
-      out += '?';
-    }
+    if (missing) lost.add(segment);
+    out += missing && !drawn ? '?' : drawn;
   }
   return out;
 }
 
 function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
-  const safe = sanitizeWinAnsi(text);
-  const words = safe.split(/\s+/).filter(Boolean);
+  const words = text.split(/\s+/).filter(Boolean);
   if (words.length === 0) return [''];
 
   const lines: string[] = [];
@@ -81,22 +84,36 @@ function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): 
   return lines;
 }
 
+/** Hard-wraps a line of code, keeping its indentation and inner spacing. */
+function wrapCode(line: string, font: PDFFont, size: number, maxWidth: number): string[] {
+  const perLine = Math.floor(maxWidth / font.widthOfTextAtSize('m', size));
+  const out: string[] = [];
+  for (let i = 0; i < line.length; i += perLine) out.push(line.slice(i, i + perLine));
+  return out.length > 0 ? out : [''];
+}
+
+/** `lostCharacters` lists what the PDF could not show as written. */
 export async function buildPdfFromMarkdown(
   markdown: string,
   opts: { title?: string } = {}
-): Promise<Buffer> {
+): Promise<{ bytes: Buffer; lostCharacters: string[] }> {
   const blocks = parseMarkdown(markdown);
   if (opts.title && !blocks.some((b) => b.type === 'heading' && b.level === 1)) {
     blocks.unshift({ type: 'heading', level: 1, inlines: [{ type: 'text', text: opts.title }] });
   }
 
   const pdfDoc = await PDFDocument.create();
-  if (opts.title) pdfDoc.setTitle(sanitizeWinAnsi(opts.title));
+  if (opts.title) pdfDoc.setTitle(opts.title);
 
   const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const fontItalic = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
   const fontMono = await pdfDoc.embedFont(StandardFonts.Courier);
+
+  const supported = new Set(fontRegular.getCharacterSet());
+  const lost = new Set<string>();
+  const drawable = (text: string) => toDrawableText(text, supported, lost);
+  const plain = (inlines: InlineNode[]) => drawable(inlinesToPlainText(inlines));
 
   let page: PDFPage = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
   let y = PAGE_HEIGHT - MARGIN_TOP;
@@ -130,19 +147,19 @@ export async function buildPdfFromMarkdown(
       const size = sizes[Math.min(5, Math.max(0, block.level - 1))];
       const lineHeight = size * 1.35;
       y -= 6;
-      drawWrapped(inlinesToPlainText(block.inlines), fontBold, size, lineHeight);
+      drawWrapped(plain(block.inlines), fontBold, size, lineHeight);
       y -= 4;
       continue;
     }
 
     if (block.type === 'paragraph') {
-      drawWrapped(inlinesToPlainText(block.inlines), fontRegular, 10.5, 15);
+      drawWrapped(plain(block.inlines), fontRegular, 10.5, 15);
       y -= 6;
       continue;
     }
 
     if (block.type === 'blockquote') {
-      const text = inlinesToPlainText(block.inlines);
+      const text = plain(block.inlines);
       const lines = wrapText(text, fontItalic, 10.5, CONTENT_WIDTH - 16);
       const totalH = lines.length * 15;
       ensureSpace(totalH);
@@ -168,10 +185,9 @@ export async function buildPdfFromMarkdown(
     }
 
     if (block.type === 'list') {
-      block.items.forEach((item, idx) => {
-        const prefix = block.ordered ? `${idx + 1}. ` : '* ';
-        drawWrapped(`${prefix}${inlinesToPlainText(item)}`, fontRegular, 10.5, 15, 14);
-      });
+      for (const item of block.items) {
+        drawWrapped(`${item.marker} ${plain(item.inlines)}`, fontRegular, 10.5, 15, 14 * Math.min(item.level + 1, 12));
+      }
       y -= 6;
       continue;
     }
@@ -180,7 +196,7 @@ export async function buildPdfFromMarkdown(
       const rawLines = block.text.split('\n');
       const wrapped: string[] = [];
       for (const rl of rawLines) {
-        wrapped.push(...wrapText(rl || ' ', fontMono, 9, CONTENT_WIDTH - 16));
+        wrapped.push(...wrapCode(drawable(rl), fontMono, 9, CONTENT_WIDTH - 16));
       }
       const lineH = 12.5;
       const boxH = wrapped.length * lineH + 10;
@@ -232,7 +248,7 @@ export async function buildPdfFromMarkdown(
 
       for (const row of allRows) {
         const cellWrapped = row.cells.map((c) =>
-          wrapText(inlinesToPlainText(c), row.isHeader ? fontBold : fontRegular, fontSize, colW - 8)
+          wrapText(plain(c), row.isHeader ? fontBold : fontRegular, fontSize, colW - 8)
         );
         const maxLines = Math.max(1, ...cellWrapped.map((l) => l.length));
         const rowH = maxLines * lineH + 8;
@@ -296,5 +312,5 @@ export async function buildPdfFromMarkdown(
   }
 
   const bytes = await pdfDoc.save();
-  return Buffer.from(bytes);
+  return { bytes: Buffer.from(bytes), lostCharacters: [...lost] };
 }

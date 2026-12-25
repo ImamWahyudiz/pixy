@@ -485,6 +485,25 @@ describe('doc domain commands', () => {
     assert.equal(p2dExtract.code, 0);
   });
 
+  it('doc convert keeps underscores and code indentation, and warns about characters a PDF cannot show', async () => {
+    const dir = await makeTempDir();
+    const md = path.join(dir, 'ids.md');
+    await fs.writeFile(md, 'user_id and order_id\n\n```\nif x:\n    go()\n```\n\n\u65e5\u672c\n', 'utf8');
+    for (const to of ['docx', 'pdf']) {
+      const out = path.join(dir, `ids.${to}`);
+      const res = await runCli(['doc', 'convert', md, '--to', to, '-o', out, '--json']);
+      assert.equal(res.code, 0, res.stdout);
+      assert.equal(JSON.parse(res.stdout).warnings.length, to === 'pdf' ? 1 : 0);
+      if (to === 'docx') {
+        const xml = strFromU8(unzipSync(await fs.readFile(out))['word/document.xml']);
+        assert.ok(xml.includes('user_id and order_id') && xml.includes('    go()') && xml.includes('\u65e5\u672c'));
+      } else {
+        const text = JSON.parse((await runCli(['doc', 'pdf-extract', out, '--json'])).stdout).data.pages[0].text;
+        assert.match(text, /user_id and order_id/);
+      }
+    }
+  });
+
   it('generated XLSX and DOCX declare the content types Office requires', async () => {
     const dir = await makeTempDir();
     const csv = path.join(dir, 'a.csv');
