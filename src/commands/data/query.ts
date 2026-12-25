@@ -4,7 +4,7 @@ import { ExitCode, PixyError } from '../../core/errors.js';
 import { readInputText } from '../../core/io.js';
 import { ToolHandler } from '../../core/types.js';
 import { parseJsonText } from '../../lib/lossless-json.js';
-import { detectDataFormat, type DataFormat } from './detect.js';
+import { detectDataFormat, type DataFormat } from '../../lib/data-format.js';
 
 /**
  * Parse without importing the YAML/TOML/XML parsers when the input is JSON.
@@ -22,7 +22,7 @@ async function parseInput(raw: string, format: DataFormat): Promise<unknown> {
       });
     }
   }
-  const { parseStructuredData } = await import('./convert.js');
+  const { parseStructuredData } = await import('../../lib/structured-data.js');
   return parseStructuredData(raw, format, { exactIntegers: true });
 }
 

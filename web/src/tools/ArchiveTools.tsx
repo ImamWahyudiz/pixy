@@ -5,6 +5,7 @@ import { DropZone } from '../components/DropZone';
 import { useWorkbench } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
 import { downloadBytes, formatBytes } from '../lib/download';
+import { createNamer } from '../lib/unique-names';
 import { packTarBrowser, sanitizeArchiveEntryName, unpackTarBrowser } from '../lib/tar';
 
 interface ListedEntry {
@@ -70,17 +71,15 @@ export default function ArchiveTools() {
 
   const handleCreate = async () => {
     if (createFiles.length === 0) return;
+    // Files from different folders can share a name
+    const nameFor = createNamer();
+    const packed: { name: string; data: Uint8Array }[] = [];
+    for (const f of createFiles) packed.push({ name: nameFor(f.name), data: new Uint8Array(await f.arrayBuffer()) });
     if (createFmt === 'zip') {
-      const map: Record<string, Uint8Array> = {};
-      for (const f of createFiles) {
-        map[f.name] = new Uint8Array(await f.arrayBuffer());
-      }
+      const map = Object.fromEntries(packed.map((entry) => [entry.name, entry.data]));
       downloadBytes(zipSync(map), 'pixy-archive.zip', 'application/zip');
     } else {
-      const tarEntries = await Promise.all(
-        createFiles.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }))
-      );
-      const gz = gzipSync(packTarBrowser(tarEntries));
+      const gz = gzipSync(packTarBrowser(packed));
       downloadBytes(gz, 'pixy-archive.tar.gz', 'application/gzip');
     }
   };
@@ -153,6 +152,7 @@ export default function ArchiveTools() {
               <div className="text-xs text-[var(--text-muted)]">
                 {createFiles.length} file(s) ·{' '}
                 <select
+                  aria-label={lang === 'id' ? 'Format arsip' : 'Archive format'}
                   value={createFmt}
                   onChange={(e) => setCreateFmt(e.target.value as 'zip' | 'targz')}
                   className="ml-1 rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1 text-xs text-[var(--text)]"

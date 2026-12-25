@@ -7,7 +7,8 @@ import { cleanPath, readInputText, writeOutputText } from '../../core/io.js';
 import { resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
 import { isRawNumber, parseJsonText, rawNumber } from '../../lib/lossless-json.js';
-import { createYamlNode, detectDataFormat, keepNumberSource, parseStructuredData, toTomlValue } from './convert.js';
+import { detectDataFormat } from '../../lib/data-format.js';
+import { createYamlNode, keepNumberSource, parseStructuredData, toTomlValue } from '../../lib/structured-data.js';
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 

@@ -129,10 +129,10 @@ export default function QrCodeTool() {
 
           {mode === 'text' && (
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qr-code-field-1" className="text-xs font-medium text-[var(--text-muted)]">
                 {lang === 'id' ? 'Link atau Teks' : 'URL or Text'}
               </label>
-              <textarea
+              <textarea id="qr-code-field-1"
                 rows={4}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -145,10 +145,10 @@ export default function QrCodeTool() {
           {mode === 'wifi' && (
             <div className="flex flex-col gap-3">
               <div>
-                <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">
+                <label htmlFor="qr-code-field-2" className="text-xs font-medium text-[var(--text-muted)] block mb-1">
                   {lang === 'id' ? 'Nama WiFi (SSID)' : 'Network Name (SSID)'}
                 </label>
-                <input
+                <input id="qr-code-field-2"
                   value={wifiSsid}
                   onChange={(e) => setWifiSsid(e.target.value)}
                   placeholder="MyWiFi"
@@ -157,10 +157,10 @@ export default function QrCodeTool() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">
+                  <label htmlFor="qr-code-field-3" className="text-xs font-medium text-[var(--text-muted)] block mb-1">
                     {lang === 'id' ? 'Keamanan' : 'Security'}
                   </label>
-                  <select
+                  <select id="qr-code-field-3"
                     value={wifiAuth}
                     onChange={(e) => setWifiAuth(e.target.value as 'WPA' | 'WEP' | 'nopass')}
                     className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm outline-none"
@@ -171,8 +171,8 @@ export default function QrCodeTool() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">Password</label>
-                  <input
+                  <label htmlFor="qr-code-field-4" className="text-xs font-medium text-[var(--text-muted)] block mb-1">Password</label>
+                  <input id="qr-code-field-4"
                     value={wifiPass}
                     disabled={wifiAuth === 'nopass'}
                     onChange={(e) => setWifiPass(e.target.value)}
@@ -187,10 +187,10 @@ export default function QrCodeTool() {
           {mode === 'wa' && (
             <div className="flex flex-col gap-3">
               <div>
-                <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">
+                <label htmlFor="qr-code-field-5" className="text-xs font-medium text-[var(--text-muted)] block mb-1">
                   {lang === 'id' ? 'Nomor WhatsApp (kode negara, misal 62812...)' : 'Phone Number (with country code)'}
                 </label>
-                <input
+                <input id="qr-code-field-5"
                   value={waPhone}
                   onChange={(e) => setWaPhone(e.target.value)}
                   placeholder="628123456789"
@@ -198,10 +198,10 @@ export default function QrCodeTool() {
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">
+                <label htmlFor="qr-code-field-6" className="text-xs font-medium text-[var(--text-muted)] block mb-1">
                   {lang === 'id' ? 'Pesan Otomatis (opsional)' : 'Pre-filled Message (optional)'}
                 </label>
-                <textarea
+                <textarea id="qr-code-field-6"
                   rows={2}
                   value={waMsg}
                   onChange={(e) => setWaMsg(e.target.value)}
@@ -213,28 +213,28 @@ export default function QrCodeTool() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-[var(--border)]">
             <div>
-              <label className="text-[11px] text-[var(--text-muted)] block mb-1">
+              <label htmlFor="qr-code-field-7" className="text-[11px] text-[var(--text-muted)] block mb-1">
                 {lang === 'id' ? 'Warna QR' : 'Foreground'}
               </label>
               <div className="flex items-center gap-1.5">
-                <input type="color" value={fg} onChange={(e) => setFg(e.target.value)} className="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+                <input id="qr-code-field-7" type="color" value={fg} onChange={(e) => setFg(e.target.value)} className="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
                 <span className="text-xs font-mono">{fg}</span>
               </div>
             </div>
             <div>
-              <label className="text-[11px] text-[var(--text-muted)] block mb-1">
+              <label htmlFor="qr-code-field-8" className="text-[11px] text-[var(--text-muted)] block mb-1">
                 {lang === 'id' ? 'Latar' : 'Background'}
               </label>
               <div className="flex items-center gap-1.5">
-                <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+                <input id="qr-code-field-8" type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
                 <span className="text-xs font-mono">{bg}</span>
               </div>
             </div>
             <div>
-              <label className="text-[11px] text-[var(--text-muted)] block mb-1">
+              <label htmlFor="qr-code-field-9" className="text-[11px] text-[var(--text-muted)] block mb-1">
                 {lang === 'id' ? 'Ukuran' : 'Size'} ({size}px)
               </label>
-              <input
+              <input id="qr-code-field-9"
                 type="range"
                 min={160}
                 max={640}
@@ -245,8 +245,8 @@ export default function QrCodeTool() {
               />
             </div>
             <div>
-              <label className="text-[11px] text-[var(--text-muted)] block mb-1">Error Corr.</label>
-              <select
+              <label htmlFor="qr-code-field-10" className="text-[11px] text-[var(--text-muted)] block mb-1">Error Corr.</label>
+              <select id="qr-code-field-10"
                 value={ecLevel}
                 onChange={(e) => setEcLevel(e.target.value as 'L' | 'M' | 'Q' | 'H')}
                 className="w-full rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-1.5 text-xs outline-none"
@@ -260,10 +260,10 @@ export default function QrCodeTool() {
           </div>
 
           <div>
-            <label className="text-[11px] text-[var(--text-muted)] block mb-1">
+            <label htmlFor="qr-code-field-11" className="text-[11px] text-[var(--text-muted)] block mb-1">
               Margin ({margin})
             </label>
-            <input
+            <input id="qr-code-field-11"
               type="range"
               min={0}
               max={6}

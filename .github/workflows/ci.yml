@@ -35,6 +35,11 @@ jobs:
       - name: Run test suite
         run: npm test
 
+      - name: Build web app
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: web
+        run: npm ci && npm run build
+
       # The benchmark is the only check that runs every command end to end,
       # including the clean-room profile that models an agent sandbox with no
       # installs. One round on Linux keeps that path covered.

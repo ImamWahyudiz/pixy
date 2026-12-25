@@ -1,13 +1,14 @@
 import { flattenSvgCss } from '@pixy-lib/svg-flatten';
 import { Download } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { optimize } from 'svgo/browser';
 import { CopyButton } from '../components/CopyButton';
 import { DropZone } from '../components/DropZone';
 import { SplitPane } from '../components/SplitPane';
-import { useWorkbench } from '../context/WorkbenchContext';
+import { SvgImage } from '../components/SvgImage';
+import { useTextHandoff } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
-import { downloadBlob, downloadText, formatBytes } from '../lib/download';
+import { downloadBlob, downloadText, formatBytes, svgToPng } from '../lib/download';
 
 const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
   <!-- comment to strip -->
@@ -17,22 +18,20 @@ const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120
 
 export default function SvgTools() {
   const { lang } = useI18n();
-  const { consumeHandoff } = useWorkbench();
 
   const [rawSvg, setRawSvg] = useState(SAMPLE_SVG);
   const [doFlatten, setDoFlatten] = useState(true);
   const [scale, setScale] = useState(2);
+  const [exportError, setExportError] = useState('');
 
-  useEffect(() => {
-    const h = consumeHandoff();
-    if (h?.text) setRawSvg(h.text);
-    else if (h?.files?.[0]) h.files[0].text().then(setRawSvg);
-  }, [consumeHandoff]);
+  useTextHandoff(setRawSvg);
 
   const result = useMemo(() => {
     if (!rawSvg.trim()) return { svg: '', error: '' };
     try {
-      const pre = doFlatten ? flattenSvgCss(rawSvg) : rawSvg;
+      // Markup copied from an HTML page often lacks the namespace that a standalone file needs
+      const source = rawSvg.replace(/<svg(?![^>]*\sxmlns=)/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      const pre = doFlatten ? flattenSvgCss(source) : source;
       const opt = optimize(pre, {
         multipass: true,
         plugins: ['preset-default'],
@@ -43,21 +42,13 @@ export default function SvgTools() {
     }
   }, [rawSvg, doFlatten]);
 
-  const handleExportPng = () => {
-    if (!result.svg) return;
-    const url = URL.createObjectURL(new Blob([result.svg], { type: 'image/svg+xml;charset=utf-8' }));
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = (img.width || 256) * scale;
-      canvas.height = (img.height || 256) * scale;
-      canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((blob) => {
-        if (blob) downloadBlob(blob, 'icon.png');
-        URL.revokeObjectURL(url);
-      }, 'image/png');
-    };
-    img.src = url;
+  const handleExportPng = async () => {
+    try {
+      downloadBlob(await svgToPng(result.svg, scale), 'icon.png');
+      setExportError('');
+    } catch (e) {
+      setExportError(e instanceof Error ? e.message : String(e));
+    }
   };
 
   const origBytes = new TextEncoder().encode(rawSvg).byteLength;
@@ -74,6 +65,7 @@ export default function SvgTools() {
           </label>
           <textarea
             rows={11}
+            aria-label={lang === 'id' ? 'Kode SVG' : 'SVG source'}
             value={rawSvg}
             onChange={(e) => setRawSvg(e.target.value)}
             spellCheck={false}
@@ -99,6 +91,7 @@ export default function SvgTools() {
                 <span>SVG</span>
               </button>
               <select
+                aria-label={lang === 'id' ? 'Skala PNG' : 'PNG scale'}
                 value={scale}
                 onChange={(e) => setScale(Number(e.target.value))}
                 className="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-1 text-xs"
@@ -119,13 +112,15 @@ export default function SvgTools() {
             </div>
           </div>
 
-          {result.error ? (
-            <div className="p-3 rounded-lg bg-[var(--danger-soft)] text-[var(--danger)] text-xs">{result.error}</div>
-          ) : (
-            <div
-              className="min-h-[240px] rounded-lg border border-[var(--border)] checkerboard p-6 flex items-center justify-center [&>svg]:max-h-56 [&>svg]:w-auto"
-              dangerouslySetInnerHTML={{ __html: result.svg }}
-            />
+          {(result.error || exportError) && (
+            <div role="alert" className="p-3 rounded-lg bg-[var(--danger-soft)] text-[var(--danger)] text-xs">
+              {result.error || exportError}
+            </div>
+          )}
+          {result.svg && (
+            <div className="min-h-[240px] rounded-lg border border-[var(--border)] checkerboard p-6 flex items-center justify-center">
+              <SvgImage svg={result.svg} alt={lang === 'id' ? 'Pratinjau SVG' : 'SVG preview'} className="max-h-56 max-w-full" />
+            </div>
           )}
         </>
       }

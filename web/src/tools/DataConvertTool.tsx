@@ -1,75 +1,40 @@
-import { csvRowsToObjects, parseCsv, stringifyCsv } from '@pixy-lib/csv';
-import { buildXml, parseXml } from '@pixy-lib/xml';
+import { type DataFormat, detectDataFormat } from '@pixy-lib/data-format';
+import { parseStructuredData, serializeData } from '@pixy-lib/structured-data';
 import { Download } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
-import YAML from 'yaml';
+import { useMemo, useState } from 'react';
 import { CopyButton } from '../components/CopyButton';
 import { SplitPane } from '../components/SplitPane';
-import { useWorkbench } from '../context/WorkbenchContext';
+import { useTextHandoff } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
 import { downloadText } from '../lib/download';
 
-type DataFmt = 'json' | 'yaml' | 'toml' | 'csv' | 'xml';
-
-function detectFormat(raw: string): DataFmt {
-  const s = raw.trim();
-  if (!s) return 'json';
-  if (s.startsWith('{') || s.startsWith('[')) return 'json';
-  if (s.startsWith('<')) return 'xml';
-  if (s.includes(',') && s.includes('\n') && !s.includes(': ')) return 'csv';
-  if (/^\s*[\w.-]+\s*=/.test(s)) return 'toml';
-  return 'yaml';
-}
-
 export default function DataConvertTool() {
   const { lang, t } = useI18n();
-  const { consumeHandoff } = useWorkbench();
 
   const [input, setInput] = useState('{\n  "name": "pixy",\n  "version": 2,\n  "features": ["local", "fast", "agent-native"]\n}');
-  const [fromFmt, setFromFmt] = useState<'auto' | DataFmt>('auto');
-  const [toFmt, setToFmt] = useState<DataFmt>('yaml');
+  const [fromFmt, setFromFmt] = useState<'auto' | DataFormat>('auto');
+  const [toFmt, setToFmt] = useState<DataFormat>('yaml');
   const [compact, setCompact] = useState(false);
 
-  useEffect(() => {
-    const handoff = consumeHandoff();
-    if (handoff?.text) {
-      setInput(handoff.text);
-    }
-  }, [consumeHandoff]);
+  useTextHandoff((text, name) => {
+    setInput(text);
+    setFromFmt(name ? detectDataFormat(name, text) : 'auto');
+  });
 
-  const effectiveFrom = fromFmt === 'auto' ? detectFormat(input) : fromFmt;
+  const effectiveFrom = fromFmt === 'auto' ? detectDataFormat('', input) : fromFmt;
 
   const result = useMemo(() => {
-    if (!input.trim()) return { output: '', error: '' };
+    const warnings: string[] = [];
+    if (!input.trim()) return { output: '', error: '', warnings };
     try {
-      let parsed: unknown;
-      if (effectiveFrom === 'json') parsed = JSON.parse(input);
-      else if (effectiveFrom === 'yaml') parsed = YAML.parse(input);
-      else if (effectiveFrom === 'toml') parsed = parseToml(input);
-      else if (effectiveFrom === 'csv') parsed = csvRowsToObjects(parseCsv(input));
-      else parsed = parseXml(input);
-
-      let output = '';
-      if (toFmt === 'json') output = compact ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 2);
-      else if (toFmt === 'yaml') output = YAML.stringify(parsed);
-      else if (toFmt === 'toml') {
-        const obj = typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? parsed : { items: parsed };
-        output = stringifyToml(obj as Record<string, unknown>);
-      } else if (toFmt === 'csv') {
-        const arr = Array.isArray(parsed) ? parsed : [parsed];
-        const rows = arr.map((r): Record<string, unknown> =>
-          typeof r === 'object' && r !== null ? (r as Record<string, unknown>) : { value: r }
-        );
-        const headers = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
-        const matrix = [headers, ...rows.map((r) => headers.map((h) => String(r[h] ?? '')))];
-        output = stringifyCsv(matrix);
-      } else {
-        output = buildXml(parsed, { compact });
-      }
-      return { output, error: '' };
+      let data = parseStructuredData(input, effectiveFrom, { exactIntegers: true });
+      // CSV needs rows and TOML needs a table at the top
+      if (toFmt === 'csv' && !Array.isArray(data)) data = [data];
+      if (toFmt === 'toml' && Array.isArray(data)) data = { items: data };
+      const output = serializeData(data, toFmt, { compact, warn: (msg) => warnings.push(msg) });
+      return { output, error: '', warnings };
     } catch (e) {
-      return { output: '', error: e instanceof Error ? e.message : String(e) };
+      return { output: '', error: e instanceof Error ? e.message : String(e), warnings };
     }
   }, [input, effectiveFrom, toFmt, compact]);
 
@@ -81,8 +46,9 @@ export default function DataConvertTool() {
             <div className="flex items-center gap-2 text-xs">
               <span className="text-[var(--text-muted)]">{lang === 'id' ? 'Dari:' : 'From:'}</span>
               <select
+                aria-label={lang === 'id' ? 'Format asal' : 'Source format'}
                 value={fromFmt}
-                onChange={(e) => setFromFmt(e.target.value as 'auto' | DataFmt)}
+                onChange={(e) => setFromFmt(e.target.value as 'auto' | DataFormat)}
                 className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs font-medium outline-none"
               >
                 <option value="auto">Auto ({effectiveFrom.toUpperCase()})</option>
@@ -104,6 +70,7 @@ export default function DataConvertTool() {
 
           <textarea
             rows={14}
+            aria-label={t('inputLabel')}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             spellCheck={false}
@@ -117,8 +84,9 @@ export default function DataConvertTool() {
             <div className="flex items-center gap-2 text-xs">
               <span className="text-[var(--text-muted)]">{lang === 'id' ? 'Ke:' : 'To:'}</span>
               <select
+                aria-label={lang === 'id' ? 'Format tujuan' : 'Target format'}
                 value={toFmt}
-                onChange={(e) => setToFmt(e.target.value as DataFmt)}
+                onChange={(e) => setToFmt(e.target.value as DataFormat)}
                 className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs font-medium outline-none"
               >
                 <option value="json">JSON</option>
@@ -148,6 +116,12 @@ export default function DataConvertTool() {
               </button>
             </div>
           </div>
+
+          {result.warnings.map((warning) => (
+            <p key={warning} className="p-2.5 rounded-lg bg-[var(--warning-soft)] text-[var(--warning)] text-xs">
+              {warning}
+            </p>
+          ))}
 
           {result.error ? (
             <div className="p-3 rounded-lg bg-[var(--danger-soft)] text-[var(--danger)] text-xs font-mono whitespace-pre-wrap">

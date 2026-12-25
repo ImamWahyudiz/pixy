@@ -101,4 +101,21 @@ ${sitemapUrls
 `;
 
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+// Service worker: the page and small tools are saved on the first visit, larger ones when first used
+const PRECACHE_MAX_BYTES = 200 * 1024;
+const assets = fs.readdirSync(path.join(distDir, 'assets')).map((name) => `/assets/${name}`);
+const shell = [...baseHtml.matchAll(/\/assets\/[^"]+/g)].map(([url]) => url);
+const isPrecached = (url) =>
+  shell.includes(url) ||
+  (url.endsWith('.js') && !url.includes('/pdfjs-') && fs.statSync(path.join(distDir, url)).size <= PRECACHE_MAX_BYTES) ||
+  /(?:inter|jetbrains-mono)-latin-wght-normal/.test(url);
+const template = fs.readFileSync(path.join(webDir, 'scripts', 'sw.template.js'), 'utf8');
+fs.writeFileSync(
+  path.join(distDir, 'sw.js'),
+  template
+    .replace("['PRECACHE']", JSON.stringify(['/', '/favicon.ico', ...assets.filter(isPrecached)]))
+    .replace("['ASSETS']", JSON.stringify(assets)),
+  'utf8'
+);
+
 console.log(`postbuild-seo: generated ${routes.length} route pages, 404.html, and sitemap.xml (${sitemapUrls.length} URLs).`);

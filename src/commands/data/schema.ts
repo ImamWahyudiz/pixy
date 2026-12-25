@@ -4,7 +4,8 @@ import YAML, { LineCounter } from 'yaml';
 import { ExitCode, PixyError } from '../../core/errors.js';
 import { readInputText } from '../../core/io.js';
 import { ToolHandler } from '../../core/types.js';
-import { detectDataFormat, parseStructuredData } from './convert.js';
+import { detectDataFormat } from '../../lib/data-format.js';
+import { parseStructuredData } from '../../lib/structured-data.js';
 
 function pointerToSegments(instanceLocation: string): (string | number)[] {
   const cleaned = instanceLocation.replace(/^#/, '');

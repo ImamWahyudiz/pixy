@@ -11,7 +11,7 @@ import {
   parseBibtex,
   parseRis,
 } from '../../lib/bib.js';
-import { parseDelimiter } from '../data/convert.js';
+import { parseDelimiter } from '../../lib/structured-data.js';
 import { stringifyCsv } from '../../lib/csv.js';
 
 function detectBibFormat(filePath: string, content: string): 'bib' | 'ris' {

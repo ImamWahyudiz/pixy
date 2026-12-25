@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { TOOLS, ToolCategory, ToolDef } from '../registry/tools';
 import { CopyButton } from './CopyButton';
+import { Link } from './Link';
 import { ToolIcon } from './ToolIcon';
 
 const CATEGORY_ORDER: ToolCategory[] = ['dev-quick', 'image', 'pdf-docs', 'data-text', 'time'];
@@ -19,6 +20,11 @@ export function ToolLayout({
   const { lang, t } = useI18n();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const openFromMenu = (path: string) => {
+    onNavigate(path);
+    setMobileOpen(false);
+  };
 
   const catLabel = (cat: ToolCategory) => {
     switch (cat) {
@@ -37,17 +43,14 @@ export function ToolLayout({
 
   const sidebarContent = (
     <div className="flex flex-col gap-4 py-3 px-2.5">
-      <button
-        type="button"
-        onClick={() => {
-          onNavigate('/');
-          setMobileOpen(false);
-        }}
+      <Link
+        to="/"
+        onNavigate={openFromMenu}
         className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>{t('backHome')}</span>
-      </button>
+      </Link>
 
       <div>
         <div className="px-2.5 mb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -55,13 +58,11 @@ export function ToolLayout({
         </div>
         <div className="flex flex-col gap-0.5">
           {TOOLS.filter((item) => item.featured).map((item) => (
-            <button
+            <Link
               key={item.id}
-              type="button"
-              onClick={() => {
-                onNavigate(`/tools/${item.id}`);
-                setMobileOpen(false);
-              }}
+              to={`/tools/${item.id}`}
+              onNavigate={openFromMenu}
+              aria-current={item.id === tool.id ? 'page' : undefined}
               className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-left cursor-pointer transition-colors ${
                 item.id === tool.id
                   ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
@@ -70,7 +71,7 @@ export function ToolLayout({
             >
               <ToolIcon name={item.icon} className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{item.name[lang]}</span>
-            </button>
+            </Link>
           ))}
         </div>
       </div>
@@ -85,13 +86,11 @@ export function ToolLayout({
             </div>
             <div className="flex flex-col gap-0.5">
               {items.map((item) => (
-                <button
+                <Link
                   key={item.id}
-                  type="button"
-                  onClick={() => {
-                    onNavigate(`/tools/${item.id}`);
-                    setMobileOpen(false);
-                  }}
+                  to={`/tools/${item.id}`}
+                  onNavigate={openFromMenu}
+                  aria-current={item.id === tool.id ? 'page' : undefined}
                   className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-left cursor-pointer transition-colors ${
                     item.id === tool.id
                       ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
@@ -100,7 +99,7 @@ export function ToolLayout({
                 >
                   <ToolIcon name={item.icon} className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{item.name[lang]}</span>
-                </button>
+                </Link>
               ))}
             </div>
           </div>
@@ -127,7 +126,7 @@ export function ToolLayout({
           >
             <div className="flex items-center justify-between px-3 h-12 border-b border-[var(--border)]">
               <span className="text-sm font-semibold">Pixy Tools</span>
-              <button type="button" onClick={() => setMobileOpen(false)} className="p-1 cursor-pointer">
+              <button type="button" onClick={() => setMobileOpen(false)} aria-label={t('close')} className="p-1 cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -143,6 +142,8 @@ export function ToolLayout({
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
               title={t('toggleSidebar')}
+              aria-label={t('toggleSidebar')}
+              aria-expanded={sidebarOpen}
               className="hidden lg:flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer mt-0.5"
             >
               {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
@@ -150,6 +151,7 @@ export function ToolLayout({
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
+              aria-label={t('openMenu')}
               className="lg:hidden flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] cursor-pointer mt-0.5"
             >
               <Menu className="w-4 h-4" />
@@ -166,10 +168,10 @@ export function ToolLayout({
           </div>
 
           {tool.cliEquivalent && (
-            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-xs">
+            <div className="flex items-center gap-2 max-w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-xs">
               <Terminal className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
               <span className="text-[var(--text-muted)] hidden sm:inline">{t('cliEquivalent')}:</span>
-              <code className="font-mono text-[var(--text)] max-w-[260px] truncate">{tool.cliEquivalent}</code>
+              <code className="font-mono text-[var(--text)] min-w-0 max-w-[260px] truncate">{tool.cliEquivalent}</code>
               <CopyButton text={tool.cliEquivalent} size="xs" />
             </div>
           )}

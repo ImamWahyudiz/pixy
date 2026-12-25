@@ -1,13 +1,15 @@
 import { Download } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CopyButton } from '../components/CopyButton';
 import { DropZone } from '../components/DropZone';
 import { SplitPane } from '../components/SplitPane';
+import { useWorkbench } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
 import { downloadText } from '../lib/download';
 
 export default function EncodingCheckTool() {
   const { lang } = useI18n();
+  const { consumeHandoff } = useWorkbench();
   const [raw, setRaw] = useState('line one\r\nline two\nline three');
   const [hasBom, setHasBom] = useState(false);
 
@@ -17,6 +19,11 @@ export default function EncodingCheckTool() {
     setHasBom(bom);
     setRaw(new TextDecoder().decode(bom ? bytes.subarray(3) : bytes));
   };
+
+  useEffect(() => {
+    const file = consumeHandoff()?.files?.[0];
+    if (file) void handleFile(file);
+  }, [consumeHandoff]);
 
   const info = useMemo(() => {
     const crlf = (raw.match(/\r\n/g) ?? []).length;
@@ -36,6 +43,7 @@ export default function EncodingCheckTool() {
           <DropZone compact onFiles={(f) => f[0] && handleFile(f[0])} />
           <textarea
             rows={10}
+            aria-label={lang === 'id' ? 'Teks' : 'Text'}
             value={raw}
             onChange={(e) => {
               setHasBom(false);

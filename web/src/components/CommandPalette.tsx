@@ -16,13 +16,14 @@ export function CommandPalette({
   const { lang, t } = useI18n();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const activeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (open) {
       setQuery('');
       setActiveIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 10);
+      dialogRef.current?.showModal();
     }
   }, [open]);
 
@@ -37,28 +38,38 @@ export function CommandPalette({
 
   useEffect(() => {
     setActiveIndex(0);
-  }, [results.length]);
+  }, [results]);
+
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, results]);
 
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center pt-[12vh] px-4"
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-label={t('paletteTitle')}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-lg rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl overflow-hidden backdrop:bg-black/50"
     >
-      <div
-        className="w-full max-w-lg rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div>
         <div className="flex items-center gap-2.5 px-3.5 h-12 border-b border-[var(--border)]">
           <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
           <input
-            ref={inputRef}
+            autoFocus
+            role="combobox"
+            aria-expanded
+            aria-controls="palette-results"
+            aria-activedescendant={results[activeIndex] && `palette-${results[activeIndex].id}`}
+            aria-label={t('paletteTitle')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') onClose();
-              else if (e.key === 'ArrowDown') {
+              if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 setActiveIndex((i) => Math.min(i + 1, Math.max(0, results.length - 1)));
               } else if (e.key === 'ArrowUp') {
@@ -75,24 +86,30 @@ export function CommandPalette({
           <button
             type="button"
             onClick={onClose}
+            aria-label={t('close')}
             className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="max-h-80 overflow-y-auto p-1.5">
+        <div id="palette-results" role="listbox" aria-label={t('allTools')} className="max-h-80 overflow-y-auto p-1.5">
           {results.length === 0 ? (
             <div className="py-8 text-center text-sm text-[var(--text-muted)]">{t('paletteEmpty')}</div>
           ) : (
             results.map((tool, idx) => (
               <button
                 key={tool.id}
+                id={`palette-${tool.id}`}
+                ref={idx === activeIndex ? activeRef : undefined}
                 type="button"
+                role="option"
+                aria-selected={idx === activeIndex}
+                tabIndex={-1}
                 onClick={() => {
                   onSelectTool(tool.id);
                   onClose();
                 }}
-                onMouseEnter={() => setActiveIndex(idx)}
+                onMouseMove={() => setActiveIndex(idx)}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left cursor-pointer transition-colors ${
                   idx === activeIndex ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'hover:bg-[var(--surface-hover)]'
                 }`}
@@ -109,6 +126,6 @@ export function CommandPalette({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

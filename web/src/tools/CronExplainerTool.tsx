@@ -53,10 +53,10 @@ export default function CronExplainerTool() {
       left={
         <>
           <div>
-            <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">
+            <label htmlFor="cron-explainer-field-1" className="text-xs font-medium text-[var(--text-muted)] block mb-1">
               {lang === 'id' ? 'Ekspresi Cron (5 kolom)' : 'Cron Expression (5 fields)'}
             </label>
-            <input
+            <input id="cron-explainer-field-1"
               value={expr}
               onChange={(e) => setExpr(e.target.value)}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-base font-mono outline-none focus:border-[var(--accent)]"
@@ -64,8 +64,8 @@ export default function CronExplainerTool() {
           </div>
 
           <div>
-            <label className="text-xs font-medium text-[var(--text-muted)] block mb-1">Timezone</label>
-            <select
+            <label htmlFor="cron-explainer-field-2" className="text-xs font-medium text-[var(--text-muted)] block mb-1">Timezone</label>
+            <select id="cron-explainer-field-2"
               value={tz}
               onChange={(e) => setTz(e.target.value)}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm outline-none"

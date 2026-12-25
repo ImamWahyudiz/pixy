@@ -1,6 +1,5 @@
-import path from 'node:path';
-import { ExitCode, PixyError } from '../../core/errors.js';
-import { detectCsvDelimiter, parseCsv } from '../../lib/csv.js';
+import { ExitCode, PixyError } from '../core/errors.js';
+import { detectCsvDelimiter, parseCsv } from './csv.js';
 
 export type DataFormat = 'json' | 'yaml' | 'toml' | 'csv' | 'xml';
 
@@ -20,7 +19,7 @@ export function detectDataFormat(filePath: string, raw: string, explicit?: strin
     });
   }
 
-  const ext = path.extname(filePath).toLowerCase();
+  const ext = /\.[^./\\]+$/.exec(filePath)?.[0].toLowerCase();
   if (ext === '.json' || ext === '.jsonc') return 'json';
   if (ext === '.yaml' || ext === '.yml') return 'yaml';
   if (ext === '.toml') return 'toml';

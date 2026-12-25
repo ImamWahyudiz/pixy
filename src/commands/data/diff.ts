@@ -3,7 +3,8 @@ import { ExitCode, PixyError } from '../../core/errors.js';
 import { readInputText } from '../../core/io.js';
 import { ToolHandler } from '../../core/types.js';
 import { structuralDiff } from '../../lib/json-diff.js';
-import { detectDataFormat, parseStructuredData } from './convert.js';
+import { detectDataFormat } from '../../lib/data-format.js';
+import { parseStructuredData } from '../../lib/structured-data.js';
 
 export const handler: ToolHandler = async (args) => {
   const rawA = String(args.fileA ?? '').trim();

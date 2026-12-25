@@ -4,7 +4,7 @@ import { ExitCode, PixyError } from '../../core/errors.js';
 import { cleanPath, decodeText, writeOutputBuffer } from '../../core/io.js';
 import { resolveFileOutput } from '../../core/output.js';
 import { ToolHandler } from '../../core/types.js';
-import { mapValues, parseDelimiter } from '../data/convert.js';
+import { mapValues, parseDelimiter } from '../../lib/structured-data.js';
 import { detectCsvDelimiter, parseCsv } from '../../lib/csv.js';
 import { isRawNumber, parseJsonText } from '../../lib/lossless-json.js';
 import { buildXlsx, type XlsxCellValue, type XlsxSheetInput } from '../../lib/xlsx-writer.js';

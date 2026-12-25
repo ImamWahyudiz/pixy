@@ -254,8 +254,8 @@ export const TOOLS: ToolDef[] = [
     icon: 'FileCode2',
     name: { en: 'HTML ↔ Markdown', id: 'HTML ↔ Markdown' },
     description: {
-      en: 'Convert HTML snippets to clean GFM Markdown or preview Markdown as HTML.',
-      id: 'Ubah kode HTML jadi Markdown rapi atau lihat hasil HTML dari Markdown.',
+      en: 'Convert HTML to clean GFM Markdown, or Markdown to HTML with a preview.',
+      id: 'Ubah kode HTML jadi Markdown rapi, atau Markdown jadi HTML lengkap dengan pratinjau.',
     },
     keywords: ['markdown', 'html', 'turndown', 'convert', 'gfm'],
     cliEquivalent: 'pixy doc md-convert page.html',

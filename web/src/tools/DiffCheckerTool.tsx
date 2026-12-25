@@ -1,41 +1,40 @@
 import { structuralDiff } from '@pixy-lib/json-diff';
-import { useMemo, useState } from 'react';
+import { diffLines } from '@pixy-lib/line-diff';
+import { parseJsonText } from '@pixy-lib/lossless-json';
+import { useEffect, useMemo, useState } from 'react';
+import { useWorkbench } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
-
-function computeLineDiff(a: string, b: string): { type: 'same' | 'add' | 'del'; line: string }[] {
-  const la = a.split('\n');
-  const lb = b.split('\n');
-  const out: { type: 'same' | 'add' | 'del'; line: string }[] = [];
-  const max = Math.max(la.length, lb.length);
-  for (let i = 0; i < max; i++) {
-    if (la[i] === lb[i]) {
-      if (la[i] !== undefined) out.push({ type: 'same', line: la[i] });
-    } else {
-      if (la[i] !== undefined) out.push({ type: 'del', line: la[i] });
-      if (lb[i] !== undefined) out.push({ type: 'add', line: lb[i] });
-    }
-  }
-  return out;
-}
+import { readTextFile } from '../lib/download';
 
 export default function DiffCheckerTool() {
   const { lang } = useI18n();
+  const { consumeHandoff } = useWorkbench();
   const [mode, setMode] = useState<'text' | 'json'>('json');
   const [left, setLeft] = useState('{\n  "port": 3000,\n  "env": "dev",\n  "debug": true\n}');
   const [right, setRight] = useState('{\n  "port": 8080,\n  "env": "prod",\n  "cache": true\n}');
 
+  useEffect(() => {
+    const files = consumeHandoff()?.files;
+    if (files?.length !== 2) return;
+    setMode(files.every((file) => /\.jsonc?$/i.test(file.name)) ? 'json' : 'text');
+    void Promise.all(files.map(readTextFile)).then(([a, b]) => {
+      setLeft(a);
+      setRight(b);
+    });
+  }, [consumeHandoff]);
+
   const jsonResult = useMemo(() => {
     if (mode !== 'json') return null;
     try {
-      const a = JSON.parse(left);
-      const b = JSON.parse(right);
+      const a = parseJsonText(left, 'exact-integers').value;
+      const b = parseJsonText(right, 'exact-integers').value;
       return { ops: structuralDiff(a, b), error: '' };
     } catch (e) {
       return { ops: [], error: e instanceof Error ? e.message : String(e) };
     }
   }, [mode, left, right]);
 
-  const textDiff = useMemo(() => (mode === 'text' ? computeLineDiff(left, right) : []), [mode, left, right]);
+  const textDiff = useMemo(() => (mode === 'text' ? diffLines(left, right) : []), [mode, left, right]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -63,6 +62,7 @@ export default function DiffCheckerTool() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <textarea
           rows={9}
+          aria-label={lang === 'id' ? 'Teks awal' : 'Original'}
           value={left}
           onChange={(e) => setLeft(e.target.value)}
           spellCheck={false}
@@ -70,6 +70,7 @@ export default function DiffCheckerTool() {
         />
         <textarea
           rows={9}
+          aria-label={lang === 'id' ? 'Teks baru' : 'Changed'}
           value={right}
           onChange={(e) => setRight(e.target.value)}
           spellCheck={false}
@@ -110,6 +111,11 @@ export default function DiffCheckerTool() {
 
         {mode === 'text' && (
           <div className="font-mono text-xs flex flex-col">
+            {textDiff.every((row) => row.type === 'same') && (
+              <p className="pb-2 font-sans font-medium text-[var(--success)]">
+                {lang === 'id' ? 'Kedua teks sama persis.' : 'The two texts are identical.'}
+              </p>
+            )}
             {textDiff.map((row, i) => (
               <div
                 key={i}

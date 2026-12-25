@@ -5,9 +5,11 @@ import { AlertTriangle, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CopyButton } from '../components/CopyButton';
 import { SplitPane } from '../components/SplitPane';
+import { SvgImage } from '../components/SvgImage';
 import { useTheme } from '../context/ThemeContext';
+import { useTextHandoff } from '../context/WorkbenchContext';
 import { useI18n } from '../i18n/context';
-import { downloadBlob, downloadText } from '../lib/download';
+import { downloadBlob, downloadText, svgToPng } from '../lib/download';
 
 type DiagramMode = 'mermaid' | 'dot';
 
@@ -30,10 +32,18 @@ export default function DiagramStudioTool() {
   const { resolved } = useTheme();
 
   const [mode, setMode] = useState<DiagramMode>('mermaid');
-  const [source, setSource] = useState(MERMAID_SAMPLE);
+  // Each language keeps its own text, so switching back and forth loses nothing
+  const [sources, setSources] = useState<Record<DiagramMode, string>>({ mermaid: MERMAID_SAMPLE, dot: DOT_SAMPLE });
+  const source = sources[mode];
   const [svgOut, setSvgOut] = useState('');
   const [error, setError] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
+
+  useTextHandoff((text, name) => {
+    const next = /\.(?:dot|gv)$/i.test(name ?? '') ? 'dot' : 'mermaid';
+    setMode(next);
+    setSources((prev) => ({ ...prev, [next]: text }));
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -80,25 +90,11 @@ export default function DiagramStudioTool() {
   }, [mode, source, resolved]);
 
   const handleExportPng = async () => {
-    if (!svgOut) return;
-    const blob = new Blob([svgOut], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onload = () => {
-      const scale = 2;
-      const canvas = document.createElement('canvas');
-      canvas.width = (img.width || 800) * scale;
-      canvas.height = (img.height || 500) * scale;
-      const ctx = canvas.getContext('2d')!;
-      ctx.fillStyle = resolved === 'dark' ? '#121215' : '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((png) => {
-        if (png) downloadBlob(png, 'diagram.png');
-        URL.revokeObjectURL(url);
-      }, 'image/png');
-    };
-    img.src = url;
+    try {
+      downloadBlob(await svgToPng(svgOut, 2, resolved === 'dark' ? '#121215' : '#ffffff'), 'diagram.png');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   return (
@@ -109,10 +105,8 @@ export default function DiagramStudioTool() {
             <div className="flex gap-1 p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)]">
               <button
                 type="button"
-                onClick={() => {
-                  setMode('mermaid');
-                  setSource(MERMAID_SAMPLE);
-                }}
+                aria-pressed={mode === 'mermaid'}
+                onClick={() => setMode('mermaid')}
                 className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${
                   mode === 'mermaid' ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs' : 'text-[var(--text-muted)]'
                 }`}
@@ -121,10 +115,8 @@ export default function DiagramStudioTool() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setMode('dot');
-                  setSource(DOT_SAMPLE);
-                }}
+                aria-pressed={mode === 'dot'}
+                onClick={() => setMode('dot')}
                 className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${
                   mode === 'dot' ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs' : 'text-[var(--text-muted)]'
                 }`}
@@ -136,8 +128,12 @@ export default function DiagramStudioTool() {
 
           <textarea
             rows={14}
+            aria-label={lang === 'id' ? 'Kode diagram' : 'Diagram source'}
             value={source}
-            onChange={(e) => setSource(e.target.value)}
+            onChange={(e) => {
+              const { value } = e.target;
+              setSources((prev) => ({ ...prev, [mode]: value }));
+            }}
             spellCheck={false}
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-xs font-mono text-[var(--text)] outline-none focus:border-[var(--accent)]"
           />
@@ -189,10 +185,11 @@ export default function DiagramStudioTool() {
               {error}
             </div>
           ) : (
-            <div
-              className="w-full min-h-[300px] overflow-auto rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/30 p-4 flex items-center justify-center [&>svg]:max-w-full [&>svg]:h-auto"
-              dangerouslySetInnerHTML={{ __html: svgOut }}
-            />
+            <div className="w-full min-h-[300px] overflow-auto rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/30 p-4 flex items-center justify-center">
+              {svgOut && (
+                <SvgImage svg={svgOut} alt={lang === 'id' ? 'Pratinjau diagram' : 'Diagram preview'} className="max-w-full h-auto" />
+              )}
+            </div>
           )}
         </>
       }

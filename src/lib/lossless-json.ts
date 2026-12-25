@@ -7,25 +7,28 @@ export interface RawNumber {
   readonly rawJSON: string;
 }
 
-// Available in every supported Node.js (22+) but not yet in the ES2022 lib typings.
+// Not yet in the ES2022 lib typings. Every supported Node.js (22+) has it, but some browsers do
+// not; there, large integers fall back to floats.
 const RawJson = JSON as unknown as {
   rawJSON(text: string): RawNumber;
   isRawJSON(value: unknown): value is RawNumber;
-  parse(text: string, reviver: (key: string, value: unknown, context: { source?: string }) => unknown): unknown;
+  parse(text: string, reviver: (key: string, value: unknown, context?: { source?: string }) => unknown): unknown;
 };
 
-export const isRawNumber = (value: unknown): value is RawNumber => RawJson.isRawJSON(value);
+const supportsRaw = typeof RawJson.rawJSON === 'function';
+
+export const isRawNumber = (value: unknown): value is RawNumber => supportsRaw && RawJson.isRawJSON(value);
 
 /** Returns a plain number when it prints back identically, otherwise a raw number. */
 export function rawNumber(source: string): number | RawNumber {
   const num = Number(source);
-  return String(num) === source ? num : RawJson.rawJSON(source);
+  return String(num) === source || !supportsRaw ? num : RawJson.rawJSON(source);
 }
 
 /** Like rawNumber, but only for integers a float cannot hold. 1.10 becomes the number 1.1. */
 export function exactInteger(source: string): number | RawNumber {
   const num = Number(source);
-  return /^-?\d+$/.test(source) && !Number.isSafeInteger(num) ? RawJson.rawJSON(source) : num;
+  return supportsRaw && /^-?\d+$/.test(source) && !Number.isSafeInteger(num) ? RawJson.rawJSON(source) : num;
 }
 
 export type NumberMode = 'plain' | 'exact-integers' | 'verbatim';
@@ -39,7 +42,7 @@ export function parseJsonText(text: string, numbers: NumberMode = 'plain'): { va
     if (numbers === 'plain') return JSON.parse(source);
     const read = numbers === 'verbatim' ? rawNumber : exactInteger;
     return RawJson.parse(source, (_key, value, context) =>
-      typeof value === 'number' && context.source !== undefined ? read(context.source) : value
+      typeof value === 'number' && context?.source !== undefined ? read(context.source) : value
     );
   };
   try {
